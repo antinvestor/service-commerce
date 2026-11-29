@@ -27,7 +27,7 @@ require (
 	github.com/antinvestor/common/notification v0.2.0
 	github.com/antinvestor/common/v3 v3.0.1
 	github.com/golang-jwt/jwt/v5 v5.3.1
-	github.com/pitabwire/frame/v3 v3.0.3
+	github.com/pitabwire/frame/v3 v3.0.4
 	github.com/pitabwire/util v0.9.1
 	github.com/stretchr/testify v1.12.1
 	github.com/testcontainers/testcontainers-go v0.45.0

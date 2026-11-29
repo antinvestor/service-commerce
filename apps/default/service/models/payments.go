@@ -60,8 +60,8 @@ func (p *PaymentPolicy) Value() (driver.Value, error) {
 	if err != nil {
 		return nil, err
 	}
-	// A string, not []byte: under frame's tenancy-binding driver (v3.0.1+)
-	// Postgres rejects a []byte jsonb parameter as invalid json.
+	// A string, as frame's JSONMap does: frame v3.0.1 to v3.0.3 sent []byte
+	// jsonb parameters in a form Postgres rejected as invalid json.
 	return string(b), nil
 }
 

@@ -534,10 +534,8 @@ func formatOrderNumber(seq int64) string {
 // increment, which every database serialises on the row it writes; no
 // explicit lock is taken. A shop's first order creates the row with
 // ON CONFLICT DO NOTHING, so losing that race to a concurrent first order
-// never aborts the transaction: the loser simply increments the winner's
-// row. (A savepoint rollback cannot be used here: frame binds tenancy on
-// every statement, and that binding fails inside an aborted transaction
-// before ROLLBACK TO SAVEPOINT can run.)
+// never aborts the transaction and needs no savepoint: the loser simply
+// increments the winner's row.
 func nextOrderSequence(tx *gorm.DB, shopID string) (int64, error) {
 	advanced, err := advanceOrderSequence(tx, shopID)
 	if err != nil || advanced > 0 {

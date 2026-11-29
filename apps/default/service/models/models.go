@@ -44,7 +44,12 @@ func (s *StringArray) Value() (driver.Value, error) {
 	if s == nil || *s == nil {
 		return "[]", nil
 	}
-	return json.Marshal(*s)
+	b, err := json.Marshal(*s)
+	if err != nil {
+		return nil, err
+	}
+	// A string, not []byte: see PaymentPolicy.Value.
+	return string(b), nil
 }
 
 func (s *StringArray) Scan(value any) error {

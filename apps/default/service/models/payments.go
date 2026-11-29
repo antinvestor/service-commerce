@@ -56,7 +56,13 @@ func (p *PaymentPolicy) Value() (driver.Value, error) {
 	if p == nil {
 		return nil, nil //nolint:nilnil // SQL NULL
 	}
-	return json.Marshal(p)
+	b, err := json.Marshal(p)
+	if err != nil {
+		return nil, err
+	}
+	// A string, as frame's JSONMap does: frame v3.0.1 to v3.0.3 sent []byte
+	// jsonb parameters in a form Postgres rejected as invalid json.
+	return string(b), nil
 }
 
 func (p *PaymentPolicy) Scan(value any) error {

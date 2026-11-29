@@ -56,7 +56,13 @@ func (p *PaymentPolicy) Value() (driver.Value, error) {
 	if p == nil {
 		return nil, nil //nolint:nilnil // SQL NULL
 	}
-	return json.Marshal(p)
+	b, err := json.Marshal(p)
+	if err != nil {
+		return nil, err
+	}
+	// A string, not []byte: under frame's tenancy-binding driver (v3.0.1+)
+	// Postgres rejects a []byte jsonb parameter as invalid json.
+	return string(b), nil
 }
 
 func (p *PaymentPolicy) Scan(value any) error {

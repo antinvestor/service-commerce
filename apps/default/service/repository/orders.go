@@ -532,19 +532,26 @@ func formatOrderNumber(seq int64) string {
 
 // nextOrderSequence advances the per-shop counter with a single atomic
 // increment, which every database serialises on the row it writes; no
-// explicit lock is taken. A shop's first order creates the row inside a
-// savepoint, so losing that race to a concurrent first order leaves the
-// transaction usable and simply increments the winner's row.
+// explicit lock is taken. A shop's first order creates the row with
+// ON CONFLICT DO NOTHING, so losing that race to a concurrent first order
+// never aborts the transaction: the loser simply increments the winner's
+// row. (A savepoint rollback cannot be used here: frame binds tenancy on
+// every statement, and that binding fails inside an aborted transaction
+// before ROLLBACK TO SAVEPOINT can run.)
 func nextOrderSequence(tx *gorm.DB, shopID string) (int64, error) {
 	advanced, err := advanceOrderSequence(tx, shopID)
 	if err != nil || advanced > 0 {
 		return advanced, err
 	}
 
-	createErr := tx.Transaction(func(sp *gorm.DB) error {
-		return sp.Create(&models.OrderSequence{ShopID: shopID, LastNumber: 1}).Error
-	})
-	if createErr == nil {
+	created := tx.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "shop_id"}},
+		DoNothing: true,
+	}).Create(&models.OrderSequence{ShopID: shopID, LastNumber: 1})
+	if created.Error != nil {
+		return 0, fmt.Errorf("create order sequence: %w", created.Error)
+	}
+	if created.RowsAffected == 1 {
 		return 1, nil
 	}
 	advanced, err = advanceOrderSequence(tx, shopID)
@@ -552,7 +559,7 @@ func nextOrderSequence(tx *gorm.DB, shopID string) (int64, error) {
 		return 0, err
 	}
 	if advanced == 0 {
-		return 0, fmt.Errorf("create order sequence: %w", createErr)
+		return 0, errors.New("create order sequence: conflicting row is not visible")
 	}
 	return advanced, nil
 }

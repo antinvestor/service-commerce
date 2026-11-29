@@ -34,6 +34,7 @@ import (
 	"github.com/antinvestor/service-commerce/apps/default/service/business"
 	"github.com/antinvestor/service-commerce/apps/default/service/repository"
 	"github.com/antinvestor/service-commerce/apps/default/tests"
+	"github.com/antinvestor/service-commerce/pkg/dbrole"
 )
 
 type BusinessTestSuite struct {
@@ -1216,5 +1217,44 @@ func (bts *BusinessTestSuite) TestUpdateFulfilment() {
 		require.Equal(t, commercev1.FulfilmentStatus_FULFILMENT_STATUS_SHIPPED, updated.GetStatus())
 		require.Equal(t, "FedEx", updated.GetCarrier())
 		require.Equal(t, "TRACK-12345", updated.GetTrackingNumber())
+	})
+}
+
+// FailClosedBusinessSuite runs every BusinessTestSuite test against a
+// service that refuses queries naming no tenant, as production runs, so a
+// path that drops its tenancy fails in a test before it fails in production.
+type FailClosedBusinessSuite struct {
+	BusinessTestSuite
+}
+
+func TestFailClosedBusinessSuite(t *testing.T) {
+	s := new(FailClosedBusinessSuite)
+	s.FailClosed = true
+	suite.Run(t, s)
+}
+
+// The suite is only worth running if the service really refuses a query
+// that names no tenant, while the tenant's own query and the explicit
+// cross-tenant principal still read the shop.
+func (bts *FailClosedBusinessSuite) TestFailClosed_RefusesQueriesWithoutTenancy() {
+	t := bts.T()
+
+	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
+		ctx, svc := bts.CreateService(t, dep)
+		biz := bts.getBusiness(ctx, svc)
+		shop := bts.createTestShop(ctx, biz)
+		shopRepo := repository.NewShopRepository(
+			ctx, svc.DatastoreManager().GetPool(ctx, datastore.DefaultPoolName), svc.WorkManager())
+
+		_, err := shopRepo.GetByID(context.Background(), shop.GetId())
+		require.Error(t, err, "a query without tenancy is refused")
+
+		own, err := shopRepo.GetByID(ctx, shop.GetId())
+		require.NoError(t, err)
+		require.Equal(t, tests.FailClosedTenantID, own.TenantID)
+
+		across, err := shopRepo.GetByID(dbrole.AcrossTenants(context.Background(), "test"), shop.GetId())
+		require.NoError(t, err)
+		require.Equal(t, shop.GetId(), across.GetID())
 	})
 }

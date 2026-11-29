@@ -28,8 +28,13 @@ import (
 	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
 )
 
+// asSubject acts as subject within the caller's tenancy; an empty subject
+// is a caller with no identity.
 func asSubject(ctx context.Context, subject string) context.Context {
 	claims := &security.AuthenticationClaims{}
+	if current := security.ClaimsFromContext(ctx); current != nil {
+		claims.TenantID, claims.PartitionID = current.GetTenantID(), current.GetPartitionID()
+	}
 	claims.Subject = subject
 	return claims.ClaimsToContext(ctx)
 }
@@ -61,7 +66,7 @@ func (bts *BusinessTestSuite) TestDiscountApproval_GatesAutomaticDiscounts() {
 		require.NoError(t, err)
 		require.Equal(t, int32(1050), price(), "unapproved rules are never applied")
 
-		_, err = pricing.ApproveDiscountRule(ctx, rule.GetId())
+		_, err = pricing.ApproveDiscountRule(asSubject(ctx, ""), rule.GetId())
 		require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err), "an approver must be known")
 
 		approved, err := pricing.ApproveDiscountRule(asSubject(ctx, "approver-1"), rule.GetId())

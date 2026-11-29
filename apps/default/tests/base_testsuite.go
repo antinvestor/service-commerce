@@ -35,6 +35,7 @@ import (
 	"github.com/antinvestor/service-commerce/apps/default/service/authz"
 	"github.com/antinvestor/service-commerce/apps/default/service/repository"
 	"github.com/antinvestor/service-commerce/apps/default/tests/testketo"
+	"github.com/antinvestor/service-commerce/pkg/dbrole"
 )
 
 const PostgresqlDBImage = "postgres:latest"
@@ -43,11 +44,25 @@ const (
 	DefaultRandomStringLength = 8
 )
 
+// Tenancy a fail-closed service binds CreateService's context to.
+const (
+	FailClosedTenantID    = "tenant-failclosed"
+	FailClosedPartitionID = "partition-failclosed"
+	FailClosedProfileID   = "profile-failclosed"
+)
+
 type CommerceBaseTestSuite struct {
 	frametests.FrameBaseTestSuite
 	AuthzMiddleware authz.Middleware
-	ketoReadURI     string
-	ketoWriteURI    string
+	// FailClosed runs each service as production does: once migrated,
+	// dbrole.FailClosed refuses a query that names no tenant, and
+	// CreateService returns a context carrying FailClosedTenantID claims,
+	// as an authenticated request does. Background work started by the
+	// service keeps the unclaimed service context, so a path that loses
+	// its tenancy fails here as it would in production.
+	FailClosed   bool
+	ketoReadURI  string
+	ketoWriteURI string
 }
 
 func initResources(_ context.Context) []definition.TestResource {
@@ -168,6 +183,10 @@ func (bs *CommerceBaseTestSuite) createServiceOn(
 	require.NoError(t, err)
 	svc.DatastoreManager().RemovePool(ctx, datastore.DefaultMigrationPoolName)
 
+	if bs.FailClosed {
+		require.NoError(t, dbrole.FailClosed(svc))
+	}
+
 	err = svc.Run(ctx, "")
 	require.NoError(t, err)
 
@@ -177,6 +196,9 @@ func (bs *CommerceBaseTestSuite) createServiceOn(
 		svc.DatastoreManager().Close(bgCtx)
 	})
 
+	if bs.FailClosed {
+		ctx = bs.WithAuthClaims(ctx, FailClosedTenantID, FailClosedPartitionID, FailClosedProfileID)
+	}
 	return ctx, svc
 }
 

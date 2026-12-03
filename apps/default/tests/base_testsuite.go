@@ -46,8 +46,10 @@ const (
 
 // Tenancy a fail-closed service binds CreateService's context to.
 const (
-	FailClosedTenantID    = "tenant-failclosed"
-	FailClosedPartitionID = "partition-failclosed"
+	FailClosedTenantID = "tenant-failclosed"
+	// FailClosedPartitionID is an xid, as partition ids are, so ids the
+	// payment chart derives from it (pkg/paymentchart) are valid.
+	FailClosedPartitionID = "c0mmercefai1c1osed00"
 	FailClosedProfileID   = "profile-failclosed"
 )
 

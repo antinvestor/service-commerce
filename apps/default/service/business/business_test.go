@@ -62,6 +62,8 @@ type allBiz struct {
 	ledger           *fakeLedger
 	notifier         *recordingNotifier
 	webhooks         *fakeWebhooks
+	billing          *fakeBilling
+	orderBilling     business.OrderBilling
 }
 
 func (bts *BusinessTestSuite) getBusiness(ctx context.Context, svc *frame.Service) allBiz {
@@ -99,6 +101,8 @@ func (bts *BusinessTestSuite) getBusiness(ctx context.Context, svc *frame.Servic
 		repository.NewOrderEventRepository(ctx, dbPool, workMan), shopRepo, notifier, webhooks, nil, queue)
 	queue.events = eventBiz
 	refunds := newFakeRefunds()
+	billing := newFakeBilling(checkout)
+	orderBilling := business.NewOrderBilling(orderRepo, billing)
 	paymentPolicy := business.PaymentPolicy{
 		DefaultReturnURL: "https://shop.example/orders/{order_id}",
 		PaymentWindow:    30 * time.Minute,
@@ -121,6 +125,7 @@ func (bts *BusinessTestSuite) getBusiness(ctx context.Context, svc *frame.Servic
 			cartLineRepo,
 			pricingBiz,
 			business.OrderPolicy{PaymentWindow: paymentPolicy.PaymentWindow},
+			business.WithOrderBilling(orderBilling),
 		),
 		fulfilmentBiz: business.NewFulfilmentBusiness(
 			ctx,
@@ -132,14 +137,15 @@ func (bts *BusinessTestSuite) getBusiness(ctx context.Context, svc *frame.Servic
 			notifier,
 		),
 		paymentBiz: business.NewPaymentBusiness(
-			ctx, orderRepo, shopRepo, checkout, refunds, notifier, eventBiz, paymentPolicy),
+			ctx, orderRepo, shopRepo, checkout, refunds, notifier, eventBiz, paymentPolicy,
+			business.WithPaymentBilling(orderBilling)),
 		returnPaymentBiz: business.NewPaymentBusiness(ctx, orderRepo, shopRepo, checkout, refunds, notifier, eventBiz,
 			business.PaymentPolicy{
 				DefaultReturnURL: paymentPolicy.DefaultReturnURL,
 				ReturnBaseURL:    "https://api.example/commerce/",
 				PaymentWindow:    paymentPolicy.PaymentWindow,
 				ReturnHosts:      paymentPolicy.ReturnHosts,
-			}),
+			}, business.WithPaymentBilling(orderBilling)),
 		pricingBiz: pricingBiz,
 		ledgerBiz: business.NewLedgerBusiness(ctx, orderRepo, shopRepo, postingRepo, ledger, notifier,
 			business.LedgerPolicy{BookType: "merchant", Timezone: "UTC"}),
@@ -149,6 +155,9 @@ func (bts *BusinessTestSuite) getBusiness(ctx context.Context, svc *frame.Servic
 		ledger:   ledger,
 		notifier: notifier,
 		webhooks: webhooks,
+		billing:  billing,
+
+		orderBilling: orderBilling,
 	}
 }
 

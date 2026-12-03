@@ -397,6 +397,8 @@ func writeCancel(tx *gorm.DB, order *models.Order, decided *CancelPlan, cancelle
 		columnVersion:         order.Version + 1,
 		columnModifiedAt:      time.Now(),
 		columnNextReconcileAt: nil,
+		columnBillingDirty:    markBillingDirty(),
+		columnBillingNextAt:   nil,
 	}
 	if decided.PaymentStatus != 0 {
 		updates["payment_status"] = decided.PaymentStatus

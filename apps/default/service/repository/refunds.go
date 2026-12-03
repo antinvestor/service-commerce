@@ -33,6 +33,8 @@ type ReconcileWindow struct {
 	// LateSince bounds how long after cancellation an order's unpaid
 	// sessions are still checked for a late payment.
 	LateSince time.Time
+	// Billing counts orders due a billing sync as work.
+	Billing bool
 }
 
 // createRefund raises refund for order inside tx, owed to the order's buyer.
@@ -256,6 +258,8 @@ func (r *orderRepository) confirmRefund(
 		}
 		orderUpdates := map[string]any{
 			"amount_refunded_nanos": gorm.Expr("amount_refunded_nanos + ?", refund.AmountNanos),
+			columnBillingDirty:      markBillingDirty(),
+			columnBillingNextAt:     nil,
 			columnVersion:           bumpVersion(),
 			columnModifiedAt:        confirmedAt,
 		}

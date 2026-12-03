@@ -18,18 +18,22 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"sync"
 
+	billingv1 "buf.build/gen/go/antinvestor/billing/protocolbuffers/go/v1"
 	commonv1 "buf.build/gen/go/antinvestor/common/protocolbuffers/go/common/v1"
 	ledgerv1 "buf.build/gen/go/antinvestor/ledger/protocolbuffers/go/v1"
 	checkoutv1 "buf.build/gen/go/antinvestor/payment/protocolbuffers/go/checkout/v1"
 	"connectrpc.com/connect/v2"
+	"github.com/pitabwire/frame/v3/security"
 	"github.com/pitabwire/util"
 
 	"github.com/antinvestor/service-commerce/apps/default/service/business"
 	"github.com/antinvestor/service-commerce/apps/default/service/models"
 	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	"github.com/antinvestor/service-commerce/pkg/paymentchart"
 )
 
 // The payment, ledger, and notification services are peers owned by other
@@ -171,11 +175,31 @@ type fakeLedger struct {
 	mu           sync.Mutex
 	books        map[string]*business.ShopAccounts
 	transactions []*ledgerv1.CreateTransactionRequest
-	failNext     error
+	// partitions records the tenancy each transaction was posted under.
+	partitions []string
+	// suspense holds the payment core's suspense accounts opened, by id.
+	suspense map[string]string
+	failNext error
 }
 
 func newFakeLedger() *fakeLedger {
-	return &fakeLedger{books: map[string]*business.ShopAccounts{}}
+	return &fakeLedger{books: map[string]*business.ShopAccounts{}, suspense: map[string]string{}}
+}
+
+// EnsureSuspenseAccount names the account as the payment core does and, as
+// the ledger does, refuses an id reserved for another partition.
+func (f *fakeLedger) EnsureSuspenseAccount(ctx context.Context, shop *models.Shop, currency string) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	id, err := paymentchart.SuspenseAccountID(shop.PartitionID, currency)
+	if err != nil {
+		return "", err
+	}
+	if caller := partitionOf(ctx); caller != shop.PartitionID {
+		return "", connect.NewError(connect.CodeInvalidArgument, "id "+id+" is reserved for another partition")
+	}
+	f.suspense[id] = shop.PartitionID
+	return id, nil
 }
 
 func (f *fakeLedger) EnsureShopBook(
@@ -197,7 +221,11 @@ func (f *fakeLedger) EnsureShopBook(
 	return acc, nil
 }
 
-func (f *fakeLedger) PostTransaction(_ context.Context, req *ledgerv1.CreateTransactionRequest) (string, error) {
+func (f *fakeLedger) PostTransaction(
+	ctx context.Context,
+	_ *models.Shop,
+	req *ledgerv1.CreateTransactionRequest,
+) (string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.failNext != nil {
@@ -225,6 +253,7 @@ func (f *fakeLedger) PostTransaction(_ context.Context, req *ledgerv1.CreateTran
 		return "", errors.New("non zero sum transaction")
 	}
 	f.transactions = append(f.transactions, req)
+	f.partitions = append(f.partitions, partitionOf(ctx))
 	return req.GetId(), nil
 }
 
@@ -241,6 +270,24 @@ func (f *fakeLedger) posted() []*ledgerv1.CreateTransactionRequest {
 type recordingNotifier struct {
 	mu     sync.Mutex
 	events []string
+	// links records the billing document each buyer message linked, by
+	// kind:order.
+	links map[string][]string
+}
+
+func (r *recordingNotifier) link(kind string, order *models.Order, url string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.links == nil {
+		r.links = map[string][]string{}
+	}
+	r.links[kind+":"+order.GetID()] = append(r.links[kind+":"+order.GetID()], url)
+}
+
+func (r *recordingNotifier) linked(kind, orderID string) []string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]string(nil), r.links[kind+":"+orderID]...)
 }
 
 func (r *recordingNotifier) record(kind string, order *models.Order) {
@@ -255,10 +302,14 @@ func (r *recordingNotifier) record(kind string, order *models.Order) {
 
 func (r *recordingNotifier) OrderPlaced(_ context.Context, _ *models.Shop, o *models.Order) {
 	r.record("placed", o)
+	r.link("placed", o, o.BillingInvoiceURL)
 }
 
-func (r *recordingNotifier) OrderPaid(_ context.Context, _ *models.Shop, o *models.Order) {
+func (r *recordingNotifier) OrderPaid(_ context.Context, _ *models.Shop, o *models.Order, p *models.OrderPayment) {
 	r.record("paid", o)
+	if p != nil {
+		r.link("paid", o, p.ReceiptURL)
+	}
 }
 
 func (r *recordingNotifier) OrderPaymentExpired(_ context.Context, _ *models.Shop, o *models.Order) {
@@ -282,9 +333,10 @@ func (r *recordingNotifier) LedgerDayPosted(_ context.Context, _ *models.Shop, _
 }
 
 func (r *recordingNotifier) InstalmentReceived(
-	_ context.Context, _ *models.Shop, o *models.Order, _ *models.OrderPayment,
+	_ context.Context, _ *models.Shop, o *models.Order, p *models.OrderPayment,
 ) {
 	r.record("instalment", o)
+	r.link("instalment", o, p.ReceiptURL)
 }
 
 func (r *recordingNotifier) PaymentThresholdReached(_ context.Context, _ *models.Shop, o *models.Order, _ int32) {
@@ -466,4 +518,238 @@ func (f *fakeRefunds) payee(reference string) string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.payees[reference]
+}
+
+// partitionOf is the partition an outbound call names: the tenancy set on
+// ctx (forwarded as the X-Partition-Id header), else the caller's own.
+func partitionOf(ctx context.Context) string {
+	if info := util.GetTenancy(ctx); info != nil {
+		return info.GetPartitionID()
+	}
+	return security.ClaimsFromContext(ctx).GetPartitionID()
+}
+
+// --- billing ---
+
+// fakeBilling stands in for the billing service: invoices are unique per
+// source in a partition, a checkout payment is verified against its
+// session the way billing verifies it, and every document is keyed so a
+// retry returns the first one.
+type fakeBilling struct {
+	mu       sync.Mutex
+	checkout *fakeCheckout
+	invoices map[string]*fakeInvoice // by id
+	// down fails every call the way an unreachable billing service would.
+	down error
+	// refuse fails every call with a refusal about the request itself.
+	refuse error
+	calls  map[string]int
+	// partitions records the tenancy of every call.
+	partitions []string
+}
+
+type fakeInvoice struct {
+	partition    string
+	req          *billingv1.CreateInvoiceRequest
+	id           string
+	totalNanos   int64
+	paidNanos    int64
+	creditNanos  int64
+	receipts     []*billingv1.Receipt
+	receiptReqs  []*billingv1.RecordPaymentRequest
+	creditNotes  []*billingv1.CreditNote
+	creditNoteRq []*billingv1.IssueCreditNoteRequest
+}
+
+func newFakeBilling(checkout *fakeCheckout) *fakeBilling {
+	return &fakeBilling{checkout: checkout, invoices: map[string]*fakeInvoice{}, calls: map[string]int{}}
+}
+
+func (f *fakeBilling) enter(ctx context.Context, call string) (string, error) {
+	f.calls[call]++
+	partition := partitionOf(ctx)
+	f.partitions = append(f.partitions, partition)
+	if f.down != nil {
+		return "", f.down
+	}
+	if f.refuse != nil {
+		return "", f.refuse
+	}
+	return partition, nil
+}
+
+func nanosOf(m *commonv1.Money) int64 {
+	return m.GetUnits()*1_000_000_000 + int64(m.GetNanos())
+}
+
+func (f *fakeBilling) CreateInvoice(
+	ctx context.Context,
+	req *billingv1.CreateInvoiceRequest,
+) (*billingv1.Invoice, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	partition, err := f.enter(ctx, "CreateInvoice")
+	if err != nil {
+		return nil, err
+	}
+	for _, inv := range f.invoices {
+		if inv.partition == partition && inv.req.GetSourceType() == req.GetSourceType() &&
+			inv.req.GetSourceRef() == req.GetSourceRef() {
+			return inv.proto(), nil
+		}
+	}
+	inv := &fakeInvoice{partition: partition, req: req, id: "inv_" + strings.ToLower(util.RandomAlphaNumericString(10))}
+	for _, line := range req.GetLines() {
+		qty, _ := strconv.ParseInt(line.GetQuantity(), 10, 64)
+		inv.totalNanos += qty*nanosOf(line.GetUnitPrice()) - nanosOf(line.GetDiscountAmount())
+	}
+	f.invoices[inv.id] = inv
+	return inv.proto(), nil
+}
+
+func (inv *fakeInvoice) proto() *billingv1.Invoice {
+	return billingv1.Invoice_builder{
+		Id: inv.id, SourceType: inv.req.GetSourceType(), SourceRef: inv.req.GetSourceRef(),
+		HostedUrl: "https://pay.example/d/" + inv.id,
+	}.Build()
+}
+
+func (f *fakeBilling) invoiceFor(partition, id string) (*fakeInvoice, error) {
+	inv, ok := f.invoices[id]
+	if !ok || inv.partition != partition {
+		return nil, connect.NewError(connect.CodeNotFound, "invoice not found")
+	}
+	return inv, nil
+}
+
+func (f *fakeBilling) RecordPayment(
+	ctx context.Context,
+	req *billingv1.RecordPaymentRequest,
+) (*billingv1.Receipt, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	partition, err := f.enter(ctx, "RecordPayment")
+	if err != nil {
+		return nil, err
+	}
+	inv, err := f.invoiceFor(partition, req.GetId())
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range inv.receipts {
+		if (req.GetCheckoutSessionRef() != "" && r.GetCheckoutSessionRef() == req.GetCheckoutSessionRef()) ||
+			(req.GetReference() != "" && r.GetReference() == req.GetReference()) {
+			return r, nil
+		}
+	}
+	amount := nanosOf(req.GetAmount())
+	promptID := ""
+	switch req.GetKind() {
+	case billingv1.ReceiptKind_RECEIPT_KIND_PAYMENT:
+		session := f.checkout.session(req.GetCheckoutSessionRef())
+		if session == nil || session.GetStatus() != checkoutv1.SessionStatus_SESSION_STATUS_COMPLETED {
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "checkout session is not completed")
+		}
+		if session.GetOrderRef() != inv.id && session.GetOrderRef() != inv.req.GetSourceRef() {
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "checkout session is not for this invoice")
+		}
+		amount = nanosOf(session.GetAmount())
+		promptID = session.GetPromptId()
+		if promptID == "" {
+			promptID = session.GetPaymentId()
+		}
+	case billingv1.ReceiptKind_RECEIPT_KIND_RECORDED:
+		if req.GetReference() == "" {
+			return nil, connect.NewError(connect.CodeInvalidArgument, "a recorded payment needs a reference")
+		}
+	case billingv1.ReceiptKind_RECEIPT_KIND_UNSPECIFIED:
+		return nil, connect.NewError(connect.CodeInvalidArgument, "kind is required")
+	}
+	id := "rct_" + strings.ToLower(util.RandomAlphaNumericString(10))
+	receipt := billingv1.Receipt_builder{
+		Id: id, InvoiceId: inv.id, Kind: req.GetKind(), Amount: req.GetAmount(),
+		CheckoutSessionRef: req.GetCheckoutSessionRef(), Reference: req.GetReference(), PromptId: promptID,
+		HostedUrl: "https://pay.example/d/" + id,
+	}.Build()
+	inv.paidNanos += amount
+	inv.receipts = append(inv.receipts, receipt)
+	inv.receiptReqs = append(inv.receiptReqs, req)
+	return receipt, nil
+}
+
+func (f *fakeBilling) IssueCreditNote(
+	ctx context.Context,
+	req *billingv1.IssueCreditNoteRequest,
+) (*billingv1.CreditNote, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	partition, err := f.enter(ctx, "IssueCreditNote")
+	if err != nil {
+		return nil, err
+	}
+	inv, err := f.invoiceFor(partition, req.GetInvoiceId())
+	if err != nil {
+		return nil, err
+	}
+	for i, cn := range inv.creditNotes {
+		if inv.creditNoteRq[i].GetReference() == req.GetReference() {
+			return cn, nil
+		}
+	}
+	if req.GetReason() == billingv1.CreditNoteReason_CREDIT_NOTE_REASON_REFUND &&
+		req.GetPromptId() == "" && req.GetReceiptId() == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "a refund credit note needs prompt_id or receipt_id")
+	}
+	amount := nanosOf(req.GetAmount())
+	if amount > inv.totalNanos-inv.creditNanos {
+		return nil, connect.NewError(
+			connect.CodeFailedPrecondition,
+			"credit note exceeds what the invoice still charges",
+		)
+	}
+	id := "crn_" + strings.ToLower(util.RandomAlphaNumericString(10))
+	cn := billingv1.CreditNote_builder{
+		Id: id, InvoiceId: inv.id, Reason: req.GetReason(), Amount: req.GetAmount(),
+		ReceiptId: req.GetReceiptId(), PromptId: req.GetPromptId(), HostedUrl: "https://pay.example/d/" + id,
+	}.Build()
+	inv.creditNanos += amount
+	inv.creditNotes = append(inv.creditNotes, cn)
+	inv.creditNoteRq = append(inv.creditNoteRq, req)
+	return cn, nil
+}
+
+// invoiceOf returns the invoice billing holds for an order, nil when none.
+func (f *fakeBilling) invoiceOf(orderID string) *fakeInvoice {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, inv := range f.invoices {
+		if inv.req.GetSourceRef() == business.BillingSourceRef(orderID) {
+			return inv
+		}
+	}
+	return nil
+}
+
+func (f *fakeBilling) callCount(call string) int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.calls[call]
+}
+
+func (f *fakeBilling) setDown(err error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.down = err
+}
+
+func (f *fakeBilling) setRefuse(err error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.refuse = err
+}
+
+func (f *fakeBilling) seenPartitions() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.partitions...)
 }

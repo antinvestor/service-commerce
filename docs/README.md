@@ -11,6 +11,9 @@ commerce and operations platform described in this repository.
 - [Implementation Plan](./implementation-plan.md)
   Delivery phases, repository/app structure, proto strategy, testing strategy,
   rollout approach, and operational milestones.
+- [Money Documents and the Ledger](./money-documents-and-ledger.md)
+  How orders get billing's invoice, receipts and credit notes, and who posts
+  each money movement to the ledger (one chart with the payment core).
 
 ## Current state versus these plans
 

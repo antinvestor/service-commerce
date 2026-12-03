@@ -41,6 +41,11 @@ type CommerceConfig struct {
 	NotificationServiceWorkloadAPITargetPath string `env:"NOTIFICATION_SERVICE_WORKLOAD_API_TARGET_PATH" envDefault:"/ns/notification/sa/service-notification"`
 	TrustageServiceURI                       string `env:"TRUSTAGE_SERVICE_URI"                          envDefault:""`
 	TrustageServiceWorkloadAPITargetPath     string `env:"TRUSTAGE_SERVICE_WORKLOAD_API_TARGET_PATH"     envDefault:"/ns/trustage/sa/service-trustage"`
+	// BillingServiceURI is the billing service that issues each order's
+	// invoice, its receipts and credit notes. Without it orders carry no
+	// money documents.
+	BillingServiceURI                   string `env:"BILLING_SERVICE_URI"                      envDefault:""`
+	BillingServiceWorkloadAPITargetPath string `env:"BILLING_SERVICE_WORKLOAD_API_TARGET_PATH" envDefault:"/ns/payments/sa/service-billing"`
 
 	// Where a caller's default currency comes from: their "currency" setting,
 	// their device locale, then their profile address. Each is optional.
@@ -121,6 +126,9 @@ func (c *CommerceConfig) StorefrontURL() string {
 
 // PaymentEnabled reports whether refunds can be paid out.
 func (c *CommerceConfig) PaymentEnabled() bool { return c.PaymentServiceURI != "" }
+
+// BillingEnabled reports whether orders are invoiced and receipted.
+func (c *CommerceConfig) BillingEnabled() bool { return c.BillingServiceURI != "" }
 
 // LedgerEnabled reports whether end-of-day posting is wired.
 func (c *CommerceConfig) LedgerEnabled() bool { return c.LedgerServiceURI != "" }

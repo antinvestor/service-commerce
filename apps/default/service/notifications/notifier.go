@@ -36,7 +36,9 @@ import (
 // sends nothing, so callers never guard on it.
 type Notifier interface {
 	OrderPlaced(ctx context.Context, shop *models.Shop, order *models.Order)
-	OrderPaid(ctx context.Context, shop *models.Shop, order *models.Order)
+	// OrderPaid tells both sides the order is paid in full; payment is the
+	// one that completed it, when there is one, and links its receipt.
+	OrderPaid(ctx context.Context, shop *models.Shop, order *models.Order, payment *models.OrderPayment)
 	OrderPaymentExpired(ctx context.Context, shop *models.Shop, order *models.Order)
 	OrderCancelled(ctx context.Context, shop *models.Shop, order *models.Order, reason string)
 	OrderShipped(ctx context.Context, shop *models.Shop, order *models.Order, fulfilment *models.Fulfilment)
@@ -72,12 +74,19 @@ const (
 func (n *notifier) OrderPlaced(ctx context.Context, shop *models.Shop, order *models.Order) {
 	vars := orderVars(shop, order)
 	vars[messages.VarCheckoutURL] = order.CheckoutURL
+	vars[messages.VarInvoiceURL] = order.BillingInvoiceURL
 	n.toBuyer(ctx, messages.OrderPlacedBuyer, typeOrder, order, vars, notificationv1.PRIORITY_HIGH)
 	n.toSeller(ctx, messages.OrderPlacedSeller, typeOrder, shop, vars, notificationv1.PRIORITY_LOW)
 }
 
-func (n *notifier) OrderPaid(ctx context.Context, shop *models.Shop, order *models.Order) {
+func (n *notifier) OrderPaid(
+	ctx context.Context,
+	shop *models.Shop,
+	order *models.Order,
+	payment *models.OrderPayment,
+) {
 	vars := orderVars(shop, order)
+	vars[messages.VarReceiptURL] = receiptURL(payment)
 	n.toBuyer(ctx, messages.OrderPaidBuyer, typeOrder, order, vars, notificationv1.PRIORITY_HIGH)
 	n.toSeller(ctx, messages.OrderPaidSeller, typeOrder, shop, vars, notificationv1.PRIORITY_HIGH)
 }
@@ -129,6 +138,7 @@ func (n *notifier) InstalmentReceived(
 ) {
 	vars := balanceVars(shop, order)
 	vars[messages.VarPaymentAmount] = formatNanos(payment.AmountNanos)
+	vars[messages.VarReceiptURL] = receiptURL(payment)
 	n.toBuyer(ctx, messages.InstalmentReceivedBuyer, typeOrder, order, vars, notificationv1.PRIORITY_HIGH)
 	n.toSeller(ctx, messages.InstalmentReceivedSeller, typeOrder, shop, vars, notificationv1.PRIORITY_LOW)
 }
@@ -151,6 +161,15 @@ func (n *notifier) BalanceOverdue(ctx context.Context, shop *models.Shop, order 
 }
 
 // balanceVars adds what has been paid and what remains to orderVars.
+// receiptURL is the hosted page of the payment's billing receipt, empty
+// when billing has not issued one yet.
+func receiptURL(payment *models.OrderPayment) string {
+	if payment == nil {
+		return ""
+	}
+	return payment.ReceiptURL
+}
+
 func balanceVars(shop *models.Shop, order *models.Order) map[string]any {
 	vars := orderVars(shop, order)
 	vars[messages.VarAmountPaid] = formatNanos(order.AmountPaidNanos)

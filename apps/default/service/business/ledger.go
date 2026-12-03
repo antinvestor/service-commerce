@@ -18,6 +18,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	commonv1 "buf.build/gen/go/antinvestor/common/protocolbuffers/go/common/v1"
@@ -32,25 +33,36 @@ import (
 	"github.com/antinvestor/service-commerce/apps/default/service/notifications"
 	"github.com/antinvestor/service-commerce/apps/default/service/repository"
 	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	"github.com/antinvestor/service-commerce/pkg/paymentchart"
 )
 
 // LedgerGateway is the slice of the ledger service end-of-day posting uses.
+// Every call runs in the shop's own tenancy: the shop's book and the
+// payment core's accounts it posts against belong to the seller's
+// partition, whoever runs the posting.
 type LedgerGateway interface {
 	// EnsureShopBook makes sure the shop's book, ledgers, and the two
 	// accounts commerce posts to exist, returning the account ids.
 	EnsureShopBook(ctx context.Context, shop *models.Shop, bookType string) (*ShopAccounts, error)
+	// EnsureSuspenseAccount makes sure the payment core's suspense account
+	// of the shop's partition exists in currency, returning its id.
+	EnsureSuspenseAccount(ctx context.Context, shop *models.Shop, currency string) (string, error)
 	// PostTransaction records one balanced transaction and returns its id.
-	PostTransaction(ctx context.Context, req *ledgerv1.CreateTransactionRequest) (string, error)
+	PostTransaction(ctx context.Context, shop *models.Shop, req *ledgerv1.CreateTransactionRequest) (string, error)
 }
 
 // ShopAccounts are the ledger accounts a shop's takings move between.
 type ShopAccounts struct {
 	BookID string
-	// Receivable is the asset account for money collected by the payment
-	// rail on the shop's behalf.
+	// Receivable is the asset account for money the shop took itself (cash,
+	// bank transfer) and recorded against its orders.
 	ReceivableAccountID string
 	// Sales is the income account credited with the day's sales.
 	SalesAccountID string
+	// SuspenseAccountID is the payment core's suspense account, holding
+	// money collected through checkout until a sale is matched to it. Set
+	// only for days with checkout money.
+	SuspenseAccountID string
 }
 
 // LedgerPolicy carries the deployment knobs for end-of-day posting.
@@ -282,18 +294,21 @@ func (lb *ledgerBusiness) postShopDay(
 		// The scheduler runs as a service account; postings belong to the shop.
 		posting.CopyPartitionInfo(&shop.BaseModel)
 	}
-	posting.Currency, posting.SalesNanos, posting.RefundNanos, err = sumDay(items)
+	totals, err := sumDay(items)
 	if err != nil {
 		return lb.recordFailure(ctx, shop, day, existing, err)
 	}
+	posting.Currency, posting.SalesNanos, posting.RefundNanos = totals.currency, totals.sales, totals.refunds
+	posting.SuspenseNanos, posting.ReceivableNanos = totals.suspense, totals.receivable
 	posting.OrderCount = int32(distinctOrders(items)) //nolint:gosec // bounded by a day's orders
 	posting.Error = ""
 	if posting.Currency == "" {
 		posting.Currency = shop.Currency
 	}
 
-	// Nothing to move: no takings, or a sale refunded within the day.
-	if posting.SalesNanos == posting.RefundNanos {
+	// Nothing to move: no takings, or a sale refunded within the day the
+	// same way it was paid.
+	if posting.SuspenseNanos == 0 && posting.ReceivableNanos == 0 {
 		posting.Status = models.LedgerPostingSkipped
 		lb.save(ctx, posting, existing != nil)
 		return posting
@@ -303,8 +318,15 @@ func (lb *ledgerBusiness) postShopDay(
 	if err != nil {
 		return lb.recordFailure(ctx, shop, day, existing, fmt.Errorf("ensure shop book: %w", err))
 	}
+	if posting.SuspenseNanos != 0 {
+		accounts.SuspenseAccountID, err = lb.gateway.EnsureSuspenseAccount(ctx, shop, posting.Currency)
+		if err != nil {
+			return lb.recordFailure(ctx, shop, day, existing, fmt.Errorf("ensure payment suspense account: %w", err))
+		}
+	}
 
-	posted, err := lb.gateway.PostTransaction(ctx, buildDayTransaction(shop, day, txnID, to, accounts, posting))
+	posted, err := lb.gateway.PostTransaction(ctx, shop,
+		buildDayTransaction(shop, day, txnID, to, accounts, posting))
 	if err != nil {
 		return lb.recordFailure(ctx, shop, day, existing, fmt.Errorf("post transaction: %w", err))
 	}
@@ -347,50 +369,93 @@ func paymentOrderIDs(payments []*models.OrderPayment) []string {
 	return ids
 }
 
+// dayTotals is what one trading day moves, in nanos of currency.
+type dayTotals struct {
+	currency string
+	// sales and refunds are the day's sales and reversed sales.
+	sales, refunds int64
+	// suspense is the net debit to the payment core's suspense account:
+	// checkout money matched to sales, less sale refunds paid out through
+	// the payment service. receivable is the net debit to the shop's
+	// receivable: money the shop took itself, less refunds it paid back
+	// itself. suspense + receivable == sales - refunds.
+	suspense, receivable int64
+}
+
 // sumDay totals the sales (the sale part of each payment, plus orders paid
 // in full before payments were recorded one by one) and the refunds of
-// sales, in nanos, and rejects mixed currencies, which would make a single
-// balanced transaction meaningless. Excess payments, and their refunds, are
-// owed to the buyer and never booked.
-func sumDay(items *repository.LedgerItems) (string, int64, int64, error) {
-	currency := ""
-	same := func(c, what string) error {
-		if currency == "" {
-			currency = c
-			return nil
-		}
-		if c != currency {
-			return fmt.Errorf("%s is in %s but the day is in %s", what, c, currency)
-		}
-		return nil
-	}
-	var sales, refunds int64
+// sales, in nanos, split by where the money is: checkout money sits in the
+// payment core's suspense account, money the shop took or paid back itself
+// in the shop's receivable. Mixed currencies are rejected, which would make
+// a single balanced transaction meaningless. Excess payments, and their
+// refunds, are owed to the buyer and never booked.
+func sumDay(items *repository.LedgerItems) (dayTotals, error) {
+	var t dayTotals
 	for _, o := range items.Orders {
-		if err := same(o.TotalCurrency, "order "+o.OrderNumber); err != nil {
-			return "", 0, 0, err
+		if err := t.sameCurrency(o.TotalCurrency, "order "+o.OrderNumber); err != nil {
+			return dayTotals{}, err
 		}
-		sales += o.TotalNanosValue()
+		// Before payments were recorded one by one, an order was only ever
+		// paid through checkout.
+		t.addSale(o.TotalNanosValue(), o.PaymentSessionRef != "")
 	}
 	for _, p := range items.Payments {
 		if p.SaleNanos() == 0 {
 			continue
 		}
-		if err := same(p.Currency, "payment "+p.Reference); err != nil {
-			return "", 0, 0, err
+		if err := t.sameCurrency(p.Currency, "payment "+p.Reference); err != nil {
+			return dayTotals{}, err
 		}
-		sales += p.SaleNanos()
+		t.addSale(p.SaleNanos(), p.Source == int32(commercev1.OrderPaymentSource_ORDER_PAYMENT_SOURCE_CHECKOUT))
 	}
 	for _, r := range items.Refunds {
-		if err := same(r.Currency, "refund "+r.Reference); err != nil {
-			return "", 0, 0, err
+		if err := t.sameCurrency(r.Currency, "refund "+r.Reference); err != nil {
+			return dayTotals{}, err
 		}
-		refunds += r.AmountNanos
+		// A refund staff paid back themselves left the shop's own money; one
+		// the payment service paid out left the money checkout holds.
+		t.addRefund(r.AmountNanos, r.ResolvedBy == "")
 	}
-	return currency, sales, refunds, nil
+	return t, nil
 }
 
-// buildDayTransaction debits the receivable account and credits sales with
-// the net of the day. A net refund day posts the mirror image.
+func (t *dayTotals) sameCurrency(c, what string) error {
+	if t.currency == "" {
+		t.currency = c
+		return nil
+	}
+	if c != t.currency {
+		return fmt.Errorf("%s is in %s but the day is in %s", what, c, t.currency)
+	}
+	return nil
+}
+
+func (t *dayTotals) addSale(nanos int64, checkout bool) {
+	t.sales += nanos
+	if checkout {
+		t.suspense += nanos
+	} else {
+		t.receivable += nanos
+	}
+}
+
+func (t *dayTotals) addRefund(nanos int64, throughPayments bool) {
+	t.refunds += nanos
+	if throughPayments {
+		t.suspense -= nanos
+	} else {
+		t.receivable -= nanos
+	}
+}
+
+// buildDayTransaction matches the day's money to its sales. Checkout money
+// relieves the payment core's suspense account (DR suspense), where the core
+// booked it on receipt (DR operator / CR suspense), so the cash is counted
+// once; money the shop took itself is debited to its receivable; the day's
+// net sales are credited to sales. Refunds post the mirror image: DR sales,
+// CR suspense for refunds paid out through the payment service (whose payout
+// the core books DR suspense / CR operator), CR receivable for refunds the
+// shop paid back itself. Each account carries one entry, its net for the day.
 func buildDayTransaction(
 	shop *models.Shop,
 	day, transactionID string,
@@ -398,16 +463,6 @@ func buildDayTransaction(
 	accounts *ShopAccounts,
 	posting *models.LedgerPosting,
 ) *ledgerv1.CreateTransactionRequest {
-	net := posting.SalesNanos - posting.RefundNanos
-	debitReceivable := net >= 0
-	if net < 0 {
-		net = -net
-	}
-	amount := &commonv1.Money{
-		CurrencyCode: posting.Currency,
-		Units:        net / nanosPerUnit,
-		Nanos:        int32(net % nanosPerUnit),
-	}
 	at := transactedAt.Add(-time.Second).UTC().Format(time.RFC3339)
 
 	meta, _ := structpb.NewStruct(map[string]any{
@@ -418,7 +473,33 @@ func buildDayTransaction(
 		metadataSource:     sourceCommerce,
 		"sales":            posting.SalesNanos,
 		"refunds":          posting.RefundNanos,
+		"suspense":         posting.SuspenseNanos,
+		"receivable":       posting.ReceivableNanos,
 	})
+
+	var entries []*ledgerv1.TransactionEntry
+	// debit > 0 debits the account, < 0 credits it.
+	add := func(accountID string, debit int64) {
+		if debit == 0 {
+			return
+		}
+		amount := debit
+		if amount < 0 {
+			amount = -amount
+		}
+		entries = append(entries, ledgerv1.TransactionEntry_builder{
+			AccountId: accountID,
+			Amount: &commonv1.Money{
+				CurrencyCode: posting.Currency,
+				Units:        amount / nanosPerUnit,
+				Nanos:        int32(amount % nanosPerUnit),
+			},
+			Credit: debit < 0,
+		}.Build())
+	}
+	add(accounts.SuspenseAccountID, posting.SuspenseNanos)
+	add(accounts.ReceivableAccountID, posting.ReceivableNanos)
+	add(accounts.SalesAccountID, -(posting.SalesNanos - posting.RefundNanos))
 
 	return ledgerv1.CreateTransactionRequest_builder{
 		Id:           transactionID,
@@ -427,18 +508,7 @@ func buildDayTransaction(
 		Data:         meta,
 		Cleared:      true,
 		Type:         ledgerv1.TransactionType_NORMAL,
-		Entries: []*ledgerv1.TransactionEntry{
-			ledgerv1.TransactionEntry_builder{
-				AccountId: accounts.ReceivableAccountID,
-				Amount:    amount,
-				Credit:    !debitReceivable,
-			}.Build(),
-			ledgerv1.TransactionEntry_builder{
-				AccountId: accounts.SalesAccountID,
-				Amount:    amount,
-				Credit:    debitReceivable,
-			}.Build(),
-		},
+		Entries:      entries,
 	}.Build()
 }
 
@@ -469,7 +539,8 @@ func (lb *ledgerBusiness) save(ctx context.Context, posting *models.LedgerPostin
 	var err error
 	if update {
 		_, err = lb.postingRepo.Update(ctx, posting,
-			"transaction_id", "currency", "sales_nanos", "refund_nanos", "order_count", "status", "error")
+			"transaction_id", "currency", "sales_nanos", "refund_nanos", "suspense_nanos", "receivable_nanos",
+			"order_count", "status", "error")
 	} else {
 		err = lb.postingRepo.Create(ctx, posting)
 	}
@@ -528,6 +599,7 @@ func (g *connectLedgerGateway) EnsureShopBook(
 	shop *models.Shop,
 	bookType string,
 ) (*ShopAccounts, error) {
+	ctx = tenancyOf(ctx, &shop.BaseModel)
 	bookID := shopBookID(shop.GetID())
 	if _, err := g.cli.GetBook(
 		ctx,
@@ -585,11 +657,37 @@ func (g *connectLedgerGateway) ensureAccount(
 	return accountID, nil
 }
 
+// EnsureSuspenseAccount opens the payment core's suspense account in the
+// shop's partition. The ledger reserves the id for that partition and
+// creates its system ledger on first use, so commerce needs account_manage
+// only. The core normally opened it already when it booked the money.
+func (g *connectLedgerGateway) EnsureSuspenseAccount(
+	ctx context.Context,
+	shop *models.Shop,
+	currency string,
+) (string, error) {
+	accountID, err := paymentchart.SuspenseAccountID(shop.PartitionID, currency)
+	if err != nil {
+		return "", err
+	}
+	ledgerID, err := paymentchart.LiabilitiesLedgerID(shop.PartitionID)
+	if err != nil {
+		return "", err
+	}
+	if _, err = g.cli.CreateAccount(tenancyOf(ctx, &shop.BaseModel), ledgerv1.CreateAccountRequest_builder{
+		Id: accountID, LedgerId: ledgerID, Currency: strings.ToUpper(currency),
+	}.Build()); err != nil && !isAlreadyExists(err) {
+		return "", fmt.Errorf("create suspense account: %w", err)
+	}
+	return accountID, nil
+}
+
 func (g *connectLedgerGateway) PostTransaction(
 	ctx context.Context,
+	shop *models.Shop,
 	req *ledgerv1.CreateTransactionRequest,
 ) (string, error) {
-	resp, err := g.cli.CreateTransaction(ctx, req)
+	resp, err := g.cli.CreateTransaction(tenancyOf(ctx, &shop.BaseModel), req)
 	if err != nil {
 		if isAlreadyExists(err) {
 			// A retry after a lost response. The id is the shop's day and

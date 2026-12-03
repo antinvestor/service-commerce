@@ -190,6 +190,27 @@ type OrderRepository interface {
 	// ClaimLedgerItems fixes, and returns, what one end-of-day transaction
 	// merges.
 	ClaimLedgerItems(ctx context.Context, shopID string, to time.Time, transactionID string) (*LedgerItems, error)
+
+	BillingRepository
+}
+
+// BillingRepository keeps track of the billing documents of orders.
+type BillingRepository interface {
+	// SetBillingInvoice records billing's invoice for the order.
+	SetBillingInvoice(ctx context.Context, orderID, invoiceID, hostedURL string) error
+	// SetBillingCancelNote records the credit note cancelling what the
+	// order never collected.
+	SetBillingCancelNote(ctx context.Context, orderID, creditNoteID string) error
+	// SetPaymentReceipt records billing's receipt for a payment.
+	SetPaymentReceipt(ctx context.Context, paymentID, receiptID, promptID string) error
+	// SetRefundCreditNote records billing's credit note for a refund.
+	SetRefundCreditNote(ctx context.Context, refundID, creditNoteID string) error
+	// FinishBillingSync records the outcome of bringing the order's billing
+	// documents up to date. The order is only marked clean when nothing
+	// changed it (its version is still readVersion) since it was read.
+	FinishBillingSync(ctx context.Context, orderID string, readVersion uint, outcome BillingSyncOutcome) error
+	// ListBillingDue returns dirty orders whose next billing attempt is due.
+	ListBillingDue(ctx context.Context, shopID string, now time.Time, limit int) ([]*models.Order, error)
 }
 
 type OrderEventRepository interface {

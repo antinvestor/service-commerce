@@ -131,11 +131,12 @@ func main() {
 // the business layer as non-nil interfaces.
 func moneyGateways(
 	platform *clients.Platform,
-) (business.CheckoutGateway, business.RefundGateway, business.LedgerGateway) {
+) (business.CheckoutGateway, business.RefundGateway, business.LedgerGateway, business.BillingGateway) {
 	var (
 		checkout business.CheckoutGateway
 		refunds  business.RefundGateway
 		ledger   business.LedgerGateway
+		billing  business.BillingGateway
 	)
 	if platform.Checkout != nil {
 		checkout = business.NewConnectCheckoutGateway(platform.Checkout)
@@ -146,7 +147,10 @@ func moneyGateways(
 	if platform.Ledger != nil {
 		ledger = business.NewConnectLedgerGateway(platform.Ledger)
 	}
-	return checkout, refunds, ledger
+	if platform.Billing != nil {
+		billing = business.NewConnectBillingGateway(platform.Billing)
+	}
+	return checkout, refunds, ledger, billing
 }
 
 // setupConnectServer wires the interceptor chain and the Connect handler.
@@ -180,7 +184,7 @@ func setupConnectServer(
 	// Layer 3: per-shop and per-record checks inside the handlers.
 	authzMiddleware := authz.NewMiddleware(auth)
 
-	checkout, refunds, ledger := moneyGateways(platform)
+	checkout, refunds, ledger, billing := moneyGateways(platform)
 
 	// Typed nils must not reach the directory as non-nil interfaces.
 	var (
@@ -210,6 +214,7 @@ func setupConnectServer(
 		Checkout:     checkout,
 		Refunds:      refunds,
 		Ledger:       ledger,
+		Billing:      billing,
 		Currencies:   business.NewConnectCurrencyDirectory(settingsCli, devicesCli, profilesCli),
 		Webhooks:     business.NewHTTPWebhookSender(ctx),
 		WebhookQueue: business.NewFrameWebhookQueue(svc.EventsManager),

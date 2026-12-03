@@ -261,6 +261,9 @@ func (pb *paymentBusiness) confirmRefund(ctx context.Context, refund *models.Ord
 	if pb.events != nil {
 		pb.events.Publish(ctx, shop, order, nil, events)
 	}
+	if pb.billing != nil {
+		pb.billing.Sync(ctx, order.GetID())
+	}
 	return true
 }
 
@@ -338,6 +341,9 @@ func (pb *paymentBusiness) ResolveOrderRefund(
 		}
 		if pb.events != nil {
 			pb.events.Publish(ctx, shop, order, nil, events)
+		}
+		if pb.billing != nil {
+			pb.billing.Sync(ctx, order.GetID())
 		}
 
 	case commercev1.OrderRefundResolution_ORDER_REFUND_RESOLUTION_UNSPECIFIED:

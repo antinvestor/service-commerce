@@ -22,6 +22,7 @@ import (
 	"context"
 	"fmt"
 
+	"buf.build/gen/go/antinvestor/billing/connectrpc/go/v2/v1/billingv1connect"
 	"buf.build/gen/go/antinvestor/device/connectrpc/go/v2/device/v1/devicev1connect"
 	"buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2/v1/ledgerv1connect"
 	"buf.build/gen/go/antinvestor/payment/connectrpc/go/v2/checkout/v1/checkoutv1connect"
@@ -48,6 +49,7 @@ type Platform struct {
 	Checkout     checkoutv1connect.CheckoutServiceClient
 	Payment      paymentv1connect.PaymentServiceClient
 	Ledger       ledgerv1connect.LedgerServiceClient
+	Billing      billingv1connect.BillingServiceClient
 	Notification notification.Sender
 	Settings     settingsv1connect.SettingsServiceClient
 	Devices      devicev1connect.DeviceServiceClient
@@ -101,6 +103,10 @@ func New(ctx context.Context, cfg *aconfig.CommerceConfig) (*Platform, error) {
 		log.Warn("ledger service not configured; end-of-day posting is disabled")
 	}
 
+	if err := addBilling(ctx, cfg, p); err != nil {
+		return nil, err
+	}
+
 	if cfg.NotificationsEnabled() {
 		cli, err := notification.NewClient(ctx, cfg, NotificationTarget(cfg))
 		if err != nil {
@@ -120,6 +126,23 @@ func New(ctx context.Context, cfg *aconfig.CommerceConfig) (*Platform, error) {
 
 // addCurrencySources builds the profile-side clients a caller's default
 // currency is read from. Any of them may be absent.
+func addBilling(ctx context.Context, cfg *aconfig.CommerceConfig, p *Platform) error {
+	if !cfg.BillingEnabled() {
+		util.Log(ctx).Warn("billing service not configured; orders get no invoice, receipts or credit notes")
+		return nil
+	}
+	cli, err := connection.NewServiceClient(ctx, cfg, common.ServiceTarget{
+		ServiceID:             servicecatalog.ServiceBilling,
+		Endpoint:              cfg.BillingServiceURI,
+		WorkloadAPITargetPath: cfg.BillingServiceWorkloadAPITargetPath,
+	}, billingv1connect.NewBillingServiceClient)
+	if err != nil {
+		return fmt.Errorf("billing client: %w", err)
+	}
+	p.Billing = cli
+	return nil
+}
+
 func addCurrencySources(ctx context.Context, cfg *aconfig.CommerceConfig, p *Platform) error {
 	if cfg.SettingsServiceURI != "" {
 		cli, err := connection.NewServiceClient(ctx, cfg, common.ServiceTarget{

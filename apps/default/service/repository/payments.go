@@ -138,6 +138,8 @@ func (r *orderRepository) applyPaymentOnce(
 				"amount_paid_nanos":     order.AmountPaidNanos,
 				columnNextReconcileAt:   nil,
 				columnReconcileAttempts: 0,
+				columnBillingDirty:      markBillingDirty(),
+				columnBillingNextAt:     nil,
 				columnVersion:           order.Version,
 				columnModifiedAt:        time.Now(),
 			})
@@ -244,7 +246,8 @@ func (r *orderRepository) ListAwaitingPayment(
 
 // HasReconcileWork answers, in one round trip, whether a reconcile run has
 // anything to do: an order that may receive money, a part-paid order past
-// its deadline, a refund to send or confirm, or a webhook due.
+// its deadline, a refund to send or confirm, a webhook due, or (when
+// window.Billing) an order due a billing sync.
 func (r *orderRepository) HasReconcileWork(ctx context.Context, shopID string, window ReconcileWindow) (bool, error) {
 	shopFilter, shopArgs := "", []any{}
 	if shopID != "" {
@@ -258,6 +261,8 @@ func (r *orderRepository) HasReconcileWork(ctx context.Context, shopID string, w
 	args = append(args, shopArgs...)
 	args = append(args, models.EventDeliveryPending, window.Now)
 	args = append(args, shopArgs...)
+	args = append(args, window.Billing, window.Now)
+	args = append(args, shopArgs...)
 
 	var found bool
 	err := r.Pool().DB(ctx, true).Raw(
@@ -266,7 +271,9 @@ func (r *orderRepository) HasReconcileWork(ctx context.Context, shopID string, w
 			AND balance_due_at < ? AND overdue_at IS NULL`+shopFilter+`)
 		OR EXISTS (SELECT 1 FROM order_refunds WHERE deleted_at IS NULL AND status IN (?, ?)`+shopFilter+`)
 		OR EXISTS (SELECT 1 FROM order_events WHERE deleted_at IS NULL AND delivery = ?
-			AND (next_attempt_at IS NULL OR next_attempt_at <= ?)`+shopFilter+`)`,
+			AND (next_attempt_at IS NULL OR next_attempt_at <= ?)`+shopFilter+`)
+		OR EXISTS (SELECT 1 FROM orders WHERE deleted_at IS NULL AND ? AND billing_dirty
+			AND (billing_next_attempt_at IS NULL OR billing_next_attempt_at <= ?)`+shopFilter+`)`,
 		args...).Scan(&found).Error
 	if err != nil {
 		return false, fmt.Errorf("check for reconcile work: %w", err)

@@ -381,11 +381,11 @@ func (bts *BusinessTestSuite) TestBilling_RefusalIsRecordedAndNotRetried() {
 		shop := bts.createTestShop(ctx, biz)
 		_, variant := bts.createTestProductWithVariant(ctx, biz, shop.GetId())
 
-		biz.billing.setRefuse(connect.NewError(connect.CodeFailedPrecondition, "issuer is not set up"))
+		biz.billing.setRefuse(connect.NewError(connect.CodeInvalidArgument, "contact is malformed"))
 		order := bts.buyerOrder(ctx, biz, shop.GetId(), variant.GetId(), "buyer-refused", 1)
 		stored := bts.storedOrder(ctx, svc, order.GetId())
-		require.False(t, stored.BillingDirty, "a refusal is not retried until the order changes")
-		require.Contains(t, stored.BillingError, "issuer is not set up")
+		require.False(t, stored.BillingDirty, "an invalid request is not retried until the order changes")
+		require.Contains(t, stored.BillingError, "contact is malformed")
 
 		calls := biz.billing.callCount("CreateInvoice")
 		_, err := biz.paymentBiz.ReconcilePayments(ctx, "", 0)
@@ -400,6 +400,61 @@ func (bts *BusinessTestSuite) TestBilling_RefusalIsRecordedAndNotRetried() {
 		require.NotNil(t, invoice)
 		require.Len(t, invoice.receipts, 1)
 		require.Empty(t, bts.storedOrder(ctx, svc, order.GetId()).BillingError)
+	})
+}
+
+// A failed precondition (an issuer not set up yet) may be lifted by the
+// seller, so it is retried once a day, a bounded number of times, without
+// anyone touching the order.
+func (bts *BusinessTestSuite) TestBilling_FailedPreconditionIsRetriedDaily() {
+	t := bts.T()
+
+	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
+		ctx, svc := bts.CreateService(t, dep)
+		ctx = bts.sellerCtx(ctx)
+		biz := bts.getBusiness(ctx, svc)
+		shop := bts.createTestShop(ctx, biz)
+		_, variant := bts.createTestProductWithVariant(ctx, biz, shop.GetId())
+		dbPool := svc.DatastoreManager().GetPool(ctx, datastore.DefaultPoolName)
+
+		biz.billing.setRefuse(connect.NewError(connect.CodeFailedPrecondition, "issuer is not set up"))
+		order := bts.buyerOrder(ctx, biz, shop.GetId(), variant.GetId(), "buyer-later", 1)
+		stored := bts.storedOrder(ctx, svc, order.GetId())
+		require.True(t, stored.BillingDirty)
+		require.Contains(t, stored.BillingError, "issuer is not set up")
+		require.NotNil(t, stored.BillingNextAttemptAt)
+		require.WithinDuration(t, time.Now().Add(24*time.Hour), *stored.BillingNextAttemptAt, time.Minute,
+			"once a day, not on the fast backoff")
+
+		// Not due: the sweep leaves it alone.
+		calls := biz.billing.callCount("CreateInvoice")
+		_, err := biz.paymentBiz.ReconcilePayments(ctx, "", 0)
+		require.NoError(t, err)
+		require.Equal(t, calls, biz.billing.callCount("CreateInvoice"))
+
+		// The seller sets the issuer up; the next daily attempt invoices
+		// the order with nothing else happening to it.
+		biz.billing.setRefuse(nil)
+		bts.dueBillingNow(ctx, svc, order.GetId())
+		_, err = biz.paymentBiz.ReconcilePayments(dbrole.AcrossTenants(context.Background(), "test sweep"), "", 0)
+		require.NoError(t, err)
+		require.NotNil(t, biz.billing.invoiceOf(order.GetId()))
+		stored = bts.storedOrder(ctx, svc, order.GetId())
+		require.False(t, stored.BillingDirty)
+		require.Empty(t, stored.BillingError)
+
+		// The daily retries end: past the cap the refusal is only recorded.
+		biz.billing.setRefuse(connect.NewError(connect.CodeFailedPrecondition, "issuer is not set up"))
+		capped := bts.buyerOrder(ctx, biz, shop.GetId(), variant.GetId(), "buyer-capped", 1)
+		require.NoError(t, dbPool.DB(ctx, false).Model(&models.Order{}).Where("id = ?", capped.GetId()).
+			UpdateColumns(map[string]any{"billing_attempts": 30, "billing_next_attempt_at": nil}).Error)
+		calls = biz.billing.callCount("CreateInvoice")
+		_, err = biz.paymentBiz.ReconcilePayments(ctx, "", 0)
+		require.NoError(t, err)
+		require.Equal(t, calls+1, biz.billing.callCount("CreateInvoice"), "the last daily attempt")
+		stored = bts.storedOrder(ctx, svc, capped.GetId())
+		require.False(t, stored.BillingDirty, "no retries past the cap")
+		require.Contains(t, stored.BillingError, "issuer is not set up")
 	})
 }
 
@@ -434,8 +489,11 @@ func (bts *BusinessTestSuite) TestBilling_RefundOfARefusedPaymentIsNotRetriedFor
 
 		stored := bts.storedOrder(ctx, svc, sale.GetId())
 		require.Equal(t, models.RefundConfirmed, stored.Refunds[0].Status)
-		require.False(t, stored.BillingDirty, "nothing left that may pass by itself")
 		require.Contains(t, stored.BillingError, "no receipt to credit")
-		require.Zero(t, stored.BillingAttempts)
+		// Only the refused receipt's daily retry is left; nothing loops on
+		// the fast backoff.
+		require.True(t, stored.BillingDirty)
+		require.NotNil(t, stored.BillingNextAttemptAt)
+		require.WithinDuration(t, time.Now().Add(24*time.Hour), *stored.BillingNextAttemptAt, time.Minute)
 	})
 }

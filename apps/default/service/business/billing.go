@@ -79,6 +79,10 @@ const (
 
 	billingRetryBase = time.Minute
 	billingRetryMax  = 6 * time.Hour
+	// billingSlowRetry spaces retries of a failed-precondition refusal, up
+	// to billingSlowRetryAttempts attempts on the order.
+	billingSlowRetry         = 24 * time.Hour
+	billingSlowRetryAttempts = 30
 	// billingRetryDoublings bounds the backoff loop; the cap is reached
 	// long before.
 	billingRetryDoublings = 16
@@ -129,12 +133,16 @@ func (b *orderBilling) SyncDue(ctx context.Context, shopID string, now time.Time
 // billingRun collects what one sync could not do.
 type billingRun struct {
 	retry bool
-	errs  []string
+	// slow is set by a refusal billing may lift once the seller's set-up
+	// changes (failed precondition, e.g. an issuer not set up yet).
+	slow bool
+	errs []string
 }
 
 func (r *billingRun) fail(ctx context.Context, order *models.Order, what string, err error) {
 	retry := billingRetryable(err)
 	r.retry = r.retry || retry
+	r.slow = r.slow || (!retry && connect.CodeOf(err) == connect.CodeFailedPrecondition)
 	r.errs = append(r.errs, what+": "+err.Error())
 	log := util.Log(ctx).WithError(err).WithField("order_id", order.GetID()).WithField("billing_step", what)
 	if retry {
@@ -146,8 +154,9 @@ func (r *billingRun) fail(ctx context.Context, order *models.Order, what string,
 
 // billingRetryable says whether a billing failure may pass by itself.
 // Refusals about the request itself (invalid, not found, wrong state) will
-// not; they are recorded on the order and retried only when the order
-// changes again.
+// not; they are recorded on the order and retried when the order changes
+// again. A failed precondition is also retried once a day, a bounded number
+// of times, since the seller may yet fix it (billingSlowRetry).
 func billingRetryable(err error) bool {
 	var connectErr *connect.Error
 	if !errors.As(err, &connectErr) {
@@ -183,8 +192,14 @@ func (b *orderBilling) sync(ctx context.Context, order *models.Order) BillingRes
 	}
 
 	outcome := repository.BillingSyncOutcome{Retry: run.retry, Error: strings.Join(run.errs, "; ")}
-	if run.retry {
+	switch {
+	case run.retry:
 		outcome.NextAttemptAt = b.now().Add(billingBackoff(order.BillingAttempts))
+	case run.slow && order.BillingAttempts < billingSlowRetryAttempts:
+		// An issuer set up later is picked up without anyone touching the
+		// order.
+		outcome.Retry = true
+		outcome.NextAttemptAt = b.now().Add(billingSlowRetry)
 	}
 	if err := b.orderRepo.FinishBillingSync(ctx, order.GetID(), readVersion, outcome); err != nil {
 		util.Log(ctx).WithError(err).WithField("order_id", order.GetID()).Warn("billing: could not record the sync")

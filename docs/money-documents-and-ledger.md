@@ -40,8 +40,10 @@ did not move meanwhile. A failure that may pass (unavailable, timeout,
 permission) keeps the order dirty with an exponential backoff (1 minute
 doubling to 6 hours); `ReconcilePayments` sends what is due. A refusal
 about the request itself (invalid, not found, wrong state) is recorded in
-`orders.billing_error`, logged as an error and retried only when the order
-changes again. Orders placed before billing was configured are never
+`orders.billing_error`, logged as an error and retried when the order
+changes again. A failed precondition (for example, an issuer not set up
+yet) is also retried once a day, up to 30 attempts on the order, so a seller
+who sets billing up later is synced without anyone touching the order. Orders placed before billing was configured are never
 synced (`orders.billing_sync`).
 
 **Messages.** `placed_buyer` links the hosted invoice (`invoice_url`);
@@ -99,9 +101,10 @@ of tax) and CR `<partition>-vat_pay-<ccy>`; nothing is taxed today.
 
 Decision 10.1 says the payment core / ledger side moves a paid invoice's
 money from suspense to revenue and VAT payable. For commerce orders that
-move is the end-of-day DR suspense / CR sales above. To keep one posting
-per movement, the core's 10.1 posting must skip invoices with
-`source_type = "commerce.order"` (follow-up 1). The alternative, the core
+move is the end-of-day DR suspense / CR sales above. Decided
+(2026-12-04): commerce keeps this posting, and the core's 10.1 posting
+skips invoices with `source_type = "commerce.order"` (follow-up 1), so
+there is one posting per movement. The alternative, the core
 posting every invoice and commerce dropping its suspense leg, would lose
 commerce's per-shop sales and its daily netting of instalments, recorded
 payments and refunds, so this design keeps the match in commerce.

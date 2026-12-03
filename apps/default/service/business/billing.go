@@ -279,7 +279,9 @@ func (b *orderBilling) syncRefunds(ctx, billingCtx context.Context, order *model
 		paid, pending := refundedReceipt(order)
 		if paid == nil {
 			err := fmt.Errorf("%w: the order has no receipt to credit", errBillingRefused)
-			if pending {
+			// Receipts run first: only a receipt that failed for a reason
+			// that may pass is worth waiting for; a refused one never comes.
+			if pending && run.retry {
 				err = errors.New("waiting for the payment's receipt")
 			}
 			run.fail(ctx, order, "credit refund "+refund.GetID(), err)

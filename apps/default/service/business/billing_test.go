@@ -402,3 +402,40 @@ func (bts *BusinessTestSuite) TestBilling_RefusalIsRecordedAndNotRetried() {
 		require.Empty(t, bts.storedOrder(ctx, svc, order.GetId()).BillingError)
 	})
 }
+
+// A payment billing refused is never receipted, so the refund that later
+// credits it does not wait for that receipt forever.
+func (bts *BusinessTestSuite) TestBilling_RefundOfARefusedPaymentIsNotRetriedForever() {
+	t := bts.T()
+
+	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
+		ctx, svc := bts.CreateService(t, dep)
+		ctx = bts.sellerCtx(ctx)
+		biz := bts.getBusiness(ctx, svc)
+		shop := bts.createTestShop(ctx, biz)
+		_, variant := bts.createTestProductWithVariant(ctx, biz, shop.GetId())
+		sale, err := biz.orderBiz.CreateOrder(ctx, &commercev1.CreateOrderRequest{
+			ShopId: shop.GetId(), ProfileId: "customer-refused",
+			Lines: []*commercev1.CreateOrderLine{{VariantId: variant.GetId(), Quantity: 1}},
+		})
+		require.NoError(t, err)
+		require.NotNil(t, biz.billing.invoiceOf(sale.GetId()))
+
+		biz.billing.setRefuse(connect.NewError(connect.CodeFailedPrecondition, "part payments are not enabled"))
+		_, err = biz.paymentBiz.RecordOrderPayment(ctx, business.RecordedPayment{
+			OrderID: sale.GetId(), Amount: usd(10, 500_000_000), Reference: "CASH-R",
+		})
+		require.NoError(t, err)
+		_, err = biz.paymentBiz.CancelOrder(ctx, sale.GetId(), "returned", true)
+		require.NoError(t, err)
+		biz.refunds.confirmAll()
+		_, err = biz.paymentBiz.ReconcilePayments(ctx, "", 0)
+		require.NoError(t, err)
+
+		stored := bts.storedOrder(ctx, svc, sale.GetId())
+		require.Equal(t, models.RefundConfirmed, stored.Refunds[0].Status)
+		require.False(t, stored.BillingDirty, "nothing left that may pass by itself")
+		require.Contains(t, stored.BillingError, "no receipt to credit")
+		require.Zero(t, stored.BillingAttempts)
+	})
+}

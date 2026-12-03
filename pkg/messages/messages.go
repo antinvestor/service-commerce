@@ -65,6 +65,12 @@ const (
 	VarBalance       = "balance"
 	VarBalanceDue    = "balance_due"
 	VarThreshold     = "threshold"
+
+	// Billing's hosted documents. Billing issues the invoice and receipts;
+	// commerce's messages link them and never stand in for them. Empty
+	// while billing has not issued the document.
+	VarInvoiceURL = "invoice_url"
+	VarReceiptURL = "receipt_url"
 )
 
 //nolint:gochecknoglobals // template registry is declared once at package init
@@ -89,8 +95,9 @@ func init() {
 			"{{.shop_name}}: order {{.order_number}} received, {{.currency}} {{.amount}}. Pay here: {{.checkout_url}}",
 			"Thank you for your order {{.order_number}} at {{.shop_name}}.\n\n"+
 				"Total: {{.currency}} {{.amount}}\n\n"+
-				"Complete payment to reserve your items: {{.checkout_url}}\n",
-			VarShopName, VarOrderNumber, VarAmount, VarCurrency, VarCheckoutURL),
+				"Complete payment to reserve your items: {{.checkout_url}}\n"+
+				"{{if .invoice_url}}\nYour invoice: {{.invoice_url}}\n{{end}}",
+			VarShopName, VarOrderNumber, VarAmount, VarCurrency, VarCheckoutURL, VarInvoiceURL),
 		notification.New(OrderPlacedSeller,
 			"New order {{.order_number}}",
 			"{{.shop_name}}: new order {{.order_number}} for {{.currency}} {{.amount}} awaiting payment.",
@@ -100,13 +107,16 @@ func init() {
 		notification.New(
 			OrderPaidBuyer,
 			"Payment received for {{.order_number}}",
-			"{{.shop_name}}: payment of {{.currency}} {{.amount}} for order {{.order_number}} received. We are preparing it.",
-			"We received your payment of {{.currency}} {{.amount}} for order {{.order_number}} "+
-				"at {{.shop_name}}. Your order is now being prepared.\n",
+			"{{.shop_name}}: order {{.order_number}} is paid in full ({{.currency}} {{.amount}}). We are preparing it."+
+				"{{if .receipt_url}} Receipt: {{.receipt_url}}{{end}}",
+			"Order {{.order_number}} at {{.shop_name}} is paid in full ({{.currency}} {{.amount}}). "+
+				"Your order is now being prepared.\n"+
+				"{{if .receipt_url}}\nYour receipt: {{.receipt_url}}\n{{end}}",
 			VarShopName,
 			VarOrderNumber,
 			VarAmount,
 			VarCurrency,
+			VarReceiptURL,
 		),
 		notification.New(OrderPaidSeller,
 			"Order {{.order_number}} paid",
@@ -167,11 +177,13 @@ func instalmentTemplates() []notification.Template {
 			InstalmentReceivedBuyer,
 			"Payment received for {{.order_number}}",
 			"{{.shop_name}}: {{.currency}} {{.payment_amount}} received for order {{.order_number}}. "+
-				"Paid {{.amount_paid}} of {{.amount}}, balance {{.balance}}{{if .balance_due}} due {{.balance_due}}{{end}}.",
+				"Paid {{.amount_paid}} of {{.amount}}, balance {{.balance}}{{if .balance_due}} due {{.balance_due}}{{end}}."+
+				"{{if .receipt_url}} Receipt: {{.receipt_url}}{{end}}",
 			"We received {{.currency}} {{.payment_amount}} for order {{.order_number}} at {{.shop_name}}.\n\n"+
 				"Paid so far: {{.currency}} {{.amount_paid}} of {{.amount}}\n"+
 				"Balance: {{.currency}} {{.balance}}\n"+
-				"{{if .balance_due}}Please pay the balance by {{.balance_due}}.\n{{end}}",
+				"{{if .balance_due}}Please pay the balance by {{.balance_due}}.\n{{end}}"+
+				"{{if .receipt_url}}\nYour receipt: {{.receipt_url}}\n{{end}}",
 			VarShopName,
 			VarOrderNumber,
 			VarAmount,
@@ -180,6 +192,7 @@ func instalmentTemplates() []notification.Template {
 			VarAmountPaid,
 			VarBalance,
 			VarBalanceDue,
+			VarReceiptURL,
 		),
 		notification.New(
 			InstalmentReceivedSeller,

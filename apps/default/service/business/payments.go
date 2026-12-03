@@ -154,6 +154,7 @@ func NewPaymentBusiness(
 	notifier notifications.Notifier,
 	events EventBusiness,
 	policy PaymentPolicy,
+	opts ...PaymentOption,
 ) PaymentBusiness {
 	if policy.PaymentWindow <= 0 {
 		policy.PaymentWindow = defaultPaymentWindow
@@ -168,7 +169,7 @@ func NewPaymentBusiness(
 		policy.LatePaymentWindow = defaultLatePaymentWindow
 	}
 	policy.ReturnBaseURL = strings.TrimRight(strings.TrimSpace(policy.ReturnBaseURL), "/")
-	return &paymentBusiness{
+	pb := &paymentBusiness{
 		orderRepo: orderRepo,
 		shopRepo:  shopRepo,
 		gateway:   gateway,
@@ -177,6 +178,19 @@ func NewPaymentBusiness(
 		events:    events,
 		policy:    policy,
 	}
+	for _, opt := range opts {
+		opt(pb)
+	}
+	return pb
+}
+
+// PaymentOption configures optional parts of payment handling.
+type PaymentOption func(*paymentBusiness)
+
+// WithPaymentBilling receipts payments and credits refunds and
+// cancellations through billing; nil leaves them undocumented.
+func WithPaymentBilling(billing OrderBilling) PaymentOption {
+	return func(pb *paymentBusiness) { pb.billing = billing }
 }
 
 const (
@@ -220,6 +234,7 @@ type paymentBusiness struct {
 	notifier  notifications.Notifier
 	events    EventBusiness
 	policy    PaymentPolicy
+	billing   OrderBilling
 }
 
 // --- session scan ---
@@ -401,6 +416,12 @@ func (pb *paymentBusiness) apply(
 	if err != nil {
 		return false, data.ErrorConvertToAPI(err)
 	}
+	if applied && pb.billing != nil {
+		// The receipt is issued before the buyer is told, so the message
+		// can link it; if billing is down the message goes without it.
+		receipts := pb.billing.Sync(ctx, orderID).ReceiptURLs
+		payment.ReceiptURL = receipts[payment.Reference]
+	}
 	if applied && pb.events != nil {
 		pb.events.Publish(ctx, shop, order, payment, events)
 	}
@@ -479,6 +500,10 @@ func (pb *paymentBusiness) CheckoutOrder(
 	// The buyer's confirmation carries the payment link, so it goes out once
 	// the first session exists rather than at order creation.
 	if firstSession {
+		if order.BillingInvoiceURL == "" && pb.billing != nil {
+			// The invoice could not be issued when the order was placed.
+			order.BillingInvoiceURL = pb.billing.Sync(ctx, order.GetID()).InvoiceURL
+		}
 		pb.notifier.OrderPlaced(ctx, shop, order)
 	}
 	return &CheckoutResult{Order: order.ToAPI(), Amount: models.MoneyFromNanos(order.TotalCurrency, amount)}, nil
@@ -1060,6 +1085,9 @@ func (pb *paymentBusiness) CancelOrder(
 	if plan.Refund != nil {
 		pb.sendOrderRefunds(ctx, order.GetID())
 	}
+	if pb.billing != nil {
+		pb.billing.Sync(ctx, order.GetID())
+	}
 	return pb.refresh(ctx, order.GetID())
 }
 
@@ -1149,6 +1177,7 @@ func (pb *paymentBusiness) ReconcilePayments(
 		Now:           now,
 		SessionsSince: now.Add(-sessionLookback),
 		LateSince:     now.Add(-pb.policy.LatePaymentWindow),
+		Billing:       pb.billing != nil,
 	}
 	summary := &ReconcileSummary{}
 
@@ -1198,6 +1227,11 @@ func (pb *paymentBusiness) ReconcilePayments(
 
 	refunds := pb.processRefunds(ctx, shopID, now)
 	summary.RefundsSent, summary.RefundsConfirmed = refunds.sent, refunds.confirmed
+
+	// Billing documents billing could not take when the order changed.
+	if pb.billing != nil {
+		pb.billing.SyncDue(ctx, shopID, now, limit)
+	}
 
 	if pb.events != nil {
 		summary.EventsDelivered = int32(pb.events.DeliverDue(ctx, now)) //nolint:gosec // bounded batch

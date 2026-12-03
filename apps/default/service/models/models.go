@@ -301,6 +301,24 @@ type Order struct {
 	ReconcileAttempts int32
 	PaymentReview     string `gorm:"type:varchar(255)"`
 
+	// Billing documents. BillingSync marks an order whose invoice, receipts
+	// and credit notes are kept by the billing service (orders placed
+	// before that are left alone). BillingDirty is set in the same
+	// transaction as any change billing must hear about (creation, a
+	// payment, a confirmed refund, a cancellation) and cleared once billing
+	// has every document; the reconcile sweep retries dirty orders from
+	// BillingNextAttemptAt.
+	BillingSync          bool       `gorm:"not null;default:false"`
+	BillingDirty         bool       `gorm:"not null;default:false;index:idx_order_billing_due"`
+	BillingNextAttemptAt *time.Time `gorm:"index:idx_order_billing_due"`
+	BillingAttempts      int32
+	BillingError         string `gorm:"type:varchar(500)"`
+	BillingInvoiceID     string `gorm:"type:varchar(40)"`
+	// BillingInvoiceURL is the invoice's hosted page (a capability link).
+	BillingInvoiceURL string `gorm:"type:varchar(1024)"`
+	// BillingCancelNoteID is the credit note cancelling what was never paid.
+	BillingCancelNoteID string `gorm:"type:varchar(40)"`
+
 	Lines    []*OrderLine    `gorm:"foreignKey:OrderID"`
 	Payments []*OrderPayment `gorm:"foreignKey:OrderID"`
 	Refunds  []*OrderRefund  `gorm:"foreignKey:OrderID"`
@@ -430,9 +448,16 @@ type LedgerPosting struct {
 	Currency      string `gorm:"type:varchar(3)"`
 	SalesNanos    int64
 	RefundNanos   int64
-	OrderCount    int32
-	Status        int32  `gorm:"default:1"`
-	Error         string `gorm:"type:text"`
+	// SuspenseNanos is the net debit to the payment core's suspense account
+	// (money collected through checkout, matched to the day's sales, less
+	// refunds paid out through the payment service). ReceivableNanos is the
+	// net debit to the shop's receivable (money the shop took itself, less
+	// refunds it paid back itself). Their sum is SalesNanos - RefundNanos.
+	SuspenseNanos   int64
+	ReceivableNanos int64
+	OrderCount      int32
+	Status          int32  `gorm:"default:1"`
+	Error           string `gorm:"type:text"`
 }
 
 // LedgerPosting statuses.

@@ -258,6 +258,8 @@ func (bts *BusinessTestSuite) TestRunEndOfDayLedger_PostsOnceAndBalances() {
 
 	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
 		ctx, svc := bts.CreateService(t, dep)
+		// Checkout money is matched in the seller partition's payment chart.
+		ctx = bts.sellerCtx(ctx)
 		biz := bts.getBusiness(ctx, svc)
 		shop := bts.createTestShop(ctx, biz)
 		_, variant := bts.createTestProductWithVariant(ctx, biz, shop.GetId())
@@ -329,6 +331,8 @@ func (bts *BusinessTestSuite) TestRunEndOfDayLedger_FailureIsRetried() {
 
 	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
 		ctx, svc := bts.CreateService(t, dep)
+		// Checkout money is matched in the seller partition's payment chart.
+		ctx = bts.sellerCtx(ctx)
 		biz := bts.getBusiness(ctx, svc)
 		shop := bts.createTestShop(ctx, biz)
 		_, variant := bts.createTestProductWithVariant(ctx, biz, shop.GetId())

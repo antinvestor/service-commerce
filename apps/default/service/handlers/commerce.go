@@ -66,8 +66,11 @@ type Dependencies struct {
 	Checkout business.CheckoutGateway
 	// Refunds pays refunds out through the payment service; nil leaves them
 	// pending.
-	Refunds    business.RefundGateway
-	Ledger     business.LedgerGateway
+	Refunds business.RefundGateway
+	Ledger  business.LedgerGateway
+	// Billing issues orders' invoices, receipts and credit notes; nil
+	// leaves orders without them.
+	Billing    business.BillingGateway
 	Currencies business.CurrencyDirectory
 	Webhooks   business.WebhookSender
 	// WebhookQueue delivers webhooks off the request path; nil leaves them
@@ -133,6 +136,7 @@ func NewCommerceServer(
 	)
 
 	currencies := business.NewCurrencyResolver(deps.Currencies)
+	billing := business.NewOrderBilling(orderRepo, deps.Billing)
 
 	catalogBusiness := business.NewCatalogBusiness(ctx, productRepo, variantRepo, shopRepo)
 	orderBusiness := business.NewOrderBusiness(
@@ -146,9 +150,11 @@ func NewCommerceServer(
 		cartLineRepo,
 		pricingBusiness,
 		business.OrderPolicy{PaymentWindow: deps.PaymentPolicy.PaymentWindow, GuestUnitsCap: deps.GuestUnitsCap},
+		business.WithOrderBilling(billing),
 	)
 	paymentBusiness := business.NewPaymentBusiness(
 		ctx, orderRepo, shopRepo, deps.Checkout, deps.Refunds, deps.Notifier, events, deps.PaymentPolicy,
+		business.WithPaymentBilling(billing),
 	)
 
 	return &CommerceServer{

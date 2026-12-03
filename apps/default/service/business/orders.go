@@ -98,11 +98,12 @@ func NewOrderBusiness(
 	cartLineRepo repository.CartLineRepository,
 	prices PriceResolver,
 	policy OrderPolicy,
+	opts ...OrderOption,
 ) OrderBusiness {
 	if policy.PaymentWindow <= 0 {
 		policy.PaymentWindow = defaultPaymentWindow
 	}
-	return &orderBusiness{
+	ob := &orderBusiness{
 		orderRepo:     orderRepo,
 		orderLineRepo: orderLineRepo,
 		variantRepo:   variantRepo,
@@ -113,6 +114,19 @@ func NewOrderBusiness(
 		prices:        prices,
 		policy:        policy,
 	}
+	for _, opt := range opts {
+		opt(ob)
+	}
+	return ob
+}
+
+// OrderOption configures optional parts of order handling.
+type OrderOption func(*orderBusiness)
+
+// WithOrderBilling invoices every new order through billing; nil leaves
+// orders uninvoiced.
+func WithOrderBilling(billing OrderBilling) OrderOption {
+	return func(ob *orderBusiness) { ob.billing = billing }
 }
 
 type orderBusiness struct {
@@ -125,6 +139,7 @@ type orderBusiness struct {
 	cartLineRepo  repository.CartLineRepository
 	prices        PriceResolver
 	policy        OrderPolicy
+	billing       OrderBilling
 }
 
 // CreateOrder is the back-office path: the shop records a sale it settles
@@ -233,6 +248,10 @@ func (ob *orderBusiness) createOrder(
 		TotalCurrency:    subtotalCurrency,
 		TotalUnits:       subtotalUnits,
 		TotalNanos:       subtotalNanos,
+		// Billing keeps the order's invoice, receipts and credit notes; the
+		// order is flagged until billing has its invoice.
+		BillingSync:  ob.billing != nil,
+		BillingDirty: ob.billing != nil,
 	}
 
 	// A deposit the order's policy refuses is reported before any stock is
@@ -253,6 +272,11 @@ func (ob *orderBusiness) createOrder(
 	createErr := ob.orderRepo.CreateWithLinesAndStock(ctx, order, orderLines, opts)
 	if createErr != nil {
 		return ob.mapCreateOrderError(ctx, req.GetIdempotencyKey(), requestHash, createErr)
+	}
+	if ob.billing != nil {
+		// Best effort: an invoice billing cannot take now is sent by the
+		// reconcile sweep.
+		ob.billing.Sync(ctx, order.GetID())
 	}
 
 	return ob.GetOrder(ctx, order.GetID())

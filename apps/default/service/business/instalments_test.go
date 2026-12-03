@@ -26,6 +26,7 @@ import (
 	"github.com/pitabwire/frame/v3"
 	"github.com/pitabwire/frame/v3/datastore"
 	"github.com/pitabwire/frame/v3/frametests/definition"
+	"github.com/pitabwire/frame/v3/security"
 	"github.com/pitabwire/util"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
@@ -97,6 +98,8 @@ func (bts *BusinessTestSuite) TestInstalments_DepositThresholdsAndFullPayment() 
 
 	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
 		ctx, svc := bts.CreateService(t, dep)
+		// Checkout money is matched in the seller partition's payment chart.
+		ctx = bts.sellerCtx(ctx)
 		biz := bts.getBusiness(ctx, svc)
 		shop := bts.createTestShop(ctx, biz)
 		bts.setShopPolicy(ctx, biz, shop.GetId(), instalmentPolicy())
@@ -282,6 +285,8 @@ func (bts *BusinessTestSuite) TestInstalments_OverdueFlagsOnceOrCancels() {
 
 	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
 		ctx, svc := bts.CreateService(t, dep)
+		// Checkout money is matched in the seller partition's payment chart.
+		ctx = bts.sellerCtx(ctx)
 		biz := bts.getBusiness(ctx, svc)
 
 		// Flag only.
@@ -343,7 +348,14 @@ func (bts *BusinessTestSuite) TestInstalments_OverdueFlagsOnceOrCancels() {
 		require.NoError(t, err)
 		require.Equal(t, int64(7), postings[0].GetSales().GetUnits())
 		require.Equal(t, int64(7), postings[0].GetRefunds().GetUnits(), "only what was paid is reversed")
-		require.True(t, postings[0].GetSkipped(), "a sale refunded the same day nets to nothing")
+		// The shop kept the cash it took; the refund left through the payment
+		// service. Sales net to nothing, the money moved between the two.
+		require.False(t, postings[0].GetSkipped(), postings[0].GetError())
+		posted := biz.ledger.posted()
+		require.Equal(t, map[string]int64{
+			"recv-" + strict.GetId(): 7_000_000_000,
+			security.ClaimsFromContext(ctx).GetPartitionID() + "-suspense-usd": -7_000_000_000,
+		}, signedEntries(posted[len(posted)-1]), "no sales entry for a day whose sales net to nothing")
 	})
 }
 

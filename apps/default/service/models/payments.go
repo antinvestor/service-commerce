@@ -139,6 +139,13 @@ type OrderPayment struct {
 	// LedgerTransactionID is the end-of-day transaction the instalment was
 	// merged into.
 	LedgerTransactionID string `gorm:"type:varchar(64);index:idx_order_payment_ledger"`
+	// BillingReceiptID is billing's receipt for the payment; BillingPromptID
+	// the payment prompt billing verified it against (checkout payments).
+	BillingReceiptID string `gorm:"type:varchar(40)"`
+	BillingPromptID  string `gorm:"type:varchar(100)"`
+	// ReceiptURL is the receipt's hosted page, known only right after
+	// billing issued it; it rides along to the buyer's message.
+	ReceiptURL string `gorm:"-"`
 }
 
 // RecordedReferencePrefix keeps a shop's own receipt references apart from
@@ -208,6 +215,8 @@ type OrderRefund struct {
 	// LedgerTransactionID is the end-of-day transaction the reversal was
 	// merged into.
 	LedgerTransactionID string `gorm:"type:varchar(64);index:idx_order_refund_ledger"`
+	// BillingCreditNoteID is billing's credit note for the refund.
+	BillingCreditNoteID string `gorm:"type:varchar(40)"`
 	// Attempt counts staff retries of a failed refund; each is a new
 	// payment, sent under its own reference.
 	Attempt int32

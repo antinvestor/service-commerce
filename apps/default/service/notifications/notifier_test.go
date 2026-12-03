@@ -58,7 +58,7 @@ func TestNotifierPayloadsMatchTemplates(t *testing.T) {
 	posting := &models.LedgerPosting{TradingDay: "2026-09-29", Currency: "KES", SalesNanos: 21_000_000_000}
 
 	n.OrderPlaced(ctx, shop, order)
-	n.OrderPaid(ctx, shop, order)
+	n.OrderPaid(ctx, shop, order, payment)
 	n.OrderPaymentExpired(ctx, shop, order)
 	n.OrderCancelled(ctx, shop, order, "out of stock")
 	n.OrderShipped(ctx, shop, order, fulfilment)
@@ -89,7 +89,7 @@ func TestNotifierPayloadsMatchTemplates(t *testing.T) {
 func TestNotifierWithoutSenderIsSilent(t *testing.T) {
 	t.Parallel()
 	require.NotPanics(t, func() {
-		notifications.New(nil).OrderPaid(context.Background(), &models.Shop{}, &models.Order{})
+		notifications.New(nil).OrderPaid(context.Background(), &models.Shop{}, &models.Order{}, nil)
 	})
 }
 
@@ -117,12 +117,82 @@ func TestGuestHearsNothingUntilTheyPay(t *testing.T) {
 
 	sender.sent = nil
 	order.AmountPaidNanos = 21_000_000_000
-	n.OrderPaid(ctx, shop, order)
+	n.OrderPaid(ctx, shop, order, nil)
 	var toBuyer int
 	for _, msg := range sender.sent {
 		if msg.GetRecipient().GetProfileId() == "guest" {
 			toBuyer++
 		}
 	}
-	require.Equal(t, 1, toBuyer, "once paid, the buyer gets their receipt")
+	require.Equal(t, 1, toBuyer, "once paid, the buyer hears of it")
+}
+
+// Billing issues the invoice and receipts; the buyer's messages link them
+// when billing has issued them, and read cleanly when it has not.
+func TestBuyerMessagesLinkBillingDocuments(t *testing.T) {
+	t.Parallel()
+	shop := &models.Shop{Name: "Duka", ContactID: "seller-contact"}
+	order := &models.Order{
+		OrderNumber: "ORD-000003", ProfileID: "buyer", TotalCurrency: "KES", TotalUnits: 21,
+		AmountPaidNanos: 7_000_000_000, CheckoutURL: "https://pay.example/c/3",
+		BillingInvoiceURL: "https://pay.example/d/invoice-3",
+	}
+	paid := &models.OrderPayment{AmountNanos: 7_000_000_000, ReceiptURL: "https://pay.example/d/receipt-3"}
+
+	cases := []struct {
+		name     string
+		template string
+		send     func(notifications.Notifier, *models.Order, *models.OrderPayment)
+		link     string
+	}{
+		{
+			name: "placed links the invoice", template: messages.OrderPlacedBuyer, link: order.BillingInvoiceURL,
+			send: func(n notifications.Notifier, o *models.Order, _ *models.OrderPayment) {
+				n.OrderPlaced(context.Background(), shop, o)
+			},
+		},
+		{
+			name: "paid links the receipt", template: messages.OrderPaidBuyer, link: paid.ReceiptURL,
+			send: func(n notifications.Notifier, o *models.Order, p *models.OrderPayment) {
+				n.OrderPaid(context.Background(), shop, o, p)
+			},
+		},
+		{
+			name: "instalment links the receipt", template: messages.InstalmentReceivedBuyer, link: paid.ReceiptURL,
+			send: func(n notifications.Notifier, o *models.Order, p *models.OrderPayment) {
+				n.InstalmentReceived(context.Background(), shop, o, p)
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			render := func(o *models.Order, p *models.OrderPayment) string {
+				sender := &capturingSender{}
+				tc.send(notifications.New(sender), o, p)
+				for _, msg := range sender.sent {
+					if msg.GetTemplate() != tc.template {
+						continue
+					}
+					tpl, ok := messages.Registry().Lookup(tc.template)
+					require.True(t, ok)
+					out, err := tpl.Render(notification.ChannelEmail, msg.GetPayload().AsMap())
+					require.NoError(t, err)
+					return out
+				}
+				t.Fatalf("%s was not sent", tc.template)
+				return ""
+			}
+
+			require.Contains(t, render(order, paid), tc.link)
+
+			without := *order
+			without.BillingInvoiceURL = ""
+			out := render(&without, &models.OrderPayment{AmountNanos: paid.AmountNanos})
+			require.NotContains(t, out, "https://pay.example/d/")
+			require.NotContains(t, out, "<no value>")
+			require.NotContains(t, out, "Your invoice")
+			require.NotContains(t, out, "Your receipt")
+		})
+	}
 }

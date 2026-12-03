@@ -184,6 +184,7 @@ Standard Frame settings apply. Commerce adds:
 | `CHECKOUT_SERVICE_URI` | Hosted checkout (service-payment `apps/checkout`). Empty disables online payment. |
 | `PAYMENT_SERVICE_URI` | Platform payment service refunds are paid out through. Required with checkout under `RUN_SERVICE_SECURELY`; empty leaves refunds pending. |
 | `LEDGER_SERVICE_URI` | Ledger for end-of-day posting. Empty disables posting. |
+| `BILLING_SERVICE_URI` | Billing service (service-payment `apps/billing`) that issues each order's invoice, receipts and credit notes ([docs](docs/money-documents-and-ledger.md)). Empty leaves orders without them. |
 | `NOTIFICATION_SERVICE_URI` | Notification service. Empty disables messages. |
 | `TRUSTAGE_SERVICE_URI` | Orchestrator that runs the scheduled workflows. Empty skips workflow sync. |
 | `*_WORKLOAD_API_TARGET_PATH` | Workload identity path per peer (defaults match the platform layout). |

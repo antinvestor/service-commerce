@@ -131,7 +131,7 @@ func (eb *eventBusiness) Publish(
 	// The full-payment message covers the last instalment; earlier ones get
 	// the running balance.
 	if fullyPaid {
-		eb.notifier.OrderPaid(ctx, shop, order)
+		eb.notifier.OrderPaid(ctx, shop, order, payment)
 	} else if payment != nil && order.Status != int32(commercev1.OrderStatus_ORDER_STATUS_CANCELLED) {
 		eb.notifier.InstalmentReceived(ctx, shop, order, payment)
 	}

@@ -491,13 +491,7 @@ func (pb *paymentBusiness) CheckoutOrder(
 		return &CheckoutResult{Order: order.ToAPI()}, nil
 	}
 
-	var bounds *amountBounds
-	var amount int64
-	if order.Layaway {
-		amount, bounds, err = pb.layawayInstalment(ctx, order, req.GetAmount())
-	} else {
-		amount, err = requestedInstalment(order, req.GetAmount())
-	}
+	amount, bounds, err := pb.nextCharge(ctx, order, req.GetAmount())
 	if err != nil {
 		return nil, depositRefused(err)
 	}
@@ -545,6 +539,21 @@ func (pb *paymentBusiness) CheckoutOrder(
 		pb.notifier.OrderPlaced(ctx, shop, order)
 	}
 	return &CheckoutResult{Order: order.ToAPI(), Amount: models.MoneyFromNanos(order.TotalCurrency, amount)}, nil
+}
+
+// nextCharge is what the next checkout session charges: for a layaway
+// plan, the amount and bounds billing's plan allows; otherwise the amount
+// the order's policy allows.
+func (pb *paymentBusiness) nextCharge(
+	ctx context.Context,
+	order *models.Order,
+	requested *commonv1.Money,
+) (int64, *amountBounds, error) {
+	if order.Layaway {
+		return pb.layawayInstalment(ctx, order, requested)
+	}
+	amount, err := requestedInstalment(order, requested)
+	return amount, nil, err
 }
 
 // extendedDueAt is the payment window an unpaid order needs once session is
@@ -983,6 +992,9 @@ func (pb *paymentBusiness) RecordOrderPayment(
 	}
 	if order.PaymentStatus == int32(commercev1.PaymentStatus_PAYMENT_STATUS_PAID) {
 		return nil, connect.NewError(connect.CodeFailedPrecondition, "order is already paid")
+	}
+	if order.Layaway && (models.LayawayEnded(order.LayawayStatus) || order.LayawayStatus == models.LayawayLapsed) {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the layaway plan has ended")
 	}
 	amount := recorded.Amount
 	if !strings.EqualFold(amount.GetCurrencyCode(), order.TotalCurrency) {

@@ -115,7 +115,7 @@ type LayawayTerms struct {
 	DepositWindowHours int32 `json:"deposit_window_hours,omitempty"`
 }
 
-func (*LayawayTerms) GormDataType() string { return "jsonb" }
+func (*LayawayTerms) GormDataType() string { return gormJSONB }
 
 func (*LayawayTerms) GormDBDataType(db *gorm.DB, _ *schema.Field) string {
 	return jsonColumnType(db)
@@ -154,7 +154,7 @@ type LayawayPlan struct {
 	CancellationFeePercent int32 `json:"cancellation_fee_percent,omitempty"`
 }
 
-func (*LayawayPlan) GormDataType() string { return "jsonb" }
+func (*LayawayPlan) GormDataType() string { return gormJSONB }
 
 func (*LayawayPlan) GormDBDataType(db *gorm.DB, _ *schema.Field) string {
 	return jsonColumnType(db)
@@ -191,11 +191,19 @@ func (p *LayawayPlan) ReservedUntil() time.Time {
 	return last.AddDate(0, 0, int(p.GraceDays))
 }
 
+// Column types of the JSON-backed fields.
+const (
+	gormJSONB       = "jsonb"
+	dialectPostgres = "postgres"
+	columnJSONB     = "JSONB"
+	columnJSON      = "JSON"
+)
+
 func jsonColumnType(db *gorm.DB) string {
-	if db.Dialector.Name() == "postgres" {
-		return "JSONB"
+	if db.Dialector.Name() == dialectPostgres {
+		return columnJSONB
 	}
-	return "JSON"
+	return columnJSON
 }
 
 func jsonValue(v any, isNil bool) (driver.Value, error) {

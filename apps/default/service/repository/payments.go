@@ -130,29 +130,7 @@ func (r *orderRepository) applyPaymentOnce(
 			}
 		}
 
-		updates := map[string]any{
-			columnStatus:            order.Status,
-			"payment_status":        order.PaymentStatus,
-			columnPaymentID:         order.PaymentID,
-			"paid_at":               order.PaidAt,
-			"payment_due_at":        order.PaymentDueAt,
-			"balance_due_at":        order.BalanceDueAt,
-			"amount_paid_nanos":     order.AmountPaidNanos,
-			columnNextReconcileAt:   nil,
-			columnReconcileAttempts: 0,
-			columnBillingDirty:      markBillingDirty(),
-			columnBillingNextAt:     nil,
-			columnVersion:           order.Version,
-			columnModifiedAt:        time.Now(),
-		}
-		// A plan's status is billing's; it is written here only when the
-		// payment completed the plan, so a status read from billing
-		// meanwhile is not overwritten with a stale one.
-		if order.LayawayStatus != readLayawayStatus {
-			updates[columnLayawayStatus] = order.LayawayStatus
-			updates[columnLayawayRecogniseAt] = order.LayawayRecogniseAt
-			updates[columnLayawayRecogniseNanos] = order.LayawayRecogniseNanos
-		}
+		updates := paymentUpdates(order, readLayawayStatus)
 		result := tx.Model(&models.Order{}).
 			Where("id = ? AND version = ?", orderID, readVersion).
 			UpdateColumns(updates)
@@ -172,6 +150,34 @@ func (r *orderRepository) applyPaymentOnce(
 		return nil, nil, false, err
 	}
 	return order, events, applied, nil
+}
+
+// paymentUpdates are the columns a payment changes on order.
+func paymentUpdates(order *models.Order, readLayawayStatus int32) map[string]any {
+	updates := map[string]any{
+		columnStatus:            order.Status,
+		"payment_status":        order.PaymentStatus,
+		columnPaymentID:         order.PaymentID,
+		"paid_at":               order.PaidAt,
+		"payment_due_at":        order.PaymentDueAt,
+		"balance_due_at":        order.BalanceDueAt,
+		"amount_paid_nanos":     order.AmountPaidNanos,
+		columnNextReconcileAt:   nil,
+		columnReconcileAttempts: 0,
+		columnBillingDirty:      markBillingDirty(),
+		columnBillingNextAt:     nil,
+		columnVersion:           order.Version,
+		columnModifiedAt:        time.Now(),
+	}
+	// A plan's status is billing's; it is written here only when the
+	// payment completed the plan, so a status read from billing
+	// meanwhile is not overwritten with a stale one.
+	if order.LayawayStatus != readLayawayStatus {
+		updates[columnLayawayStatus] = order.LayawayStatus
+		updates[columnLayawayRecogniseAt] = order.LayawayRecogniseAt
+		updates[columnLayawayRecogniseNanos] = order.LayawayRecogniseNanos
+	}
+	return updates
 }
 
 // excessOf is the part of a payment that takes the amount paid past total,

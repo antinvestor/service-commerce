@@ -79,7 +79,8 @@ func (ob *orderBusiness) placeLayaway(
 
 	billingPolicy, err := ob.billing.LayawayPolicy(ctx, shop)
 	if err != nil {
-		util.Log(ctx).WithError(err).WithField("shop_id", shop.GetID()).Warn("layaway: could not read the seller's policy")
+		util.Log(ctx).WithError(err).WithField("shop_id", shop.GetID()).
+			Warn("layaway: could not read the seller's policy")
 		return layawayUnavailable()
 	}
 	if !billingPolicy.GetEnabled() {
@@ -89,7 +90,10 @@ func (ob *orderBusiness) placeLayaway(
 	invoice, err := ob.billing.CreateLayawayInvoice(ctx, order)
 	switch {
 	case err != nil && billingRetryable(err):
-		util.Log(ctx).WithError(err).WithField("shop_id", shop.GetID()).Warn("layaway: billing could not create the plan")
+		util.Log(ctx).
+			WithError(err).
+			WithField("shop_id", shop.GetID()).
+			Warn("layaway: billing could not create the plan")
 		return layawayUnavailable()
 	case err != nil:
 		// Billing refused the plan itself (outside the seller's limits).
@@ -182,30 +186,50 @@ func (ob *orderBusiness) QuoteOrderLayaway(
 			"this shop does not offer layaway just now"), nil
 	}
 
+	return ob.quotePlan(ctx, shop, policy, billingPolicy, currency, total, req.GetChoice(), resp), nil
+}
+
+// quotePlan quotes the plan the choice (or the default plan) gets within
+// the seller's billing policy.
+func (ob *orderBusiness) quotePlan(
+	ctx context.Context,
+	shop *models.Shop,
+	policy *models.PaymentPolicy,
+	billingPolicy *billingv1.LayawayPolicy,
+	currency string,
+	total int64,
+	choice *commercev1.LayawayChoice,
+	resp *commercev1.QuoteOrderLayawayResponse,
+) *commercev1.QuoteOrderLayawayResponse {
+	unavailable := func(why commercev1.LayawayQuoteUnavailable, reason string) *commercev1.QuoteOrderLayawayResponse {
+		resp.Available = false
+		resp.Unavailable = why
+		resp.Reason = sentence(reason)
+		return resp
+	}
 	offer := resolvedOffer(policy.Layaway, billingPolicy)
 	resp.Offer = offer.ToAPI()
 	resp.MinDepositPercent = max(policy.MinDepositPercent, billingPolicy.GetMinDepositPercent())
 	resp.MaxTermDays = billingPolicy.GetMaxTermDays()
 	if len(offer.Frequencies) == 0 || len(offer.InstalmentOptions) == 0 {
 		return unavailable(commercev1.LayawayQuoteUnavailable_LAYAWAY_QUOTE_UNAVAILABLE_NOT_OFFERED,
-			"the plans these items offer are outside the shop's layaway limits"), nil
+			"the plans these items offer are outside the shop's layaway limits")
 	}
 
-	choice := req.GetChoice()
 	if choice == nil {
 		choice = &commercev1.LayawayChoice{
 			Frequency:   commercev1.LayawayFrequency(offer.Frequencies[0]),
 			Instalments: offer.InstalmentOptions[0],
 		}
 	}
-	if err = checkLayawayChoice(choice, offer); err != nil {
+	if err := checkLayawayChoice(choice, offer); err != nil {
 		return unavailable(commercev1.LayawayQuoteUnavailable_LAYAWAY_QUOTE_UNAVAILABLE_CHOICE_NOT_ALLOWED,
-			messageOf(err)), nil
+			messageOf(err))
 	}
 	deposit, err := layawayDeposit(choice, policy, currency, total)
 	if err != nil {
 		return unavailable(commercev1.LayawayQuoteUnavailable_LAYAWAY_QUOTE_UNAVAILABLE_CHOICE_NOT_ALLOWED,
-			messageOf(err)), nil
+			messageOf(err))
 	}
 	terms := billingv1.LayawayTerms_builder{
 		Frequency:   billingv1.LayawayFrequency(choice.GetFrequency()),
@@ -220,15 +244,15 @@ func (ob *orderBusiness) QuoteOrderLayaway(
 	case err != nil && billingRetryable(err):
 		util.Log(ctx).WithError(err).WithField("shop_id", shop.GetID()).Warn("layaway quote: billing unavailable")
 		return unavailable(commercev1.LayawayQuoteUnavailable_LAYAWAY_QUOTE_UNAVAILABLE_BILLING_UNAVAILABLE,
-			MsgLayawayUnavailable), nil
+			MsgLayawayUnavailable)
 	case err != nil:
 		return unavailable(commercev1.LayawayQuoteUnavailable_LAYAWAY_QUOTE_UNAVAILABLE_CHOICE_NOT_ALLOWED,
-			messageOf(err)), nil
+			messageOf(err))
 	}
 
 	resp.Available = true
 	resp.Plan = layawayQuote(quote.GetData(), billingPolicy, currency, total, choice)
-	return resp, nil
+	return resp
 }
 
 // quoteLines are the lines to quote and whom to price them for: the cart's
@@ -329,7 +353,7 @@ func layawayQuote(
 	}
 	var last time.Time
 	for _, entry := range plan.GetSchedule() {
-		if entry.GetNumber() == 1 || quote.Deposit == nil {
+		if entry.GetNumber() == 1 || quote.GetDeposit() == nil {
 			quote.Deposit = entry.GetAmount()
 		}
 		quote.Schedule = append(quote.Schedule, &commercev1.OrderLayawayEntry{

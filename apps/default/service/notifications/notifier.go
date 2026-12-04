@@ -235,8 +235,8 @@ func HumanAmount(nanos int64) string {
 		sign, nanos = "-", -nanos
 	}
 	cents := (nanos + 5_000_000) / 10_000_000 //nolint:mnd // round to cents
-	whole := strconv.FormatInt(cents/100, 10)  //nolint:mnd // cents
-	for i := len(whole) - 3; i > 0; i -= 3 {   //nolint:mnd // thousands
+	whole := strconv.FormatInt(cents/100, 10)
+	for i := len(whole) - 3; i > 0; i -= 3 { //nolint:mnd // thousands
 		whole = whole[:i] + "," + whole[i:]
 	}
 	if rest := cents % 100; rest != 0 { //nolint:mnd // cents

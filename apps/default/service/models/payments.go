@@ -46,13 +46,10 @@ type PaymentPolicy struct {
 	Layaway *LayawayOffer `json:"layaway,omitempty"`
 }
 
-func (*PaymentPolicy) GormDataType() string { return "jsonb" }
+func (*PaymentPolicy) GormDataType() string { return gormJSONB }
 
 func (*PaymentPolicy) GormDBDataType(db *gorm.DB, _ *schema.Field) string {
-	if db.Dialector.Name() == "postgres" {
-		return "JSONB"
-	}
-	return "JSON"
+	return jsonColumnType(db)
 }
 
 func (p *PaymentPolicy) Value() (driver.Value, error) {
@@ -215,9 +212,9 @@ type OrderRefund struct {
 	// HeldDeposit marks the refund of a layaway deposit after the plan was
 	// cancelled or forfeited: never a sale, it gets a billing credit note
 	// like a sale refund but no sales reversal.
-	HeldDeposit bool `gorm:"not null;default:false"`
-	Status       int32  `gorm:"index:idx_order_refund_status"`
-	PaymentID    string `gorm:"type:varchar(64)"`
+	HeldDeposit bool   `gorm:"not null;default:false"`
+	Status      int32  `gorm:"index:idx_order_refund_status"`
+	PaymentID   string `gorm:"type:varchar(64)"`
 	// SentAt is the claim on sending: set before the payment service is
 	// called, so an attempt that dies mid-call is found by reference rather
 	// than sent again.

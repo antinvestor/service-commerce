@@ -64,15 +64,10 @@ func (s *StringArray) Scan(value any) error {
 	return json.Unmarshal(b, s)
 }
 
-func (*StringArray) GormDataType() string { return "jsonb" }
+func (*StringArray) GormDataType() string { return gormJSONB }
 
 func (*StringArray) GormDBDataType(db *gorm.DB, _ *schema.Field) string {
-	switch db.Dialector.Name() {
-	case "postgres":
-		return "JSONB"
-	default:
-		return "JSON"
-	}
+	return jsonColumnType(db)
 }
 
 // Shop represents a storefront entity.
@@ -322,7 +317,7 @@ type Order struct {
 	// Layaway marks an order sold on layaway: its plan lives on its billing
 	// invoice (BillingInvoiceID), created when the order was placed. The
 	// columns below are billing's plan as commerce last read it.
-	Layaway       bool          `gorm:"not null;default:false;index:idx_order_layaway"`
+	Layaway       bool `gorm:"not null;default:false;index:idx_order_layaway"`
 	LayawayTerms  *LayawayTerms
 	LayawayStatus int32 `gorm:"not null;default:0;index:idx_order_layaway"`
 	// LayawayNextDueAt is when the next scheduled payment is due.
@@ -498,8 +493,8 @@ type LedgerPosting struct {
 	// buyers. It is a liability in suspense, never a sale.
 	DepositsNanos int64
 	OrderCount    int32
-	Status          int32  `gorm:"default:1"`
-	Error           string `gorm:"type:text"`
+	Status        int32  `gorm:"default:1"`
+	Error         string `gorm:"type:text"`
 }
 
 // LedgerPosting statuses.

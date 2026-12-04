@@ -111,6 +111,16 @@ func (f *fakeBilling) buildPlan(total int64, terms *billingv1.LayawayTerms) (*fa
 	return plan, nil
 }
 
+// receive adds a receipted payment. A payment after the plan ended is
+// receipted and owed back.
+func (inv *fakeInvoice) receive(amount int64) {
+	if inv.plan != nil && models.LayawayEnded(inv.plan.status) {
+		inv.plan.refundDue += amount
+	}
+	inv.paidNanos += amount
+	inv.advancePlan()
+}
+
 // advancePlan moves a running plan forward after a payment.
 func (inv *fakeInvoice) advancePlan() {
 	p := inv.plan
@@ -272,6 +282,16 @@ func (f *fakeBilling) overdue(orderID string) {
 	inv.plan.status = models.LayawayOverdue
 	grace := time.Now().Add(fakeGrace * 24 * time.Hour).UTC().Truncate(time.Second)
 	inv.plan.graceEnds = &grace
+}
+
+// shiftDue moves every due date of an order's plan by d.
+func (f *fakeBilling) shiftDue(orderID string, d time.Duration) {
+	inv := f.invoiceOf(orderID)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for i := range inv.plan.entries {
+		inv.plan.entries[i].due = inv.plan.entries[i].due.Add(d)
+	}
 }
 
 // setPolicy replaces the partition's layaway policy.

@@ -262,18 +262,8 @@ func (ob *orderBusiness) createOrder(
 		BillingDirty: ob.billing != nil,
 	}
 
-	// A layaway order's plan is created by billing before the order is
-	// stored, so billing being down leaves no order holding stock.
-	if req.GetLayaway() != nil {
-		if err = ob.placeLayaway(ctx, shop, order, orderLines, req.GetLayaway()); err != nil {
-			return nil, err
-		}
-	} else if placement.deposit != nil {
-		// A deposit the order's policy refuses is reported before any stock
-		// is held, so the buyer can correct it and send the same order again.
-		if _, depositErr := requestedInstalment(order, placement.deposit); depositErr != nil {
-			return nil, depositRefused(depositErr)
-		}
+	if err = ob.checkFirstPayment(ctx, shop, order, orderLines, req.GetLayaway(), placement.deposit); err != nil {
+		return nil, err
 	}
 
 	opts := repository.CreateOrderOptions{
@@ -300,6 +290,30 @@ func (ob *orderBusiness) createOrder(
 	}
 
 	return ob.GetOrder(ctx, order.GetID())
+}
+
+// checkFirstPayment settles how the order will first be paid before
+// anything is stored. A layaway order's plan is created by billing now, so
+// billing being down leaves no order holding stock. A deposit the order's
+// policy refuses is reported so the buyer can correct it and send the same
+// order again.
+func (ob *orderBusiness) checkFirstPayment(
+	ctx context.Context,
+	shop *models.Shop,
+	order *models.Order,
+	lines []*models.OrderLine,
+	layaway *commercev1.LayawayChoice,
+	deposit *commonv1.Money,
+) error {
+	if layaway != nil {
+		return ob.placeLayaway(ctx, shop, order, lines, layaway)
+	}
+	if deposit != nil {
+		if _, err := requestedInstalment(order, deposit); err != nil {
+			return depositRefused(err)
+		}
+	}
+	return nil
 }
 
 // ErrDepositRefused marks an error about the amount a buyer asked to pay

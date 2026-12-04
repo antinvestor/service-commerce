@@ -698,12 +698,7 @@ func (f *fakeBilling) RecordPayment(
 		CheckoutSessionRef: req.GetCheckoutSessionRef(), Reference: req.GetReference(), PromptId: promptID,
 		HostedUrl: "https://pay.example/d/" + id,
 	}.Build()
-	if inv.plan != nil && models.LayawayEnded(inv.plan.status) {
-		// A payment after the plan ended is receipted and owed back.
-		inv.plan.refundDue += amount
-	}
-	inv.paidNanos += amount
-	inv.advancePlan()
+	inv.receive(amount)
 	inv.receipts = append(inv.receipts, receipt)
 	inv.receiptReqs = append(inv.receiptReqs, req)
 	return receipt, nil

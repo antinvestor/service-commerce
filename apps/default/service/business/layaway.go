@@ -214,7 +214,7 @@ func applyLayawayPlan(order *models.Order, plan *billingv1.LayawayPlan) {
 	}
 
 	order.LayawayPlan = snapshot
-	order.LayawayStatus = int32(plan.GetStatus())
+	order.LayawayStatus = nextLayawayStatus(order.LayawayStatus, int32(plan.GetStatus()))
 	order.LayawayNextDueAt = timeOf(plan.GetNextDueAt())
 	order.LayawayNextMinimumNanos = moneyNanos(plan.GetNextMinimum())
 	order.LayawayBalanceNanos = moneyNanos(plan.GetBalance())
@@ -227,6 +227,17 @@ func applyLayawayPlan(order *models.Order, plan *billingv1.LayawayPlan) {
 		// Stock stays reserved until the plan's last due date plus grace.
 		order.BalanceDueAt = &reserved
 	}
+}
+
+// nextLayawayStatus is the plan status commerce keeps after billing reports
+// reported. A plan commerce saw complete or end never runs again: billing
+// may lag behind a payment commerce applied (its receipt is still to be
+// sent), and an ended plan is terminal.
+func nextLayawayStatus(current, reported int32) int32 {
+	if models.LayawayRunning(reported) && !models.LayawayRunning(current) && current != 0 {
+		return current
+	}
+	return reported
 }
 
 // snapshotLayawayPolicy keeps the seller's policy facts the plan does not
@@ -315,7 +326,7 @@ func layawayDeposit(
 // a plan whose deposit page is still open.
 func depositWindowHours(window time.Duration) int32 {
 	hours := (window + sessionTTL + time.Hour - 1) / time.Hour
-	return int32(min(max(hours, 1), maxDepositWindowHours)) //nolint:gosec // bounded
+	return int32(min(max(hours, 1), maxDepositWindowHours))
 }
 
 // maxDepositWindowHours is billing's limit on the deposit window.
@@ -390,7 +401,8 @@ func (pb *paymentBusiness) layawayInstalment(
 			"your layaway plan could not be read just now; please try again")
 	}
 	if !models.LayawayRunning(order.LayawayStatus) {
-		return 0, nil, connect.NewError(connect.CodeFailedPrecondition, "this layaway plan is no longer taking payments")
+		return 0, nil, connect.NewError(connect.CodeFailedPrecondition,
+			"this layaway plan is no longer taking payments")
 	}
 	balance := min(order.LayawayBalanceNanos, order.BalanceNanos())
 	if balance <= 0 {
@@ -502,19 +514,24 @@ func (pb *paymentBusiness) cancelLayawayOrder(
 		previous := order.LayawayStatus
 		applyLayawayPlan(order, invoice.GetLayaway())
 		if _, saveErr := pb.orderRepo.SaveLayawayPlan(ctx, order, previous); saveErr != nil {
-			util.Log(ctx).WithError(saveErr).WithField("order_id", order.GetID()).Warn("layaway: could not store the plan")
+			util.Log(ctx).
+				WithError(saveErr).
+				WithField("order_id", order.GetID()).
+				Warn("layaway: could not store the plan")
 		}
 		if models.LayawayEnded(order.LayawayStatus) {
 			status = order.LayawayStatus
 		}
 	case err == nil:
-		util.Log(ctx).WithField("order_id", order.GetID()).Warn("layaway: billing cancelled a plan it returned no plan for")
-	case order.AmountPaidNanos == 0 && !billingRetryable(err):
+		util.Log(ctx).
+			WithField("order_id", order.GetID()).
+			Warn("layaway: billing cancelled a plan it returned no plan for")
+	case order.AmountPaidNanos == 0 && !transientBillingError(err):
 		// Nothing was paid: billing voids the plan when its deposit window
 		// ends, and commerce takes no payment on a cancelled order.
 		util.Log(ctx).WithError(err).WithField("order_id", order.GetID()).
 			Info("layaway: billing did not cancel an unpaid plan; it lapses")
-	case billingRetryable(err):
+	case transientBillingError(err):
 		util.Log(ctx).WithError(err).WithField("order_id", order.GetID()).Warn("layaway: could not cancel the plan")
 		return nil, connect.NewError(connect.CodeUnavailable,
 			"the layaway plan could not be cancelled just now; please try again")
@@ -596,6 +613,24 @@ func (pb *paymentBusiness) endLayaway(
 		pb.billing.Sync(ctx, order.GetID())
 	}
 	return nil
+}
+
+// transientBillingError says whether a billing failure is an outage worth
+// retrying rather than an answer to show the caller (a refusal, or a
+// permission the buyer does not have, such as cancelling when the seller
+// does not let customers cancel).
+func transientBillingError(err error) bool {
+	var connectErr *connect.Error
+	if !errors.As(err, &connectErr) {
+		return true
+	}
+	switch connectErr.Code() { //nolint:exhaustive // the rest are answers
+	case connect.CodeUnavailable, connect.CodeDeadlineExceeded, connect.CodeUnknown, connect.CodeInternal,
+		connect.CodeAborted, connect.CodeResourceExhausted, connect.CodeCanceled, connect.CodeUnauthenticated:
+		return true
+	default:
+		return false
+	}
 }
 
 // --- the reconcile sweep ---

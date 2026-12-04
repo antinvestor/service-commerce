@@ -75,14 +75,14 @@ func validateLayawayOffer(o *commercev1.LayawayOffer) error {
 	if len(o.GetFrequencies()) > layawayMaxFrequencies {
 		return connect.NewError(connect.CodeInvalidArgument, "layaway offers at most 3 frequencies")
 	}
-	seen := map[commercev1.LayawayFrequency]bool{}
+	seen := map[int32]bool{}
 	for _, f := range o.GetFrequencies() {
 		if f <= commercev1.LayawayFrequency_LAYAWAY_FREQUENCY_UNSPECIFIED ||
-			f > commercev1.LayawayFrequency_LAYAWAY_FREQUENCY_MONTHLY || seen[f] {
+			f > commercev1.LayawayFrequency_LAYAWAY_FREQUENCY_MONTHLY || seen[int32(f)] {
 			return connect.NewError(connect.CodeInvalidArgument,
 				"layaway frequencies must be weekly, fortnightly or monthly, each once")
 		}
-		seen[f] = true
+		seen[int32(f)] = true
 	}
 	if len(o.GetInstalmentOptions()) > layawayMaxInstalmentOptions {
 		return connect.NewError(connect.CodeInvalidArgument, "layaway offers at most 8 instalment options")

@@ -127,15 +127,15 @@ func (h *StorefrontHandler) checkout(w http.ResponseWriter, r *http.Request) {
 	}
 
 	order := business.StorefrontOrder{
-		Name:       r.PostForm.Get("name"),
-		Contact:    r.PostForm.Get("contact"),
-		Deposit:    r.PostForm.Get("deposit"),
-		Key:        r.PostForm.Get("key"),
+		Name:    r.PostForm.Get("name"),
+		Contact: r.PostForm.Get("contact"),
+		Deposit: r.PostForm.Get("deposit"),
+		Key:     r.PostForm.Get("key"),
 
 		LayawayFrequency:   r.PostForm.Get("layaway_frequency"),
 		LayawayInstalments: r.PostForm.Get("layaway_instalments"),
-		Quantities: map[string]int64{},
-		Visitor:    visitorAddress(r),
+		Quantities:         map[string]int64{},
+		Visitor:            visitorAddress(r),
 	}
 	for field, values := range r.PostForm {
 		variantID, ok := strings.CutPrefix(field, storefrontQuantityField)
@@ -409,7 +409,7 @@ func (v *storefrontView) fill(front *business.Storefront) {
 		}
 		v.LayawayCounts = offer.GetInstalmentOptions()
 		if len(v.LayawayCounts) == 0 {
-			v.LayawayCounts = []int32{2, 3, 4, 6} //nolint:mnd // the plans offered by default
+			v.LayawayCounts = []int32{2, 3, 4, 6}
 		}
 	}
 	for _, item := range front.Items {

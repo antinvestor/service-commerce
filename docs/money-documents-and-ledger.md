@@ -22,6 +22,11 @@ message a receipt.
 | Staff-recorded payment (`RecordOrderPayment`) | `RecordPayment(kind = RECORDED, reference, amount, paid_at)` | `(invoice, reference)` |
 | Sale refund confirmed (by the payment service, or paid back by staff) | `IssueCreditNote(reason = REFUND, amount, reference = the refund's reference, receipt_id and prompt_id of the latest receipted payment)` | `(invoice, reference)` |
 | Order cancelled with an unpaid part | `IssueCreditNote(reason = CANCELLATION, amount = total - paid, reference = "commerce-cancel:<order id>")` | `(invoice, reference)` |
+| Layaway order placed | `CreateInvoice` as above plus `layaway` (`LayawayTerms`: frequency, instalments, deposit, flexible, `deposit_window_hours` = the order's payment window plus the checkout session), **synchronously**, before the order is stored (§1.1) | `(source_type, source_ref)`; a retry with other terms is refused |
+| Layaway plan read (before each instalment checkout, after each payment, after a cancel, and by `ReconcilePayments` for open plans) | `GetInvoice` | — |
+| Layaway order cancelled (buyer or staff) | `CancelLayaway(initiator = CUSTOMER or MERCHANT, reason)`; never `IssueCreditNote(CANCELLATION)`: billing credits the plan's unpaid part itself | the invoice |
+| Layaway deposits paid back after a cancel or forfeit | `IssueCreditNote(reason = REFUND)` for the refund of `paid - fee`, as for a sale refund | `(invoice, reference)` |
+| Layaway preview | `GetLayawayPolicy` and `QuoteLayaway`, in the seller's partition | — |
 
 `source_ref` is the order ref commerce's checkout sessions already carry
 (`order:<id>`), because billing matches a session to an invoice by it.
@@ -46,10 +51,45 @@ yet) is also retried once a day, up to 30 attempts on the order, so a seller
 who sets billing up later is synced without anyone touching the order. Orders placed before billing was configured are never
 synced (`orders.billing_sync`).
 
+### 1.1 Layaway orders
+
+A layaway order is sold on a billing plan (service-payment
+`docs/layaway.md` §7):
+
+- **Placing it waits on billing.** This is the one exception to the rule
+  above. The order's id is fixed first, billing creates the invoice and
+  plan, and only then is the order stored and its stock reserved. If
+  billing is down, or refuses the plan, the order is refused ("Layaway is
+  unavailable right now, try again or pay in full") and nothing is held.
+  If storing the order then fails (a stock race), the plan's deposit is
+  never paid and billing voids it when the deposit window ends.
+- **Commerce keeps a copy of the plan** on the order (status, next due
+  date and minimum, balance, paid, fee, refund due, refunded, grace end,
+  and the schedule as `jsonb`), refreshed from `GetInvoice` after each
+  payment, after a cancel, and by `ReconcilePayments` (an open plan at
+  most once an hour). A plan commerce saw completed or ended never goes
+  back to running.
+- **Instalments** go through variable-amount checkout sessions bounded by
+  the plan's next minimum and balance, with the plan card
+  (`InstalmentProgress`). Settlement is `RecordPayment(checkout_session_ref)`
+  as for any payment.
+- **Billing owns the timing.** Commerce's own overdue sweep skips layaway
+  orders; reminders, missed instalments and ended plans reach the buyer
+  through commerce's messages (`layaway_reminder`, `layaway_missed`,
+  `layaway_ended`), driven by the plan state `ReconcilePayments` reads,
+  since commerce's invoices are created with `deliver = false`.
+- **A plan billing ended** (cancelled or forfeited): commerce restocks,
+  cancels the order, keeps the fee and pays `paid - fee` back with its
+  payout; billing gets the REFUND credit note once the payout is
+  confirmed. A deposit never paid lapses through the order's payment
+  window like any unpaid order.
+
 **Messages.** `placed_buyer` links the hosted invoice (`invoice_url`);
 `paid_buyer` and `instalment_buyer` link the hosted receipt of the payment
 (`receipt_url`). A link billing has not issued yet is left out of the
-message.
+message. For a layaway order these three also carry the plan's progress
+line ("KES 6,000 of 12,000 paid · next KES 3,000 due 18 Dec") and the
+schedule link (the hosted invoice).
 
 ## 2. One chart of accounts
 
@@ -87,12 +127,30 @@ core's accounts live in one partition and its trial balance balances.
 | Provider refund or chargeback of a checkout payment | payment core | DR suspense / CR operator | `<payment id>/refund/<refund id>` |
 | Excess payment and its refund | payment core only | receipt CR suspense, payout DR suspense | as above |
 | Invoice, receipt, credit note | nobody | billing never posts; a receipt stores the core's deposit id | — |
+| **Layaway:** buyer pays an instalment through checkout | payment core only | DR operator / CR suspense (a deposit held, not a sale) | as above; commerce posts nothing |
+| **Layaway:** shop records an instalment it took (cash) | commerce, end of day | DR receivable / CR suspense | same day transaction |
+| **Layaway:** plan paid in full that day | commerce, end of day | DR suspense / CR sales for **the whole order** | same day transaction |
+| **Layaway:** plan cancelled or forfeited, the fee kept | commerce, end of day | DR suspense / CR sales for the fee only | same day transaction |
+| **Layaway:** deposits paid back through the payment service | payment core only (#390 payout posting) | DR suspense / CR `clr_<provider>`; **not** the sale-refund leg, since nothing was a sale | `<payment id>/payout` |
+| **Layaway:** deposits staff paid back themselves | commerce, end of day | DR suspense / CR receivable | same day transaction |
 
 The day transaction holds one entry per account, its net for the day, so
 a day can be, for example, DR suspense 31.50, DR receivable 10.50, CR
 sales 42.00. A day whose accounts all net to zero is recorded as skipped.
 `ledger_postings` keeps the day's `suspense_nanos` and `receivable_nanos`
-beside sales and refunds.
+beside sales and refunds, and `deposits_nanos`, the day's movement in
+layaway deposits held (paid towards plans, less what became sales or went
+back to buyers).
+
+**Only layaway orders defer** (decision D3 of the layaway design): regular
+instalment orders keep booking each instalment as a sale the day it is
+paid. A layaway payment is flagged `held_deposit`; the day a plan
+completes, or ends with a fee, the order is claimed once
+(`orders.layaway_ledger_txn`) for its recognised amount
+(`layaway_recognise_nanos`). A layaway refund is flagged `held_deposit`,
+not `reverses_sale`. A forfeited plan with a fee, paid back by payout,
+leaves sales at the fee and suspense at zero once the core's deposit and
+payout postings are counted (pinned by a test).
 
 Once shops have tax settings, the day's credit splits into CR sales (net
 of tax) and CR `<partition>-vat_pay-<ccy>`; nothing is taxed today.

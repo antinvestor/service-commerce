@@ -158,6 +158,11 @@ type StorefrontOrder struct {
 	// Deposit is the instalment to pay now in the shop's currency, such as
 	// "500" or "12.50"; empty pays the whole order.
 	Deposit string
+	// LayawayFrequency (weekly, fortnightly or monthly) orders on layaway
+	// with LayawayInstalments scheduled payments, the deposit included;
+	// Deposit is then the plan's deposit (empty: the minimum).
+	LayawayFrequency   string
+	LayawayInstalments string
 	// Key makes resubmitting the same form place one order.
 	Key string
 	// Visitor is the address the form came from, as infrastructure
@@ -268,6 +273,10 @@ func (sb *storefrontBusiness) Checkout(ctx context.Context, slug string, order S
 	if err != nil {
 		return "", shopperError(connect.CodeInvalidArgument, sentence(messageOf(err)))
 	}
+	layaway, err := storefrontLayaway(order, deposit)
+	if err != nil {
+		return "", shopperError(connect.CodeInvalidArgument, sentence(messageOf(err)))
+	}
 	// The contact goes to the profile service as typed; commerce keeps
 	// only the ids it answers with.
 	buyer, err := sb.buyers.Resolve(ctx, order.Name, order.Contact)
@@ -287,11 +296,18 @@ func (sb *storefrontBusiness) Checkout(ctx context.Context, slug string, order S
 		ContactId:      buyer.ContactID,
 		Lines:          lines,
 		IdempotencyKey: storefrontKeyPrefix + order.Key,
+		Layaway:        layaway,
 	}, deposit)
 	if err != nil {
 		return "", orderFailure(ctx, shop.GetID(), err)
 	}
 
+	if plan := placed.GetLayaway(); plan != nil && deposit != nil &&
+		models.MoneyNanos(deposit.GetUnits(), deposit.GetNanos()) <
+			models.MoneyNanos(plan.GetNextMinimum().GetUnits(), plan.GetNextMinimum().GetNanos()) {
+		// The plan's deposit was raised to the minimum: the page suggests it.
+		deposit = nil
+	}
 	result, err := sb.payments.CheckoutOrder(ctx, &commercev1.CheckoutOrderRequest{
 		OrderId:   placed.GetId(),
 		ReturnUrl: StorefrontURL(sb.baseURL, shop.Slug),
@@ -370,7 +386,7 @@ func contactDigest(contact string) string {
 func orderFailure(ctx context.Context, shopID string, err error) *StorefrontError {
 	var connectErr *connect.Error
 	switch code := connect.CodeOf(err); {
-	case errors.Is(err, ErrDepositRefused) && errors.As(err, &connectErr):
+	case (errors.Is(err, ErrDepositRefused) || errors.Is(err, ErrLayawayRefused)) && errors.As(err, &connectErr):
 		return shopperError(code, sentence(connectErr.Message()))
 	case code == connect.CodeAlreadyExists:
 		return shopperError(code, msgFormReused)
@@ -541,4 +557,26 @@ func normaliseContact(contact string) string {
 		return strings.ToLower(contact)
 	}
 	return strings.NewReplacer(" ", "", "-", "", "(", "", ")", "").Replace(contact)
+}
+
+// storefrontLayaway is the layaway plan a storefront form asks for; nil
+// when it asks for none.
+func storefrontLayaway(order StorefrontOrder, deposit *commonv1.Money) (*commercev1.LayawayChoice, error) {
+	raw := strings.ToLower(strings.TrimSpace(order.LayawayFrequency))
+	if raw == "" {
+		return nil, nil //nolint:nilnil // no layaway asked for
+	}
+	frequency, ok := commercev1.LayawayFrequency_value["LAYAWAY_FREQUENCY_"+strings.ToUpper(raw)]
+	if !ok || frequency == 0 {
+		return nil, errors.New("choose weekly, fortnightly or monthly payments")
+	}
+	instalments, err := strconv.ParseInt(strings.TrimSpace(order.LayawayInstalments), 10, 32)
+	if err != nil || instalments < layawayMinInstalments || instalments > layawayMaxInstalments {
+		return nil, errors.New("choose between 2 and 24 payments")
+	}
+	return &commercev1.LayawayChoice{
+		Frequency:   commercev1.LayawayFrequency(frequency),
+		Instalments: int32(instalments),
+		Deposit:     deposit,
+	}, nil
 }

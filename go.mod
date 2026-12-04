@@ -5,6 +5,8 @@ go 1.26.7
 toolchain go1.26.11
 
 require (
+	buf.build/gen/go/antinvestor/billing/connectrpc/go/v2 v2.0.2-20261204091505-842699ded30d.1
+	buf.build/gen/go/antinvestor/billing/protocolbuffers/go v1.36.12-20261204091505-842699ded30d.2
 	buf.build/gen/go/antinvestor/common/protocolbuffers/go v1.36.12-20260509050709-3f270876dbf3.2
 	buf.build/gen/go/antinvestor/device/connectrpc/go/v2 v2.0.2-20261103174907-d09c83fb6854.1
 	buf.build/gen/go/antinvestor/device/protocolbuffers/go v1.36.12-20261103174907-d09c83fb6854.2
@@ -13,8 +15,8 @@ require (
 	buf.build/gen/go/antinvestor/manufacturing/connectrpc/go/v2 v2.0.2-20260911062319-cb4cec5af873.1
 	buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go v1.36.12-20260911062319-cb4cec5af873.2
 	buf.build/gen/go/antinvestor/notification/protocolbuffers/go v1.36.12-20260831182621-e7d71a2bcc5d.2
-	buf.build/gen/go/antinvestor/payment/connectrpc/go/v2 v2.0.2-20261120074459-2f443f3744c9.1
-	buf.build/gen/go/antinvestor/payment/protocolbuffers/go v1.36.12-20261120074459-2f443f3744c9.2
+	buf.build/gen/go/antinvestor/payment/connectrpc/go/v2 v2.0.2-20261204091505-648cd38919b5.1
+	buf.build/gen/go/antinvestor/payment/protocolbuffers/go v1.36.12-20261204091505-648cd38919b5.2
 	buf.build/gen/go/antinvestor/profile/connectrpc/go/v2 v2.0.2-20261103174907-37a702425cb2.1
 	buf.build/gen/go/antinvestor/profile/protocolbuffers/go v1.36.12-20261103174907-37a702425cb2.2
 	buf.build/gen/go/antinvestor/settingz/connectrpc/go/v2 v2.0.2-20261103174907-2669b35ff1a5.1
@@ -37,8 +39,6 @@ require (
 )
 
 require (
-	buf.build/gen/go/antinvestor/billing/connectrpc/go/v2 v2.0.2-20261203203929-5edb8414c3e4.1 // indirect
-	buf.build/gen/go/antinvestor/billing/protocolbuffers/go v1.36.12-20261203203929-5edb8414c3e4.2 // indirect
 	buf.build/gen/go/antinvestor/notification/connectrpc/go/v2 v2.0.0-20260831182621-e7d71a2bcc5d.1 // indirect
 	buf.build/go/protovalidate v1.4.1 // indirect
 	cel.dev/cel-go v0.33.2 // indirect

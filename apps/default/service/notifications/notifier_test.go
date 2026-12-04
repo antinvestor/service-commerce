@@ -67,6 +67,10 @@ func TestNotifierPayloadsMatchTemplates(t *testing.T) {
 	n.InstalmentReceived(ctx, shop, order, payment)
 	n.PaymentThresholdReached(ctx, shop, order, 50)
 	n.BalanceOverdue(ctx, shop, order)
+	n.LayawayReminder(ctx, shop, layawayOrder())
+	n.LayawayMissed(ctx, shop, layawayOrder())
+	n.LayawayEnded(ctx, shop, layawayOrder(), "layaway cancelled")
+	n.InstalmentReceived(ctx, shop, layawayOrder(), payment)
 
 	reg := messages.Registry()
 	used := map[string]bool{}
@@ -195,4 +199,52 @@ func TestBuyerMessagesLinkBillingDocuments(t *testing.T) {
 			require.NotContains(t, out, "Your receipt")
 		})
 	}
+}
+
+// layawayOrder is the worked example of the layaway design (§5): KES
+// 12,000, KES 6,000 paid, next KES 3,000 due 18 Dec.
+func layawayOrder() *models.Order {
+	next := time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC)
+	grace := next.AddDate(0, 0, 7)
+	return &models.Order{
+		OrderNumber: "ORD-000002", ProfileID: "buyer", ContactID: "buyer-contact",
+		TotalCurrency: "KES", TotalUnits: 12_000, AmountPaidNanos: 6_000_000_000_000,
+		Layaway: true, LayawayStatus: models.LayawayActive, LayawayPaidNanos: 6_000_000_000_000,
+		LayawayNextMinimumNanos: 3_000_000_000_000, LayawayNextDueAt: &next, LayawayGraceEndsAt: &grace,
+		LayawayRefundDueNanos: 6_000_000_000_000, BillingInvoiceURL: "https://pay.example/d/inv_1",
+	}
+}
+
+func TestLayawayProgressLine(t *testing.T) {
+	t.Parallel()
+	order := layawayOrder()
+	require.Equal(t, "KES 6,000 of 12,000 paid · next KES 3,000 due 18 Dec", notifications.LayawayProgress(order))
+
+	order.LayawayStatus = models.LayawayCompleted
+	order.LayawayPaidNanos = 12_000_000_000_000
+	require.Equal(t, "KES 12,000 of 12,000 paid · paid in full", notifications.LayawayProgress(order))
+
+	for nanos, want := range map[int64]string{
+		0: "0", 2_666_670_000_000: "2,666.67", 1_000_000_000_000_000: "1,000,000", 999_000_000_000: "999",
+		-1_500_500_000_000: "-1,500.50",
+	} {
+		require.Equal(t, want, notifications.HumanAmount(nanos))
+	}
+}
+
+// The buyer's instalment message on a layaway order carries the progress
+// line and the schedule link.
+func TestLayawayInstalmentMessageCarriesProgress(t *testing.T) {
+	t.Parallel()
+	sender := &capturingSender{}
+	notifications.New(sender).InstalmentReceived(context.Background(), &models.Shop{Name: "Duka"},
+		layawayOrder(), &models.OrderPayment{AmountNanos: 3_000_000_000_000})
+	require.NotEmpty(t, sender.sent)
+	vars := sender.sent[0].GetPayload().AsMap()
+	require.Equal(t, "KES 6,000 of 12,000 paid · next KES 3,000 due 18 Dec", vars[messages.VarLayawayProgress])
+	require.Equal(t, "https://pay.example/d/inv_1", vars[messages.VarScheduleURL])
+	tpl, _ := messages.Registry().Lookup(sender.sent[0].GetTemplate())
+	out, err := tpl.Render(notification.ChannelSMS, vars)
+	require.NoError(t, err)
+	require.Contains(t, out, "Layaway: KES 6,000 of 12,000 paid · next KES 3,000 due 18 Dec.")
 }

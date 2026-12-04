@@ -377,7 +377,7 @@ service CommerceService {
   // shop's offer and the seller's billing layaway policy. Creates nothing.
   rpc QuoteOrderLayaway(QuoteOrderLayawayRequest) returns (QuoteOrderLayawayResponse) {
     option (common.v1.method_permissions) = {
-      permissions: ["cart_manage"]
+      permissions: ["order_manage"]
     };
   }
 
@@ -665,6 +665,8 @@ message PaymentPolicy {
   // scheduled instalments and receives them when paid in full. The seller
   // partition's billing layaway policy must also be on, and its limits
   // apply. A layaway order is never fulfilled before it is paid in full.
+  // On a product override, an absent layaway inherits the shop's offer; a
+  // present one (even disabled) replaces it.
   LayawayOffer layaway = 8;
 }
 
@@ -672,7 +674,9 @@ message PaymentPolicy {
 message LayawayOffer {
   bool enabled = 1;
   // Frequencies buyers may choose; empty offers every frequency the
-  // partition's billing policy allows.
+  // partition's billing policy allows. An order's lines are merged
+  // strictly: when two non-empty lists share nothing, layaway is not
+  // offered for that order.
   repeated LayawayFrequency frequencies = 2 [
     (buf.validate.field).repeated.max_items = 3,
     (buf.validate.field).repeated.unique = true,
@@ -682,7 +686,8 @@ message LayawayOffer {
     }
   ];
   // Numbers of scheduled payments (deposit included) buyers may choose,
-  // e.g. [3, 4, 6]; empty offers 2 to the policy maximum.
+  // e.g. [3, 4, 6]; empty offers 2 to the policy maximum. Merged like
+  // frequencies.
   repeated int32 instalment_options = 3 [
     (buf.validate.field).repeated.max_items = 8,
     (buf.validate.field).repeated.unique = true,
@@ -716,6 +721,25 @@ enum LayawayStatus {
   LAYAWAY_STATUS_FORFEITED = 7; // Grace ended with an instalment unpaid
 }
 
+// LayawayEntryStatus is the state of one scheduled payment of a plan.
+enum LayawayEntryStatus {
+  LAYAWAY_ENTRY_STATUS_UNSPECIFIED = 0;
+  LAYAWAY_ENTRY_STATUS_UPCOMING = 1;
+  LAYAWAY_ENTRY_STATUS_DUE = 2; // Past its due date, within grace
+  LAYAWAY_ENTRY_STATUS_PART_PAID = 3;
+  LAYAWAY_ENTRY_STATUS_PAID = 4;
+  LAYAWAY_ENTRY_STATUS_MISSED = 5; // Grace ended unpaid
+}
+
+// LayawayQuoteUnavailable says why a quote offers no layaway.
+enum LayawayQuoteUnavailable {
+  LAYAWAY_QUOTE_UNAVAILABLE_UNSPECIFIED = 0; // Layaway is available
+  LAYAWAY_QUOTE_UNAVAILABLE_NOT_OFFERED = 1; // The shop or a line does not offer it
+  LAYAWAY_QUOTE_UNAVAILABLE_SELLER_DISABLED = 2; // The seller's billing layaway policy is off
+  LAYAWAY_QUOTE_UNAVAILABLE_CHOICE_NOT_ALLOWED = 3; // The choice breaks a limit (see reason)
+  LAYAWAY_QUOTE_UNAVAILABLE_BILLING_UNAVAILABLE = 4; // Try again later
+}
+
 // LayawayChoice is the plan a buyer picks when ordering on layaway.
 message LayawayChoice {
   LayawayFrequency frequency = 1 [(buf.validate.field).enum = {
@@ -727,11 +751,12 @@ message LayawayChoice {
     gte: 2
     lte: 24
   }];
-  // Deposit to pay now; raised to the minimum when lower.
+  // Deposit to pay now, in the order's currency. Unset or zero means the
+  // minimum; a lower amount is raised to the minimum.
   common.v1.Money deposit = 3 [(buf.validate.field).cel = {
     id: "layaway_choice.deposit_non_negative"
     message: "deposit must not be negative"
-    expression: "this.units > 0 || (this.units == 0 && this.nanos >= 0)"
+    expression: "(this.units > 0 && this.nanos >= 0) || (this.units == 0 && this.nanos >= 0)"
   }];
   bool flexible = 4;
 }
@@ -741,16 +766,18 @@ message OrderLayawayEntry {
   int32 number = 1; // 1 is the deposit
   google.protobuf.Timestamp due_at = 2;
   common.v1.Money amount = 3;
-  // paid | part_paid | due | missed | upcoming
-  string status = 4;
+  LayawayEntryStatus status = 4;
+  // Paid to date needed to cover this entry (flexible plans show these
+  // targets).
+  common.v1.Money cumulative = 5;
 }
 
 // OrderLayaway is an order's layaway plan and progress, as billing keeps it.
 message OrderLayaway {
   LayawayStatus status = 1;
   LayawayFrequency frequency = 2;
-  int32 entries = 3;
-  int32 entries_paid = 4;
+  int32 instalments = 3; // Scheduled payments, the deposit included
+  int32 instalments_paid = 4;
   common.v1.Money paid = 5;
   common.v1.Money balance = 6;
   common.v1.Money next_minimum = 7; // Smallest payment accepted now
@@ -764,9 +791,30 @@ message OrderLayaway {
   string invoice_id = 14; // Billing invoice holding the plan
   string invoice_url = 15; // Hosted invoice with the schedule
   bool flexible = 16;
-  // Paid share, 0 to 100, for progress displays.
+  // Paid share, 0 to 100, rounded down (100 only when paid in full).
   int32 paid_percent = 17;
   bool customer_can_cancel = 18;
+  common.v1.Money refunded = 19; // Paid back so far
+  common.v1.Money total = 20;
+  common.v1.Money deposit = 21;
+  int32 grace_days = 22; // Days after a missed due date before forfeit
+  int32 cancellation_fee_percent = 23; // Share of the amount paid kept on cancel
+}
+
+// LayawayQuote is the plan an order would get, before anything is created.
+message LayawayQuote {
+  LayawayFrequency frequency = 1;
+  int32 instalments = 2;
+  bool flexible = 3;
+  common.v1.Money total = 4;
+  common.v1.Money deposit = 5; // Deposit actually applied
+  repeated OrderLayawayEntry schedule = 6;
+  common.v1.Money min_payment = 7; // Flexible plans: smallest single payment
+  int32 grace_days = 8;
+  int32 cancellation_fee_percent = 9;
+  bool customer_can_cancel = 10;
+  // Stock would be held until this time.
+  google.protobuf.Timestamp reserved_until = 11;
 }
 
 enum ShopStatus {
@@ -1438,21 +1486,33 @@ message QuoteOrderLayawayRequest {
     (buf.validate.field).string.max_len = 40,
     (buf.validate.field).string.pattern = "[0-9a-z_-]{3,40}"
   ];
-  string cart_id = 2 [(buf.validate.field).string.max_len = 40];
+  string cart_id = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.min_len = 3,
+    (buf.validate.field).string.max_len = 40,
+    (buf.validate.field).string.pattern = "[0-9a-z_-]{3,40}"
+  ];
   repeated CreateOrderLine lines = 3 [(buf.validate.field).repeated.max_items = 200];
-  // Plan to preview.
-  LayawayChoice choice = 4 [(buf.validate.field).required = true];
+  // Plan to preview. Unset returns the offer with the default plan (the
+  // first offered frequency, the smallest instalment option, the minimum
+  // deposit).
+  LayawayChoice choice = 4;
 }
 
 message QuoteOrderLayawayResponse {
-  // False when the lines or the seller do not offer layaway; reason says why.
+  // False when no plan can be offered; unavailable and reason say why.
   bool available = 1;
-  string reason = 2;
-  OrderLayaway plan = 3;
-  // What the buyer may choose from (the shop's offer within the policy).
+  string reason = 2; // Buyer-readable explanation
+  LayawayQuote plan = 3;
+  // What the buyer may choose from: the lines' merged offer within the
+  // seller's billing policy (empty lists already resolved to the allowed
+  // values).
   LayawayOffer offer = 4;
+  // Effective minimum deposit: the larger of the order payment policy's
+  // and the billing policy's.
   int32 min_deposit_percent = 5;
-  int32 max_term_days = 6;
+  int32 max_term_days = 6; // Billing policy limit
+  LayawayQuoteUnavailable unavailable = 7;
 }
 
 message CreateOrderRequest {
@@ -1537,15 +1597,21 @@ message ListOrdersRequest {
     (buf.validate.field).repeated.items.enum.defined_only = true
   ];
 
-  // Only layaway orders.
+  // Only layaway orders. The other layaway filters imply it.
   bool layaway_only = 6;
   // Only layaway orders whose plan is in any of these statuses.
   repeated LayawayStatus layaway_statuses = 7 [
-    (buf.validate.field).repeated.max_items = 7,
-    (buf.validate.field).repeated.items.enum.defined_only = true
+    (buf.validate.field).repeated.max_items = 10,
+    (buf.validate.field).repeated.unique = true,
+    (buf.validate.field).repeated.items.enum = {
+      defined_only: true
+      not_in: [0]
+    }
   ];
   // Only layaway orders with a payment due before this time.
   google.protobuf.Timestamp layaway_due_before = 8;
+  // Only ended layaway orders with money still to pay back.
+  bool layaway_refund_pending = 9;
 }
 
 message ListOrdersResponse {
@@ -1553,6 +1619,18 @@ message ListOrdersResponse {
 
   string next_page = 2;
   string prev_cursor = 3;
+  // With a layaway filter: totals over every matching order (not just this
+  // page), in the shop's currency.
+  LayawayTotals layaway_totals = 4;
+}
+
+// LayawayTotals sum a shop's layaway plans for the staff view.
+message LayawayTotals {
+  common.v1.Money deposits_held = 1; // Paid on plans not yet completed or ended
+  common.v1.Money balance_outstanding = 2; // Left to pay on running plans
+  common.v1.Money refund_pending = 3; // Owed back on ended plans
+  int32 plans = 4;
+  int32 overdue = 5;
 }
 
 message CheckoutOrderRequest {

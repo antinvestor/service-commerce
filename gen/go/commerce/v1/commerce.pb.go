@@ -42,6 +42,114 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// LayawayFrequency is how often a layaway plan's instalments fall due.
+type LayawayFrequency int32
+
+const (
+	LayawayFrequency_LAYAWAY_FREQUENCY_UNSPECIFIED LayawayFrequency = 0
+	LayawayFrequency_LAYAWAY_FREQUENCY_WEEKLY      LayawayFrequency = 1
+	LayawayFrequency_LAYAWAY_FREQUENCY_FORTNIGHTLY LayawayFrequency = 2
+	LayawayFrequency_LAYAWAY_FREQUENCY_MONTHLY     LayawayFrequency = 3
+)
+
+// Enum value maps for LayawayFrequency.
+var (
+	LayawayFrequency_name = map[int32]string{
+		0: "LAYAWAY_FREQUENCY_UNSPECIFIED",
+		1: "LAYAWAY_FREQUENCY_WEEKLY",
+		2: "LAYAWAY_FREQUENCY_FORTNIGHTLY",
+		3: "LAYAWAY_FREQUENCY_MONTHLY",
+	}
+	LayawayFrequency_value = map[string]int32{
+		"LAYAWAY_FREQUENCY_UNSPECIFIED": 0,
+		"LAYAWAY_FREQUENCY_WEEKLY":      1,
+		"LAYAWAY_FREQUENCY_FORTNIGHTLY": 2,
+		"LAYAWAY_FREQUENCY_MONTHLY":     3,
+	}
+)
+
+func (x LayawayFrequency) Enum() *LayawayFrequency {
+	p := new(LayawayFrequency)
+	*p = x
+	return p
+}
+
+func (x LayawayFrequency) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LayawayFrequency) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_commerce_proto_enumTypes[0].Descriptor()
+}
+
+func (LayawayFrequency) Type() protoreflect.EnumType {
+	return &file_v1_commerce_proto_enumTypes[0]
+}
+
+func (x LayawayFrequency) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// LayawayStatus is where an order's layaway plan is.
+type LayawayStatus int32
+
+const (
+	LayawayStatus_LAYAWAY_STATUS_UNSPECIFIED      LayawayStatus = 0
+	LayawayStatus_LAYAWAY_STATUS_AWAITING_DEPOSIT LayawayStatus = 1
+	LayawayStatus_LAYAWAY_STATUS_ACTIVE           LayawayStatus = 2
+	LayawayStatus_LAYAWAY_STATUS_OVERDUE          LayawayStatus = 3 // An instalment is past due, within grace
+	LayawayStatus_LAYAWAY_STATUS_COMPLETED        LayawayStatus = 4 // Paid in full; may be fulfilled
+	LayawayStatus_LAYAWAY_STATUS_LAPSED           LayawayStatus = 5 // Deposit never paid
+	LayawayStatus_LAYAWAY_STATUS_CANCELLED        LayawayStatus = 6
+	LayawayStatus_LAYAWAY_STATUS_FORFEITED        LayawayStatus = 7 // Grace ended with an instalment unpaid
+)
+
+// Enum value maps for LayawayStatus.
+var (
+	LayawayStatus_name = map[int32]string{
+		0: "LAYAWAY_STATUS_UNSPECIFIED",
+		1: "LAYAWAY_STATUS_AWAITING_DEPOSIT",
+		2: "LAYAWAY_STATUS_ACTIVE",
+		3: "LAYAWAY_STATUS_OVERDUE",
+		4: "LAYAWAY_STATUS_COMPLETED",
+		5: "LAYAWAY_STATUS_LAPSED",
+		6: "LAYAWAY_STATUS_CANCELLED",
+		7: "LAYAWAY_STATUS_FORFEITED",
+	}
+	LayawayStatus_value = map[string]int32{
+		"LAYAWAY_STATUS_UNSPECIFIED":      0,
+		"LAYAWAY_STATUS_AWAITING_DEPOSIT": 1,
+		"LAYAWAY_STATUS_ACTIVE":           2,
+		"LAYAWAY_STATUS_OVERDUE":          3,
+		"LAYAWAY_STATUS_COMPLETED":        4,
+		"LAYAWAY_STATUS_LAPSED":           5,
+		"LAYAWAY_STATUS_CANCELLED":        6,
+		"LAYAWAY_STATUS_FORFEITED":        7,
+	}
+)
+
+func (x LayawayStatus) Enum() *LayawayStatus {
+	p := new(LayawayStatus)
+	*p = x
+	return p
+}
+
+func (x LayawayStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LayawayStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_commerce_proto_enumTypes[1].Descriptor()
+}
+
+func (LayawayStatus) Type() protoreflect.EnumType {
+	return &file_v1_commerce_proto_enumTypes[1]
+}
+
+func (x LayawayStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 type ShopStatus int32
 
 const (
@@ -75,11 +183,11 @@ func (x ShopStatus) String() string {
 }
 
 func (ShopStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[0].Descriptor()
+	return file_v1_commerce_proto_enumTypes[2].Descriptor()
 }
 
 func (ShopStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[0]
+	return &file_v1_commerce_proto_enumTypes[2]
 }
 
 func (x ShopStatus) Number() protoreflect.EnumNumber {
@@ -130,11 +238,11 @@ func (x CurrencySource) String() string {
 }
 
 func (CurrencySource) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[1].Descriptor()
+	return file_v1_commerce_proto_enumTypes[3].Descriptor()
 }
 
 func (CurrencySource) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[1]
+	return &file_v1_commerce_proto_enumTypes[3]
 }
 
 func (x CurrencySource) Number() protoreflect.EnumNumber {
@@ -177,11 +285,11 @@ func (x ProductStatus) String() string {
 }
 
 func (ProductStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[2].Descriptor()
+	return file_v1_commerce_proto_enumTypes[4].Descriptor()
 }
 
 func (ProductStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[2]
+	return &file_v1_commerce_proto_enumTypes[4]
 }
 
 func (x ProductStatus) Number() protoreflect.EnumNumber {
@@ -227,11 +335,11 @@ func (x FulfilmentType) String() string {
 }
 
 func (FulfilmentType) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[3].Descriptor()
+	return file_v1_commerce_proto_enumTypes[5].Descriptor()
 }
 
 func (FulfilmentType) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[3]
+	return &file_v1_commerce_proto_enumTypes[5]
 }
 
 func (x FulfilmentType) Number() protoreflect.EnumNumber {
@@ -271,11 +379,11 @@ func (x ProductVariantStatus) String() string {
 }
 
 func (ProductVariantStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[4].Descriptor()
+	return file_v1_commerce_proto_enumTypes[6].Descriptor()
 }
 
 func (ProductVariantStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[4]
+	return &file_v1_commerce_proto_enumTypes[6]
 }
 
 func (x ProductVariantStatus) Number() protoreflect.EnumNumber {
@@ -321,11 +429,11 @@ func (x CartStatus) String() string {
 }
 
 func (CartStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[5].Descriptor()
+	return file_v1_commerce_proto_enumTypes[7].Descriptor()
 }
 
 func (CartStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[5]
+	return &file_v1_commerce_proto_enumTypes[7]
 }
 
 func (x CartStatus) Number() protoreflect.EnumNumber {
@@ -376,11 +484,11 @@ func (x OrderRefundStatus) String() string {
 }
 
 func (OrderRefundStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[6].Descriptor()
+	return file_v1_commerce_proto_enumTypes[8].Descriptor()
 }
 
 func (OrderRefundStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[6]
+	return &file_v1_commerce_proto_enumTypes[8]
 }
 
 func (x OrderRefundStatus) Number() protoreflect.EnumNumber {
@@ -424,11 +532,11 @@ func (x OrderRefundResolution) String() string {
 }
 
 func (OrderRefundResolution) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[7].Descriptor()
+	return file_v1_commerce_proto_enumTypes[9].Descriptor()
 }
 
 func (OrderRefundResolution) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[7]
+	return &file_v1_commerce_proto_enumTypes[9]
 }
 
 func (x OrderRefundResolution) Number() protoreflect.EnumNumber {
@@ -470,11 +578,11 @@ func (x OrderPaymentSource) String() string {
 }
 
 func (OrderPaymentSource) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[8].Descriptor()
+	return file_v1_commerce_proto_enumTypes[10].Descriptor()
 }
 
 func (OrderPaymentSource) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[8]
+	return &file_v1_commerce_proto_enumTypes[10]
 }
 
 func (x OrderPaymentSource) Number() protoreflect.EnumNumber {
@@ -523,11 +631,11 @@ func (x OrderStatus) String() string {
 }
 
 func (OrderStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[9].Descriptor()
+	return file_v1_commerce_proto_enumTypes[11].Descriptor()
 }
 
 func (OrderStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[9]
+	return &file_v1_commerce_proto_enumTypes[11]
 }
 
 func (x OrderStatus) Number() protoreflect.EnumNumber {
@@ -587,11 +695,11 @@ func (x PaymentStatus) String() string {
 }
 
 func (PaymentStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[10].Descriptor()
+	return file_v1_commerce_proto_enumTypes[12].Descriptor()
 }
 
 func (PaymentStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[10]
+	return &file_v1_commerce_proto_enumTypes[12]
 }
 
 func (x PaymentStatus) Number() protoreflect.EnumNumber {
@@ -665,11 +773,11 @@ func (x OrderEventType) String() string {
 }
 
 func (OrderEventType) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[11].Descriptor()
+	return file_v1_commerce_proto_enumTypes[13].Descriptor()
 }
 
 func (OrderEventType) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[11]
+	return &file_v1_commerce_proto_enumTypes[13]
 }
 
 func (x OrderEventType) Number() protoreflect.EnumNumber {
@@ -717,11 +825,11 @@ func (x OrderEventDelivery) String() string {
 }
 
 func (OrderEventDelivery) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[12].Descriptor()
+	return file_v1_commerce_proto_enumTypes[14].Descriptor()
 }
 
 func (OrderEventDelivery) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[12]
+	return &file_v1_commerce_proto_enumTypes[14]
 }
 
 func (x OrderEventDelivery) Number() protoreflect.EnumNumber {
@@ -773,11 +881,11 @@ func (x FulfilmentStatus) String() string {
 }
 
 func (FulfilmentStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[13].Descriptor()
+	return file_v1_commerce_proto_enumTypes[15].Descriptor()
 }
 
 func (FulfilmentStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[13]
+	return &file_v1_commerce_proto_enumTypes[15]
 }
 
 func (x FulfilmentStatus) Number() protoreflect.EnumNumber {
@@ -820,11 +928,11 @@ func (x PriceListStatus) String() string {
 }
 
 func (PriceListStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[14].Descriptor()
+	return file_v1_commerce_proto_enumTypes[16].Descriptor()
 }
 
 func (PriceListStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[14]
+	return &file_v1_commerce_proto_enumTypes[16]
 }
 
 func (x PriceListStatus) Number() protoreflect.EnumNumber {
@@ -867,11 +975,11 @@ func (x PriceSource) String() string {
 }
 
 func (PriceSource) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[15].Descriptor()
+	return file_v1_commerce_proto_enumTypes[17].Descriptor()
 }
 
 func (PriceSource) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[15]
+	return &file_v1_commerce_proto_enumTypes[17]
 }
 
 func (x PriceSource) Number() protoreflect.EnumNumber {
@@ -911,11 +1019,11 @@ func (x DiscountType) String() string {
 }
 
 func (DiscountType) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[16].Descriptor()
+	return file_v1_commerce_proto_enumTypes[18].Descriptor()
 }
 
 func (DiscountType) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[16]
+	return &file_v1_commerce_proto_enumTypes[18]
 }
 
 func (x DiscountType) Number() protoreflect.EnumNumber {
@@ -955,11 +1063,11 @@ func (x DiscountAppliesTo) String() string {
 }
 
 func (DiscountAppliesTo) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[17].Descriptor()
+	return file_v1_commerce_proto_enumTypes[19].Descriptor()
 }
 
 func (DiscountAppliesTo) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[17]
+	return &file_v1_commerce_proto_enumTypes[19]
 }
 
 func (x DiscountAppliesTo) Number() protoreflect.EnumNumber {
@@ -999,11 +1107,11 @@ func (x DiscountRuleStatus) String() string {
 }
 
 func (DiscountRuleStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[18].Descriptor()
+	return file_v1_commerce_proto_enumTypes[20].Descriptor()
 }
 
 func (DiscountRuleStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[18]
+	return &file_v1_commerce_proto_enumTypes[20]
 }
 
 func (x DiscountRuleStatus) Number() protoreflect.EnumNumber {
@@ -1043,11 +1151,11 @@ func (x CustomerPriceOverrideStatus) String() string {
 }
 
 func (CustomerPriceOverrideStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[19].Descriptor()
+	return file_v1_commerce_proto_enumTypes[21].Descriptor()
 }
 
 func (CustomerPriceOverrideStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[19]
+	return &file_v1_commerce_proto_enumTypes[21]
 }
 
 func (x CustomerPriceOverrideStatus) Number() protoreflect.EnumNumber {
@@ -1087,11 +1195,11 @@ func (x CustomerPriceListAssignmentStatus) String() string {
 }
 
 func (CustomerPriceListAssignmentStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_commerce_proto_enumTypes[20].Descriptor()
+	return file_v1_commerce_proto_enumTypes[22].Descriptor()
 }
 
 func (CustomerPriceListAssignmentStatus) Type() protoreflect.EnumType {
-	return &file_v1_commerce_proto_enumTypes[20]
+	return &file_v1_commerce_proto_enumTypes[22]
 }
 
 func (x CustomerPriceListAssignmentStatus) Number() protoreflect.EnumNumber {
@@ -1451,8 +1559,13 @@ type PaymentPolicy struct {
 	// Cancel the order, release its stock and record a refund of what was paid
 	// when the balance deadline passes.
 	CancelWhenOverdue bool `protobuf:"varint,7,opt,name=cancel_when_overdue,json=cancelWhenOverdue,proto3" json:"cancel_when_overdue,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Layaway: the buyer reserves the goods with a deposit, pays the rest in
+	// scheduled instalments and receives them when paid in full. The seller
+	// partition's billing layaway policy must also be on, and its limits
+	// apply. A layaway order is never fulfilled before it is paid in full.
+	Layaway       *LayawayOffer `protobuf:"bytes,8,opt,name=layaway,proto3" json:"layaway,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PaymentPolicy) Reset() {
@@ -1529,6 +1642,13 @@ func (x *PaymentPolicy) GetCancelWhenOverdue() bool {
 	return false
 }
 
+func (x *PaymentPolicy) GetLayaway() *LayawayOffer {
+	if x != nil {
+		return x.Layaway
+	}
+	return nil
+}
+
 func (x *PaymentPolicy) SetAllowInstalments(v bool) {
 	x.AllowInstalments = v
 }
@@ -1557,6 +1677,21 @@ func (x *PaymentPolicy) SetCancelWhenOverdue(v bool) {
 	x.CancelWhenOverdue = v
 }
 
+func (x *PaymentPolicy) SetLayaway(v *LayawayOffer) {
+	x.Layaway = v
+}
+
+func (x *PaymentPolicy) HasLayaway() bool {
+	if x == nil {
+		return false
+	}
+	return x.Layaway != nil
+}
+
+func (x *PaymentPolicy) ClearLayaway() {
+	x.Layaway = nil
+}
+
 type PaymentPolicy_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1580,6 +1715,11 @@ type PaymentPolicy_builder struct {
 	// Cancel the order, release its stock and record a refund of what was paid
 	// when the balance deadline passes.
 	CancelWhenOverdue bool
+	// Layaway: the buyer reserves the goods with a deposit, pays the rest in
+	// scheduled instalments and receives them when paid in full. The seller
+	// partition's billing layaway policy must also be on, and its limits
+	// apply. A layaway order is never fulfilled before it is paid in full.
+	Layaway *LayawayOffer
 }
 
 func (b0 PaymentPolicy_builder) Build() *PaymentPolicy {
@@ -1593,6 +1733,746 @@ func (b0 PaymentPolicy_builder) Build() *PaymentPolicy {
 	x.FulfilAtPercent = b.FulfilAtPercent
 	x.SignalThresholds = b.SignalThresholds
 	x.CancelWhenOverdue = b.CancelWhenOverdue
+	x.Layaway = b.Layaway
+	return m0
+}
+
+// LayawayOffer is what a shop or product offers buyers on layaway.
+type LayawayOffer struct {
+	state   protoimpl.MessageState `protogen:"hybrid.v1"`
+	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Frequencies buyers may choose; empty offers every frequency the
+	// partition's billing policy allows.
+	Frequencies []LayawayFrequency `protobuf:"varint,2,rep,packed,name=frequencies,proto3,enum=commerce.v1.LayawayFrequency" json:"frequencies,omitempty"`
+	// Numbers of scheduled payments (deposit included) buyers may choose,
+	// e.g. [3, 4, 6]; empty offers 2 to the policy maximum.
+	InstalmentOptions []int32 `protobuf:"varint,3,rep,packed,name=instalment_options,json=instalmentOptions,proto3" json:"instalment_options,omitempty"`
+	// Buyers may choose a flexible plan (any amount, cumulative targets by
+	// each due date) when the billing policy allows it.
+	AllowFlexible bool `protobuf:"varint,4,opt,name=allow_flexible,json=allowFlexible,proto3" json:"allow_flexible,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LayawayOffer) Reset() {
+	*x = LayawayOffer{}
+	mi := &file_v1_commerce_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LayawayOffer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LayawayOffer) ProtoMessage() {}
+
+func (x *LayawayOffer) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_commerce_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LayawayOffer) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *LayawayOffer) GetFrequencies() []LayawayFrequency {
+	if x != nil {
+		return x.Frequencies
+	}
+	return nil
+}
+
+func (x *LayawayOffer) GetInstalmentOptions() []int32 {
+	if x != nil {
+		return x.InstalmentOptions
+	}
+	return nil
+}
+
+func (x *LayawayOffer) GetAllowFlexible() bool {
+	if x != nil {
+		return x.AllowFlexible
+	}
+	return false
+}
+
+func (x *LayawayOffer) SetEnabled(v bool) {
+	x.Enabled = v
+}
+
+func (x *LayawayOffer) SetFrequencies(v []LayawayFrequency) {
+	x.Frequencies = v
+}
+
+func (x *LayawayOffer) SetInstalmentOptions(v []int32) {
+	x.InstalmentOptions = v
+}
+
+func (x *LayawayOffer) SetAllowFlexible(v bool) {
+	x.AllowFlexible = v
+}
+
+type LayawayOffer_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Enabled bool
+	// Frequencies buyers may choose; empty offers every frequency the
+	// partition's billing policy allows.
+	Frequencies []LayawayFrequency
+	// Numbers of scheduled payments (deposit included) buyers may choose,
+	// e.g. [3, 4, 6]; empty offers 2 to the policy maximum.
+	InstalmentOptions []int32
+	// Buyers may choose a flexible plan (any amount, cumulative targets by
+	// each due date) when the billing policy allows it.
+	AllowFlexible bool
+}
+
+func (b0 LayawayOffer_builder) Build() *LayawayOffer {
+	m0 := &LayawayOffer{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Enabled = b.Enabled
+	x.Frequencies = b.Frequencies
+	x.InstalmentOptions = b.InstalmentOptions
+	x.AllowFlexible = b.AllowFlexible
+	return m0
+}
+
+// LayawayChoice is the plan a buyer picks when ordering on layaway.
+type LayawayChoice struct {
+	state     protoimpl.MessageState `protogen:"hybrid.v1"`
+	Frequency LayawayFrequency       `protobuf:"varint,1,opt,name=frequency,proto3,enum=commerce.v1.LayawayFrequency" json:"frequency,omitempty"`
+	// Scheduled payments, the deposit included.
+	Instalments int32 `protobuf:"varint,2,opt,name=instalments,proto3" json:"instalments,omitempty"`
+	// Deposit to pay now; raised to the minimum when lower.
+	Deposit       *v1.Money `protobuf:"bytes,3,opt,name=deposit,proto3" json:"deposit,omitempty"`
+	Flexible      bool      `protobuf:"varint,4,opt,name=flexible,proto3" json:"flexible,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LayawayChoice) Reset() {
+	*x = LayawayChoice{}
+	mi := &file_v1_commerce_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LayawayChoice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LayawayChoice) ProtoMessage() {}
+
+func (x *LayawayChoice) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_commerce_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LayawayChoice) GetFrequency() LayawayFrequency {
+	if x != nil {
+		return x.Frequency
+	}
+	return LayawayFrequency_LAYAWAY_FREQUENCY_UNSPECIFIED
+}
+
+func (x *LayawayChoice) GetInstalments() int32 {
+	if x != nil {
+		return x.Instalments
+	}
+	return 0
+}
+
+func (x *LayawayChoice) GetDeposit() *v1.Money {
+	if x != nil {
+		return x.Deposit
+	}
+	return nil
+}
+
+func (x *LayawayChoice) GetFlexible() bool {
+	if x != nil {
+		return x.Flexible
+	}
+	return false
+}
+
+func (x *LayawayChoice) SetFrequency(v LayawayFrequency) {
+	x.Frequency = v
+}
+
+func (x *LayawayChoice) SetInstalments(v int32) {
+	x.Instalments = v
+}
+
+func (x *LayawayChoice) SetDeposit(v *v1.Money) {
+	x.Deposit = v
+}
+
+func (x *LayawayChoice) SetFlexible(v bool) {
+	x.Flexible = v
+}
+
+func (x *LayawayChoice) HasDeposit() bool {
+	if x == nil {
+		return false
+	}
+	return x.Deposit != nil
+}
+
+func (x *LayawayChoice) ClearDeposit() {
+	x.Deposit = nil
+}
+
+type LayawayChoice_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Frequency LayawayFrequency
+	// Scheduled payments, the deposit included.
+	Instalments int32
+	// Deposit to pay now; raised to the minimum when lower.
+	Deposit  *v1.Money
+	Flexible bool
+}
+
+func (b0 LayawayChoice_builder) Build() *LayawayChoice {
+	m0 := &LayawayChoice{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Frequency = b.Frequency
+	x.Instalments = b.Instalments
+	x.Deposit = b.Deposit
+	x.Flexible = b.Flexible
+	return m0
+}
+
+// OrderLayawayEntry is one scheduled payment of an order's plan.
+type OrderLayawayEntry struct {
+	state  protoimpl.MessageState `protogen:"hybrid.v1"`
+	Number int32                  `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"` // 1 is the deposit
+	DueAt  *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=due_at,json=dueAt,proto3" json:"due_at,omitempty"`
+	Amount *v1.Money              `protobuf:"bytes,3,opt,name=amount,proto3" json:"amount,omitempty"`
+	// paid | part_paid | due | missed | upcoming
+	Status        string `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OrderLayawayEntry) Reset() {
+	*x = OrderLayawayEntry{}
+	mi := &file_v1_commerce_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OrderLayawayEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OrderLayawayEntry) ProtoMessage() {}
+
+func (x *OrderLayawayEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_commerce_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *OrderLayawayEntry) GetNumber() int32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
+func (x *OrderLayawayEntry) GetDueAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DueAt
+	}
+	return nil
+}
+
+func (x *OrderLayawayEntry) GetAmount() *v1.Money {
+	if x != nil {
+		return x.Amount
+	}
+	return nil
+}
+
+func (x *OrderLayawayEntry) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *OrderLayawayEntry) SetNumber(v int32) {
+	x.Number = v
+}
+
+func (x *OrderLayawayEntry) SetDueAt(v *timestamppb.Timestamp) {
+	x.DueAt = v
+}
+
+func (x *OrderLayawayEntry) SetAmount(v *v1.Money) {
+	x.Amount = v
+}
+
+func (x *OrderLayawayEntry) SetStatus(v string) {
+	x.Status = v
+}
+
+func (x *OrderLayawayEntry) HasDueAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.DueAt != nil
+}
+
+func (x *OrderLayawayEntry) HasAmount() bool {
+	if x == nil {
+		return false
+	}
+	return x.Amount != nil
+}
+
+func (x *OrderLayawayEntry) ClearDueAt() {
+	x.DueAt = nil
+}
+
+func (x *OrderLayawayEntry) ClearAmount() {
+	x.Amount = nil
+}
+
+type OrderLayawayEntry_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Number int32
+	DueAt  *timestamppb.Timestamp
+	Amount *v1.Money
+	// paid | part_paid | due | missed | upcoming
+	Status string
+}
+
+func (b0 OrderLayawayEntry_builder) Build() *OrderLayawayEntry {
+	m0 := &OrderLayawayEntry{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Number = b.Number
+	x.DueAt = b.DueAt
+	x.Amount = b.Amount
+	x.Status = b.Status
+	return m0
+}
+
+// OrderLayaway is an order's layaway plan and progress, as billing keeps it.
+type OrderLayaway struct {
+	state       protoimpl.MessageState `protogen:"hybrid.v1"`
+	Status      LayawayStatus          `protobuf:"varint,1,opt,name=status,proto3,enum=commerce.v1.LayawayStatus" json:"status,omitempty"`
+	Frequency   LayawayFrequency       `protobuf:"varint,2,opt,name=frequency,proto3,enum=commerce.v1.LayawayFrequency" json:"frequency,omitempty"`
+	Entries     int32                  `protobuf:"varint,3,opt,name=entries,proto3" json:"entries,omitempty"`
+	EntriesPaid int32                  `protobuf:"varint,4,opt,name=entries_paid,json=entriesPaid,proto3" json:"entries_paid,omitempty"`
+	Paid        *v1.Money              `protobuf:"bytes,5,opt,name=paid,proto3" json:"paid,omitempty"`
+	Balance     *v1.Money              `protobuf:"bytes,6,opt,name=balance,proto3" json:"balance,omitempty"`
+	NextMinimum *v1.Money              `protobuf:"bytes,7,opt,name=next_minimum,json=nextMinimum,proto3" json:"next_minimum,omitempty"` // Smallest payment accepted now
+	NextDueAt   *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=next_due_at,json=nextDueAt,proto3" json:"next_due_at,omitempty"`
+	GraceEndsAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=grace_ends_at,json=graceEndsAt,proto3" json:"grace_ends_at,omitempty"` // Set while overdue
+	Schedule    []*OrderLayawayEntry   `protobuf:"bytes,10,rep,name=schedule,proto3" json:"schedule,omitempty"`
+	// Stock is held for the buyer until this time.
+	ReservedUntil *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=reserved_until,json=reservedUntil,proto3" json:"reserved_until,omitempty"`
+	RefundDue     *v1.Money              `protobuf:"bytes,12,opt,name=refund_due,json=refundDue,proto3" json:"refund_due,omitempty"`    // After a cancellation or forfeit
+	Fee           *v1.Money              `protobuf:"bytes,13,opt,name=fee,proto3" json:"fee,omitempty"`                                 // Cancellation fee kept
+	InvoiceId     string                 `protobuf:"bytes,14,opt,name=invoice_id,json=invoiceId,proto3" json:"invoice_id,omitempty"`    // Billing invoice holding the plan
+	InvoiceUrl    string                 `protobuf:"bytes,15,opt,name=invoice_url,json=invoiceUrl,proto3" json:"invoice_url,omitempty"` // Hosted invoice with the schedule
+	Flexible      bool                   `protobuf:"varint,16,opt,name=flexible,proto3" json:"flexible,omitempty"`
+	// Paid share, 0 to 100, for progress displays.
+	PaidPercent       int32 `protobuf:"varint,17,opt,name=paid_percent,json=paidPercent,proto3" json:"paid_percent,omitempty"`
+	CustomerCanCancel bool  `protobuf:"varint,18,opt,name=customer_can_cancel,json=customerCanCancel,proto3" json:"customer_can_cancel,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *OrderLayaway) Reset() {
+	*x = OrderLayaway{}
+	mi := &file_v1_commerce_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OrderLayaway) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OrderLayaway) ProtoMessage() {}
+
+func (x *OrderLayaway) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_commerce_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *OrderLayaway) GetStatus() LayawayStatus {
+	if x != nil {
+		return x.Status
+	}
+	return LayawayStatus_LAYAWAY_STATUS_UNSPECIFIED
+}
+
+func (x *OrderLayaway) GetFrequency() LayawayFrequency {
+	if x != nil {
+		return x.Frequency
+	}
+	return LayawayFrequency_LAYAWAY_FREQUENCY_UNSPECIFIED
+}
+
+func (x *OrderLayaway) GetEntries() int32 {
+	if x != nil {
+		return x.Entries
+	}
+	return 0
+}
+
+func (x *OrderLayaway) GetEntriesPaid() int32 {
+	if x != nil {
+		return x.EntriesPaid
+	}
+	return 0
+}
+
+func (x *OrderLayaway) GetPaid() *v1.Money {
+	if x != nil {
+		return x.Paid
+	}
+	return nil
+}
+
+func (x *OrderLayaway) GetBalance() *v1.Money {
+	if x != nil {
+		return x.Balance
+	}
+	return nil
+}
+
+func (x *OrderLayaway) GetNextMinimum() *v1.Money {
+	if x != nil {
+		return x.NextMinimum
+	}
+	return nil
+}
+
+func (x *OrderLayaway) GetNextDueAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.NextDueAt
+	}
+	return nil
+}
+
+func (x *OrderLayaway) GetGraceEndsAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.GraceEndsAt
+	}
+	return nil
+}
+
+func (x *OrderLayaway) GetSchedule() []*OrderLayawayEntry {
+	if x != nil {
+		return x.Schedule
+	}
+	return nil
+}
+
+func (x *OrderLayaway) GetReservedUntil() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ReservedUntil
+	}
+	return nil
+}
+
+func (x *OrderLayaway) GetRefundDue() *v1.Money {
+	if x != nil {
+		return x.RefundDue
+	}
+	return nil
+}
+
+func (x *OrderLayaway) GetFee() *v1.Money {
+	if x != nil {
+		return x.Fee
+	}
+	return nil
+}
+
+func (x *OrderLayaway) GetInvoiceId() string {
+	if x != nil {
+		return x.InvoiceId
+	}
+	return ""
+}
+
+func (x *OrderLayaway) GetInvoiceUrl() string {
+	if x != nil {
+		return x.InvoiceUrl
+	}
+	return ""
+}
+
+func (x *OrderLayaway) GetFlexible() bool {
+	if x != nil {
+		return x.Flexible
+	}
+	return false
+}
+
+func (x *OrderLayaway) GetPaidPercent() int32 {
+	if x != nil {
+		return x.PaidPercent
+	}
+	return 0
+}
+
+func (x *OrderLayaway) GetCustomerCanCancel() bool {
+	if x != nil {
+		return x.CustomerCanCancel
+	}
+	return false
+}
+
+func (x *OrderLayaway) SetStatus(v LayawayStatus) {
+	x.Status = v
+}
+
+func (x *OrderLayaway) SetFrequency(v LayawayFrequency) {
+	x.Frequency = v
+}
+
+func (x *OrderLayaway) SetEntries(v int32) {
+	x.Entries = v
+}
+
+func (x *OrderLayaway) SetEntriesPaid(v int32) {
+	x.EntriesPaid = v
+}
+
+func (x *OrderLayaway) SetPaid(v *v1.Money) {
+	x.Paid = v
+}
+
+func (x *OrderLayaway) SetBalance(v *v1.Money) {
+	x.Balance = v
+}
+
+func (x *OrderLayaway) SetNextMinimum(v *v1.Money) {
+	x.NextMinimum = v
+}
+
+func (x *OrderLayaway) SetNextDueAt(v *timestamppb.Timestamp) {
+	x.NextDueAt = v
+}
+
+func (x *OrderLayaway) SetGraceEndsAt(v *timestamppb.Timestamp) {
+	x.GraceEndsAt = v
+}
+
+func (x *OrderLayaway) SetSchedule(v []*OrderLayawayEntry) {
+	x.Schedule = v
+}
+
+func (x *OrderLayaway) SetReservedUntil(v *timestamppb.Timestamp) {
+	x.ReservedUntil = v
+}
+
+func (x *OrderLayaway) SetRefundDue(v *v1.Money) {
+	x.RefundDue = v
+}
+
+func (x *OrderLayaway) SetFee(v *v1.Money) {
+	x.Fee = v
+}
+
+func (x *OrderLayaway) SetInvoiceId(v string) {
+	x.InvoiceId = v
+}
+
+func (x *OrderLayaway) SetInvoiceUrl(v string) {
+	x.InvoiceUrl = v
+}
+
+func (x *OrderLayaway) SetFlexible(v bool) {
+	x.Flexible = v
+}
+
+func (x *OrderLayaway) SetPaidPercent(v int32) {
+	x.PaidPercent = v
+}
+
+func (x *OrderLayaway) SetCustomerCanCancel(v bool) {
+	x.CustomerCanCancel = v
+}
+
+func (x *OrderLayaway) HasPaid() bool {
+	if x == nil {
+		return false
+	}
+	return x.Paid != nil
+}
+
+func (x *OrderLayaway) HasBalance() bool {
+	if x == nil {
+		return false
+	}
+	return x.Balance != nil
+}
+
+func (x *OrderLayaway) HasNextMinimum() bool {
+	if x == nil {
+		return false
+	}
+	return x.NextMinimum != nil
+}
+
+func (x *OrderLayaway) HasNextDueAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.NextDueAt != nil
+}
+
+func (x *OrderLayaway) HasGraceEndsAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.GraceEndsAt != nil
+}
+
+func (x *OrderLayaway) HasReservedUntil() bool {
+	if x == nil {
+		return false
+	}
+	return x.ReservedUntil != nil
+}
+
+func (x *OrderLayaway) HasRefundDue() bool {
+	if x == nil {
+		return false
+	}
+	return x.RefundDue != nil
+}
+
+func (x *OrderLayaway) HasFee() bool {
+	if x == nil {
+		return false
+	}
+	return x.Fee != nil
+}
+
+func (x *OrderLayaway) ClearPaid() {
+	x.Paid = nil
+}
+
+func (x *OrderLayaway) ClearBalance() {
+	x.Balance = nil
+}
+
+func (x *OrderLayaway) ClearNextMinimum() {
+	x.NextMinimum = nil
+}
+
+func (x *OrderLayaway) ClearNextDueAt() {
+	x.NextDueAt = nil
+}
+
+func (x *OrderLayaway) ClearGraceEndsAt() {
+	x.GraceEndsAt = nil
+}
+
+func (x *OrderLayaway) ClearReservedUntil() {
+	x.ReservedUntil = nil
+}
+
+func (x *OrderLayaway) ClearRefundDue() {
+	x.RefundDue = nil
+}
+
+func (x *OrderLayaway) ClearFee() {
+	x.Fee = nil
+}
+
+type OrderLayaway_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Status      LayawayStatus
+	Frequency   LayawayFrequency
+	Entries     int32
+	EntriesPaid int32
+	Paid        *v1.Money
+	Balance     *v1.Money
+	NextMinimum *v1.Money
+	NextDueAt   *timestamppb.Timestamp
+	GraceEndsAt *timestamppb.Timestamp
+	Schedule    []*OrderLayawayEntry
+	// Stock is held for the buyer until this time.
+	ReservedUntil *timestamppb.Timestamp
+	RefundDue     *v1.Money
+	Fee           *v1.Money
+	InvoiceId     string
+	InvoiceUrl    string
+	Flexible      bool
+	// Paid share, 0 to 100, for progress displays.
+	PaidPercent       int32
+	CustomerCanCancel bool
+}
+
+func (b0 OrderLayaway_builder) Build() *OrderLayaway {
+	m0 := &OrderLayaway{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Status = b.Status
+	x.Frequency = b.Frequency
+	x.Entries = b.Entries
+	x.EntriesPaid = b.EntriesPaid
+	x.Paid = b.Paid
+	x.Balance = b.Balance
+	x.NextMinimum = b.NextMinimum
+	x.NextDueAt = b.NextDueAt
+	x.GraceEndsAt = b.GraceEndsAt
+	x.Schedule = b.Schedule
+	x.ReservedUntil = b.ReservedUntil
+	x.RefundDue = b.RefundDue
+	x.Fee = b.Fee
+	x.InvoiceId = b.InvoiceId
+	x.InvoiceUrl = b.InvoiceUrl
+	x.Flexible = b.Flexible
+	x.PaidPercent = b.PaidPercent
+	x.CustomerCanCancel = b.CustomerCanCancel
 	return m0
 }
 
@@ -1616,7 +2496,7 @@ type CreateShopRequest struct {
 
 func (x *CreateShopRequest) Reset() {
 	*x = CreateShopRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[2]
+	mi := &file_v1_commerce_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1628,7 +2508,7 @@ func (x *CreateShopRequest) String() string {
 func (*CreateShopRequest) ProtoMessage() {}
 
 func (x *CreateShopRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[2]
+	mi := &file_v1_commerce_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1815,7 +2695,7 @@ type CreateShopResponse struct {
 
 func (x *CreateShopResponse) Reset() {
 	*x = CreateShopResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[3]
+	mi := &file_v1_commerce_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1827,7 +2707,7 @@ func (x *CreateShopResponse) String() string {
 func (*CreateShopResponse) ProtoMessage() {}
 
 func (x *CreateShopResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[3]
+	mi := &file_v1_commerce_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1897,7 +2777,7 @@ type UpdateShopRequest struct {
 
 func (x *UpdateShopRequest) Reset() {
 	*x = UpdateShopRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[4]
+	mi := &file_v1_commerce_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1909,7 +2789,7 @@ func (x *UpdateShopRequest) String() string {
 func (*UpdateShopRequest) ProtoMessage() {}
 
 func (x *UpdateShopRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[4]
+	mi := &file_v1_commerce_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2157,7 +3037,7 @@ type UpdateShopResponse struct {
 
 func (x *UpdateShopResponse) Reset() {
 	*x = UpdateShopResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[5]
+	mi := &file_v1_commerce_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2169,7 +3049,7 @@ func (x *UpdateShopResponse) String() string {
 func (*UpdateShopResponse) ProtoMessage() {}
 
 func (x *UpdateShopResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[5]
+	mi := &file_v1_commerce_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2225,7 +3105,7 @@ type GetShopRequest struct {
 
 func (x *GetShopRequest) Reset() {
 	*x = GetShopRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[6]
+	mi := &file_v1_commerce_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2237,7 +3117,7 @@ func (x *GetShopRequest) String() string {
 func (*GetShopRequest) ProtoMessage() {}
 
 func (x *GetShopRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[6]
+	mi := &file_v1_commerce_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2282,7 +3162,7 @@ type ListShopsRequest struct {
 
 func (x *ListShopsRequest) Reset() {
 	*x = ListShopsRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[7]
+	mi := &file_v1_commerce_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2294,7 +3174,7 @@ func (x *ListShopsRequest) String() string {
 func (*ListShopsRequest) ProtoMessage() {}
 
 func (x *ListShopsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[7]
+	mi := &file_v1_commerce_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2351,7 +3231,7 @@ type ListShopsResponse struct {
 
 func (x *ListShopsResponse) Reset() {
 	*x = ListShopsResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[8]
+	mi := &file_v1_commerce_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2363,7 +3243,7 @@ func (x *ListShopsResponse) String() string {
 func (*ListShopsResponse) ProtoMessage() {}
 
 func (x *ListShopsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[8]
+	mi := &file_v1_commerce_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2421,7 +3301,7 @@ type GetShopResponse struct {
 
 func (x *GetShopResponse) Reset() {
 	*x = GetShopResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[9]
+	mi := &file_v1_commerce_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2433,7 +3313,7 @@ func (x *GetShopResponse) String() string {
 func (*GetShopResponse) ProtoMessage() {}
 
 func (x *GetShopResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[9]
+	mi := &file_v1_commerce_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2488,7 +3368,7 @@ type ResolveDefaultCurrencyRequest struct {
 
 func (x *ResolveDefaultCurrencyRequest) Reset() {
 	*x = ResolveDefaultCurrencyRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[10]
+	mi := &file_v1_commerce_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2500,7 +3380,7 @@ func (x *ResolveDefaultCurrencyRequest) String() string {
 func (*ResolveDefaultCurrencyRequest) ProtoMessage() {}
 
 func (x *ResolveDefaultCurrencyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[10]
+	mi := &file_v1_commerce_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2534,7 +3414,7 @@ type ResolveDefaultCurrencyResponse struct {
 
 func (x *ResolveDefaultCurrencyResponse) Reset() {
 	*x = ResolveDefaultCurrencyResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[11]
+	mi := &file_v1_commerce_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2546,7 +3426,7 @@ func (x *ResolveDefaultCurrencyResponse) String() string {
 func (*ResolveDefaultCurrencyResponse) ProtoMessage() {}
 
 func (x *ResolveDefaultCurrencyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[11]
+	mi := &file_v1_commerce_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2618,7 +3498,7 @@ type Product struct {
 
 func (x *Product) Reset() {
 	*x = Product{}
-	mi := &file_v1_commerce_proto_msgTypes[12]
+	mi := &file_v1_commerce_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2630,7 +3510,7 @@ func (x *Product) String() string {
 func (*Product) ProtoMessage() {}
 
 func (x *Product) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[12]
+	mi := &file_v1_commerce_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2828,7 +3708,7 @@ type ProductVariant struct {
 
 func (x *ProductVariant) Reset() {
 	*x = ProductVariant{}
-	mi := &file_v1_commerce_proto_msgTypes[13]
+	mi := &file_v1_commerce_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2840,7 +3720,7 @@ func (x *ProductVariant) String() string {
 func (*ProductVariant) ProtoMessage() {}
 
 func (x *ProductVariant) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[13]
+	mi := &file_v1_commerce_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3031,7 +3911,7 @@ type CreateProductRequest struct {
 
 func (x *CreateProductRequest) Reset() {
 	*x = CreateProductRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[14]
+	mi := &file_v1_commerce_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3043,7 +3923,7 @@ func (x *CreateProductRequest) String() string {
 func (*CreateProductRequest) ProtoMessage() {}
 
 func (x *CreateProductRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[14]
+	mi := &file_v1_commerce_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3177,7 +4057,7 @@ type CreateProductResponse struct {
 
 func (x *CreateProductResponse) Reset() {
 	*x = CreateProductResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[15]
+	mi := &file_v1_commerce_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3189,7 +4069,7 @@ func (x *CreateProductResponse) String() string {
 func (*CreateProductResponse) ProtoMessage() {}
 
 func (x *CreateProductResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[15]
+	mi := &file_v1_commerce_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3245,7 +4125,7 @@ type GetProductRequest struct {
 
 func (x *GetProductRequest) Reset() {
 	*x = GetProductRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[16]
+	mi := &file_v1_commerce_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3257,7 +4137,7 @@ func (x *GetProductRequest) String() string {
 func (*GetProductRequest) ProtoMessage() {}
 
 func (x *GetProductRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[16]
+	mi := &file_v1_commerce_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3302,7 +4182,7 @@ type GetProductResponse struct {
 
 func (x *GetProductResponse) Reset() {
 	*x = GetProductResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[17]
+	mi := &file_v1_commerce_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3314,7 +4194,7 @@ func (x *GetProductResponse) String() string {
 func (*GetProductResponse) ProtoMessage() {}
 
 func (x *GetProductResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[17]
+	mi := &file_v1_commerce_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3372,7 +4252,7 @@ type ListProductsRequest struct {
 
 func (x *ListProductsRequest) Reset() {
 	*x = ListProductsRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[18]
+	mi := &file_v1_commerce_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3384,7 +4264,7 @@ func (x *ListProductsRequest) String() string {
 func (*ListProductsRequest) ProtoMessage() {}
 
 func (x *ListProductsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[18]
+	mi := &file_v1_commerce_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3456,7 +4336,7 @@ type ListProductsResponse struct {
 
 func (x *ListProductsResponse) Reset() {
 	*x = ListProductsResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[19]
+	mi := &file_v1_commerce_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3468,7 +4348,7 @@ func (x *ListProductsResponse) String() string {
 func (*ListProductsResponse) ProtoMessage() {}
 
 func (x *ListProductsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[19]
+	mi := &file_v1_commerce_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3545,7 +4425,7 @@ type CreateProductVariantRequest struct {
 
 func (x *CreateProductVariantRequest) Reset() {
 	*x = CreateProductVariantRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[20]
+	mi := &file_v1_commerce_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3557,7 +4437,7 @@ func (x *CreateProductVariantRequest) String() string {
 func (*CreateProductVariantRequest) ProtoMessage() {}
 
 func (x *CreateProductVariantRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[20]
+	mi := &file_v1_commerce_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3691,7 +4571,7 @@ type CreateProductVariantResponse struct {
 
 func (x *CreateProductVariantResponse) Reset() {
 	*x = CreateProductVariantResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[21]
+	mi := &file_v1_commerce_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3703,7 +4583,7 @@ func (x *CreateProductVariantResponse) String() string {
 func (*CreateProductVariantResponse) ProtoMessage() {}
 
 func (x *CreateProductVariantResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[21]
+	mi := &file_v1_commerce_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3767,7 +4647,7 @@ type UpdateProductVariantRequest struct {
 
 func (x *UpdateProductVariantRequest) Reset() {
 	*x = UpdateProductVariantRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[22]
+	mi := &file_v1_commerce_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3779,7 +4659,7 @@ func (x *UpdateProductVariantRequest) String() string {
 func (*UpdateProductVariantRequest) ProtoMessage() {}
 
 func (x *UpdateProductVariantRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[22]
+	mi := &file_v1_commerce_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3961,7 +4841,7 @@ type UpdateProductRequest struct {
 
 func (x *UpdateProductRequest) Reset() {
 	*x = UpdateProductRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[23]
+	mi := &file_v1_commerce_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3973,7 +4853,7 @@ func (x *UpdateProductRequest) String() string {
 func (*UpdateProductRequest) ProtoMessage() {}
 
 func (x *UpdateProductRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[23]
+	mi := &file_v1_commerce_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4147,7 +5027,7 @@ type UpdateProductResponse struct {
 
 func (x *UpdateProductResponse) Reset() {
 	*x = UpdateProductResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[24]
+	mi := &file_v1_commerce_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4159,7 +5039,7 @@ func (x *UpdateProductResponse) String() string {
 func (*UpdateProductResponse) ProtoMessage() {}
 
 func (x *UpdateProductResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[24]
+	mi := &file_v1_commerce_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4215,7 +5095,7 @@ type ListProductVariantsRequest struct {
 
 func (x *ListProductVariantsRequest) Reset() {
 	*x = ListProductVariantsRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[25]
+	mi := &file_v1_commerce_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4227,7 +5107,7 @@ func (x *ListProductVariantsRequest) String() string {
 func (*ListProductVariantsRequest) ProtoMessage() {}
 
 func (x *ListProductVariantsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[25]
+	mi := &file_v1_commerce_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4272,7 +5152,7 @@ type ListProductVariantsResponse struct {
 
 func (x *ListProductVariantsResponse) Reset() {
 	*x = ListProductVariantsResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[26]
+	mi := &file_v1_commerce_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4284,7 +5164,7 @@ func (x *ListProductVariantsResponse) String() string {
 func (*ListProductVariantsResponse) ProtoMessage() {}
 
 func (x *ListProductVariantsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[26]
+	mi := &file_v1_commerce_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4339,7 +5219,7 @@ type ReceiveStockRequest struct {
 
 func (x *ReceiveStockRequest) Reset() {
 	*x = ReceiveStockRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[27]
+	mi := &file_v1_commerce_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4351,7 +5231,7 @@ func (x *ReceiveStockRequest) String() string {
 func (*ReceiveStockRequest) ProtoMessage() {}
 
 func (x *ReceiveStockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[27]
+	mi := &file_v1_commerce_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4457,7 +5337,7 @@ type ReceiveStockResponse struct {
 
 func (x *ReceiveStockResponse) Reset() {
 	*x = ReceiveStockResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[28]
+	mi := &file_v1_commerce_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4469,7 +5349,7 @@ func (x *ReceiveStockResponse) String() string {
 func (*ReceiveStockResponse) ProtoMessage() {}
 
 func (x *ReceiveStockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[28]
+	mi := &file_v1_commerce_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4529,7 +5409,7 @@ type UpdateProductVariantResponse struct {
 
 func (x *UpdateProductVariantResponse) Reset() {
 	*x = UpdateProductVariantResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[29]
+	mi := &file_v1_commerce_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4541,7 +5421,7 @@ func (x *UpdateProductVariantResponse) String() string {
 func (*UpdateProductVariantResponse) ProtoMessage() {}
 
 func (x *UpdateProductVariantResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[29]
+	mi := &file_v1_commerce_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4605,7 +5485,7 @@ type Cart struct {
 
 func (x *Cart) Reset() {
 	*x = Cart{}
-	mi := &file_v1_commerce_proto_msgTypes[30]
+	mi := &file_v1_commerce_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4617,7 +5497,7 @@ func (x *Cart) String() string {
 func (*Cart) ProtoMessage() {}
 
 func (x *Cart) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[30]
+	mi := &file_v1_commerce_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4801,7 +5681,7 @@ type CartLine struct {
 
 func (x *CartLine) Reset() {
 	*x = CartLine{}
-	mi := &file_v1_commerce_proto_msgTypes[31]
+	mi := &file_v1_commerce_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4813,7 +5693,7 @@ func (x *CartLine) String() string {
 func (*CartLine) ProtoMessage() {}
 
 func (x *CartLine) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[31]
+	mi := &file_v1_commerce_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4887,7 +5767,7 @@ type CreateCartRequest struct {
 
 func (x *CreateCartRequest) Reset() {
 	*x = CreateCartRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[32]
+	mi := &file_v1_commerce_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4899,7 +5779,7 @@ func (x *CreateCartRequest) String() string {
 func (*CreateCartRequest) ProtoMessage() {}
 
 func (x *CreateCartRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[32]
+	mi := &file_v1_commerce_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4971,7 +5851,7 @@ type CreateCartResponse struct {
 
 func (x *CreateCartResponse) Reset() {
 	*x = CreateCartResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[33]
+	mi := &file_v1_commerce_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4983,7 +5863,7 @@ func (x *CreateCartResponse) String() string {
 func (*CreateCartResponse) ProtoMessage() {}
 
 func (x *CreateCartResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[33]
+	mi := &file_v1_commerce_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5039,7 +5919,7 @@ type GetCartRequest struct {
 
 func (x *GetCartRequest) Reset() {
 	*x = GetCartRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[34]
+	mi := &file_v1_commerce_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5051,7 +5931,7 @@ func (x *GetCartRequest) String() string {
 func (*GetCartRequest) ProtoMessage() {}
 
 func (x *GetCartRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[34]
+	mi := &file_v1_commerce_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5096,7 +5976,7 @@ type GetCartResponse struct {
 
 func (x *GetCartResponse) Reset() {
 	*x = GetCartResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[35]
+	mi := &file_v1_commerce_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5108,7 +5988,7 @@ func (x *GetCartResponse) String() string {
 func (*GetCartResponse) ProtoMessage() {}
 
 func (x *GetCartResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[35]
+	mi := &file_v1_commerce_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5166,7 +6046,7 @@ type AddCartLineRequest struct {
 
 func (x *AddCartLineRequest) Reset() {
 	*x = AddCartLineRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[36]
+	mi := &file_v1_commerce_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5178,7 +6058,7 @@ func (x *AddCartLineRequest) String() string {
 func (*AddCartLineRequest) ProtoMessage() {}
 
 func (x *AddCartLineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[36]
+	mi := &file_v1_commerce_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5249,7 +6129,7 @@ type AddCartLineResponse struct {
 
 func (x *AddCartLineResponse) Reset() {
 	*x = AddCartLineResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[37]
+	mi := &file_v1_commerce_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5261,7 +6141,7 @@ func (x *AddCartLineResponse) String() string {
 func (*AddCartLineResponse) ProtoMessage() {}
 
 func (x *AddCartLineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[37]
+	mi := &file_v1_commerce_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5318,7 +6198,7 @@ type RemoveCartLineRequest struct {
 
 func (x *RemoveCartLineRequest) Reset() {
 	*x = RemoveCartLineRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[38]
+	mi := &file_v1_commerce_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5330,7 +6210,7 @@ func (x *RemoveCartLineRequest) String() string {
 func (*RemoveCartLineRequest) ProtoMessage() {}
 
 func (x *RemoveCartLineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[38]
+	mi := &file_v1_commerce_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5388,7 +6268,7 @@ type RemoveCartLineResponse struct {
 
 func (x *RemoveCartLineResponse) Reset() {
 	*x = RemoveCartLineResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[39]
+	mi := &file_v1_commerce_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5400,7 +6280,7 @@ func (x *RemoveCartLineResponse) String() string {
 func (*RemoveCartLineResponse) ProtoMessage() {}
 
 func (x *RemoveCartLineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[39]
+	mi := &file_v1_commerce_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5448,18 +6328,20 @@ func (b0 RemoveCartLineResponse_builder) Build() *RemoveCartLineResponse {
 }
 
 type CreateOrderFromCartRequest struct {
-	state         protoimpl.MessageState `protogen:"hybrid.v1"`
-	CartId        string                 `protobuf:"bytes,1,opt,name=cart_id,json=cartId,proto3" json:"cart_id,omitempty"`
-	ProfileId     string                 `protobuf:"bytes,5,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
-	ContactId     string                 `protobuf:"bytes,6,opt,name=contact_id,json=contactId,proto3" json:"contact_id,omitempty"`
-	AddressId     string                 `protobuf:"bytes,7,opt,name=address_id,json=addressId,proto3" json:"address_id,omitempty"`
+	state     protoimpl.MessageState `protogen:"hybrid.v1"`
+	CartId    string                 `protobuf:"bytes,1,opt,name=cart_id,json=cartId,proto3" json:"cart_id,omitempty"`
+	ProfileId string                 `protobuf:"bytes,5,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
+	ContactId string                 `protobuf:"bytes,6,opt,name=contact_id,json=contactId,proto3" json:"contact_id,omitempty"`
+	AddressId string                 `protobuf:"bytes,7,opt,name=address_id,json=addressId,proto3" json:"address_id,omitempty"`
+	// Order on layaway with this plan; every line must offer layaway.
+	Layaway       *LayawayChoice `protobuf:"bytes,8,opt,name=layaway,proto3" json:"layaway,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateOrderFromCartRequest) Reset() {
 	*x = CreateOrderFromCartRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[40]
+	mi := &file_v1_commerce_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5471,7 +6353,7 @@ func (x *CreateOrderFromCartRequest) String() string {
 func (*CreateOrderFromCartRequest) ProtoMessage() {}
 
 func (x *CreateOrderFromCartRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[40]
+	mi := &file_v1_commerce_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5510,6 +6392,13 @@ func (x *CreateOrderFromCartRequest) GetAddressId() string {
 	return ""
 }
 
+func (x *CreateOrderFromCartRequest) GetLayaway() *LayawayChoice {
+	if x != nil {
+		return x.Layaway
+	}
+	return nil
+}
+
 func (x *CreateOrderFromCartRequest) SetCartId(v string) {
 	x.CartId = v
 }
@@ -5526,6 +6415,21 @@ func (x *CreateOrderFromCartRequest) SetAddressId(v string) {
 	x.AddressId = v
 }
 
+func (x *CreateOrderFromCartRequest) SetLayaway(v *LayawayChoice) {
+	x.Layaway = v
+}
+
+func (x *CreateOrderFromCartRequest) HasLayaway() bool {
+	if x == nil {
+		return false
+	}
+	return x.Layaway != nil
+}
+
+func (x *CreateOrderFromCartRequest) ClearLayaway() {
+	x.Layaway = nil
+}
+
 type CreateOrderFromCartRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -5533,6 +6437,8 @@ type CreateOrderFromCartRequest_builder struct {
 	ProfileId string
 	ContactId string
 	AddressId string
+	// Order on layaway with this plan; every line must offer layaway.
+	Layaway *LayawayChoice
 }
 
 func (b0 CreateOrderFromCartRequest_builder) Build() *CreateOrderFromCartRequest {
@@ -5543,6 +6449,7 @@ func (b0 CreateOrderFromCartRequest_builder) Build() *CreateOrderFromCartRequest
 	x.ProfileId = b.ProfileId
 	x.ContactId = b.ContactId
 	x.AddressId = b.AddressId
+	x.Layaway = b.Layaway
 	return m0
 }
 
@@ -5555,7 +6462,7 @@ type CreateOrderFromCartResponse struct {
 
 func (x *CreateOrderFromCartResponse) Reset() {
 	*x = CreateOrderFromCartResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[41]
+	mi := &file_v1_commerce_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5567,7 +6474,7 @@ func (x *CreateOrderFromCartResponse) String() string {
 func (*CreateOrderFromCartResponse) ProtoMessage() {}
 
 func (x *CreateOrderFromCartResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[41]
+	mi := &file_v1_commerce_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5661,14 +6568,16 @@ type Order struct {
 	PaymentReview string `protobuf:"bytes,28,opt,name=payment_review,json=paymentReview,proto3" json:"payment_review,omitempty"`
 	// Money owed back to the buyer, oldest first, and where each payment back
 	// stands.
-	Refunds       []*OrderRefund `protobuf:"bytes,29,rep,name=refunds,proto3" json:"refunds,omitempty"`
+	Refunds []*OrderRefund `protobuf:"bytes,29,rep,name=refunds,proto3" json:"refunds,omitempty"`
+	// Set when the order is sold on layaway.
+	Layaway       *OrderLayaway `protobuf:"bytes,30,opt,name=layaway,proto3" json:"layaway,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Order) Reset() {
 	*x = Order{}
-	mi := &file_v1_commerce_proto_msgTypes[42]
+	mi := &file_v1_commerce_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5680,7 +6589,7 @@ func (x *Order) String() string {
 func (*Order) ProtoMessage() {}
 
 func (x *Order) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[42]
+	mi := &file_v1_commerce_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5894,6 +6803,13 @@ func (x *Order) GetRefunds() []*OrderRefund {
 	return nil
 }
 
+func (x *Order) GetLayaway() *OrderLayaway {
+	if x != nil {
+		return x.Layaway
+	}
+	return nil
+}
+
 func (x *Order) SetId(v string) {
 	x.Id = v
 }
@@ -6010,6 +6926,10 @@ func (x *Order) SetRefunds(v []*OrderRefund) {
 	x.Refunds = v
 }
 
+func (x *Order) SetLayaway(v *OrderLayaway) {
+	x.Layaway = v
+}
+
 func (x *Order) HasSubtotal() bool {
 	if x == nil {
 		return false
@@ -6087,6 +7007,13 @@ func (x *Order) HasAmountRefunded() bool {
 	return x.AmountRefunded != nil
 }
 
+func (x *Order) HasLayaway() bool {
+	if x == nil {
+		return false
+	}
+	return x.Layaway != nil
+}
+
 func (x *Order) ClearSubtotal() {
 	x.Subtotal = nil
 }
@@ -6129,6 +7056,10 @@ func (x *Order) ClearPaymentDueAt() {
 
 func (x *Order) ClearAmountRefunded() {
 	x.AmountRefunded = nil
+}
+
+func (x *Order) ClearLayaway() {
+	x.Layaway = nil
 }
 
 type Order_builder struct {
@@ -6180,6 +7111,8 @@ type Order_builder struct {
 	// Money owed back to the buyer, oldest first, and where each payment back
 	// stands.
 	Refunds []*OrderRefund
+	// Set when the order is sold on layaway.
+	Layaway *OrderLayaway
 }
 
 func (b0 Order_builder) Build() *Order {
@@ -6215,6 +7148,7 @@ func (b0 Order_builder) Build() *Order {
 	x.AmountRefunded = b.AmountRefunded
 	x.PaymentReview = b.PaymentReview
 	x.Refunds = b.Refunds
+	x.Layaway = b.Layaway
 	return m0
 }
 
@@ -6237,7 +7171,7 @@ type OrderRefund struct {
 
 func (x *OrderRefund) Reset() {
 	*x = OrderRefund{}
-	mi := &file_v1_commerce_proto_msgTypes[43]
+	mi := &file_v1_commerce_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6249,7 +7183,7 @@ func (x *OrderRefund) String() string {
 func (*OrderRefund) ProtoMessage() {}
 
 func (x *OrderRefund) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[43]
+	mi := &file_v1_commerce_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6408,7 +7342,7 @@ type OrderPayment struct {
 
 func (x *OrderPayment) Reset() {
 	*x = OrderPayment{}
-	mi := &file_v1_commerce_proto_msgTypes[44]
+	mi := &file_v1_commerce_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6420,7 +7354,7 @@ func (x *OrderPayment) String() string {
 func (*OrderPayment) ProtoMessage() {}
 
 func (x *OrderPayment) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[44]
+	mi := &file_v1_commerce_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6589,7 +7523,7 @@ type OrderLine struct {
 
 func (x *OrderLine) Reset() {
 	*x = OrderLine{}
-	mi := &file_v1_commerce_proto_msgTypes[45]
+	mi := &file_v1_commerce_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6601,7 +7535,7 @@ func (x *OrderLine) String() string {
 func (*OrderLine) ProtoMessage() {}
 
 func (x *OrderLine) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[45]
+	mi := &file_v1_commerce_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6738,6 +7672,272 @@ func (b0 OrderLine_builder) Build() *OrderLine {
 	return m0
 }
 
+// QuoteOrderLayawayRequest previews a layaway plan for a cart or lines.
+type QuoteOrderLayawayRequest struct {
+	state  protoimpl.MessageState `protogen:"hybrid.v1"`
+	ShopId string                 `protobuf:"bytes,1,opt,name=shop_id,json=shopId,proto3" json:"shop_id,omitempty"`
+	CartId string                 `protobuf:"bytes,2,opt,name=cart_id,json=cartId,proto3" json:"cart_id,omitempty"`
+	Lines  []*CreateOrderLine     `protobuf:"bytes,3,rep,name=lines,proto3" json:"lines,omitempty"`
+	// Plan to preview.
+	Choice        *LayawayChoice `protobuf:"bytes,4,opt,name=choice,proto3" json:"choice,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QuoteOrderLayawayRequest) Reset() {
+	*x = QuoteOrderLayawayRequest{}
+	mi := &file_v1_commerce_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuoteOrderLayawayRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuoteOrderLayawayRequest) ProtoMessage() {}
+
+func (x *QuoteOrderLayawayRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_commerce_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *QuoteOrderLayawayRequest) GetShopId() string {
+	if x != nil {
+		return x.ShopId
+	}
+	return ""
+}
+
+func (x *QuoteOrderLayawayRequest) GetCartId() string {
+	if x != nil {
+		return x.CartId
+	}
+	return ""
+}
+
+func (x *QuoteOrderLayawayRequest) GetLines() []*CreateOrderLine {
+	if x != nil {
+		return x.Lines
+	}
+	return nil
+}
+
+func (x *QuoteOrderLayawayRequest) GetChoice() *LayawayChoice {
+	if x != nil {
+		return x.Choice
+	}
+	return nil
+}
+
+func (x *QuoteOrderLayawayRequest) SetShopId(v string) {
+	x.ShopId = v
+}
+
+func (x *QuoteOrderLayawayRequest) SetCartId(v string) {
+	x.CartId = v
+}
+
+func (x *QuoteOrderLayawayRequest) SetLines(v []*CreateOrderLine) {
+	x.Lines = v
+}
+
+func (x *QuoteOrderLayawayRequest) SetChoice(v *LayawayChoice) {
+	x.Choice = v
+}
+
+func (x *QuoteOrderLayawayRequest) HasChoice() bool {
+	if x == nil {
+		return false
+	}
+	return x.Choice != nil
+}
+
+func (x *QuoteOrderLayawayRequest) ClearChoice() {
+	x.Choice = nil
+}
+
+type QuoteOrderLayawayRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ShopId string
+	CartId string
+	Lines  []*CreateOrderLine
+	// Plan to preview.
+	Choice *LayawayChoice
+}
+
+func (b0 QuoteOrderLayawayRequest_builder) Build() *QuoteOrderLayawayRequest {
+	m0 := &QuoteOrderLayawayRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.ShopId = b.ShopId
+	x.CartId = b.CartId
+	x.Lines = b.Lines
+	x.Choice = b.Choice
+	return m0
+}
+
+type QuoteOrderLayawayResponse struct {
+	state protoimpl.MessageState `protogen:"hybrid.v1"`
+	// False when the lines or the seller do not offer layaway; reason says why.
+	Available bool          `protobuf:"varint,1,opt,name=available,proto3" json:"available,omitempty"`
+	Reason    string        `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	Plan      *OrderLayaway `protobuf:"bytes,3,opt,name=plan,proto3" json:"plan,omitempty"`
+	// What the buyer may choose from (the shop's offer within the policy).
+	Offer             *LayawayOffer `protobuf:"bytes,4,opt,name=offer,proto3" json:"offer,omitempty"`
+	MinDepositPercent int32         `protobuf:"varint,5,opt,name=min_deposit_percent,json=minDepositPercent,proto3" json:"min_deposit_percent,omitempty"`
+	MaxTermDays       int32         `protobuf:"varint,6,opt,name=max_term_days,json=maxTermDays,proto3" json:"max_term_days,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *QuoteOrderLayawayResponse) Reset() {
+	*x = QuoteOrderLayawayResponse{}
+	mi := &file_v1_commerce_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuoteOrderLayawayResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuoteOrderLayawayResponse) ProtoMessage() {}
+
+func (x *QuoteOrderLayawayResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_commerce_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *QuoteOrderLayawayResponse) GetAvailable() bool {
+	if x != nil {
+		return x.Available
+	}
+	return false
+}
+
+func (x *QuoteOrderLayawayResponse) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *QuoteOrderLayawayResponse) GetPlan() *OrderLayaway {
+	if x != nil {
+		return x.Plan
+	}
+	return nil
+}
+
+func (x *QuoteOrderLayawayResponse) GetOffer() *LayawayOffer {
+	if x != nil {
+		return x.Offer
+	}
+	return nil
+}
+
+func (x *QuoteOrderLayawayResponse) GetMinDepositPercent() int32 {
+	if x != nil {
+		return x.MinDepositPercent
+	}
+	return 0
+}
+
+func (x *QuoteOrderLayawayResponse) GetMaxTermDays() int32 {
+	if x != nil {
+		return x.MaxTermDays
+	}
+	return 0
+}
+
+func (x *QuoteOrderLayawayResponse) SetAvailable(v bool) {
+	x.Available = v
+}
+
+func (x *QuoteOrderLayawayResponse) SetReason(v string) {
+	x.Reason = v
+}
+
+func (x *QuoteOrderLayawayResponse) SetPlan(v *OrderLayaway) {
+	x.Plan = v
+}
+
+func (x *QuoteOrderLayawayResponse) SetOffer(v *LayawayOffer) {
+	x.Offer = v
+}
+
+func (x *QuoteOrderLayawayResponse) SetMinDepositPercent(v int32) {
+	x.MinDepositPercent = v
+}
+
+func (x *QuoteOrderLayawayResponse) SetMaxTermDays(v int32) {
+	x.MaxTermDays = v
+}
+
+func (x *QuoteOrderLayawayResponse) HasPlan() bool {
+	if x == nil {
+		return false
+	}
+	return x.Plan != nil
+}
+
+func (x *QuoteOrderLayawayResponse) HasOffer() bool {
+	if x == nil {
+		return false
+	}
+	return x.Offer != nil
+}
+
+func (x *QuoteOrderLayawayResponse) ClearPlan() {
+	x.Plan = nil
+}
+
+func (x *QuoteOrderLayawayResponse) ClearOffer() {
+	x.Offer = nil
+}
+
+type QuoteOrderLayawayResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// False when the lines or the seller do not offer layaway; reason says why.
+	Available bool
+	Reason    string
+	Plan      *OrderLayaway
+	// What the buyer may choose from (the shop's offer within the policy).
+	Offer             *LayawayOffer
+	MinDepositPercent int32
+	MaxTermDays       int32
+}
+
+func (b0 QuoteOrderLayawayResponse_builder) Build() *QuoteOrderLayawayResponse {
+	m0 := &QuoteOrderLayawayResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Available = b.Available
+	x.Reason = b.Reason
+	x.Plan = b.Plan
+	x.Offer = b.Offer
+	x.MinDepositPercent = b.MinDepositPercent
+	x.MaxTermDays = b.MaxTermDays
+	return m0
+}
+
 type CreateOrderRequest struct {
 	state          protoimpl.MessageState `protogen:"hybrid.v1"`
 	IdempotencyKey string                 `protobuf:"bytes,2,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"` // Unique key to prevent duplicate orders
@@ -6746,13 +7946,15 @@ type CreateOrderRequest struct {
 	ContactId      string                 `protobuf:"bytes,6,opt,name=contact_id,json=contactId,proto3" json:"contact_id,omitempty"`
 	AddressId      string                 `protobuf:"bytes,7,opt,name=address_id,json=addressId,proto3" json:"address_id,omitempty"`
 	Lines          []*CreateOrderLine     `protobuf:"bytes,10,rep,name=lines,proto3" json:"lines,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Order on layaway with this plan; every line must offer layaway.
+	Layaway       *LayawayChoice `protobuf:"bytes,11,opt,name=layaway,proto3" json:"layaway,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateOrderRequest) Reset() {
 	*x = CreateOrderRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[46]
+	mi := &file_v1_commerce_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6764,7 +7966,7 @@ func (x *CreateOrderRequest) String() string {
 func (*CreateOrderRequest) ProtoMessage() {}
 
 func (x *CreateOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[46]
+	mi := &file_v1_commerce_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6817,6 +8019,13 @@ func (x *CreateOrderRequest) GetLines() []*CreateOrderLine {
 	return nil
 }
 
+func (x *CreateOrderRequest) GetLayaway() *LayawayChoice {
+	if x != nil {
+		return x.Layaway
+	}
+	return nil
+}
+
 func (x *CreateOrderRequest) SetIdempotencyKey(v string) {
 	x.IdempotencyKey = v
 }
@@ -6841,6 +8050,21 @@ func (x *CreateOrderRequest) SetLines(v []*CreateOrderLine) {
 	x.Lines = v
 }
 
+func (x *CreateOrderRequest) SetLayaway(v *LayawayChoice) {
+	x.Layaway = v
+}
+
+func (x *CreateOrderRequest) HasLayaway() bool {
+	if x == nil {
+		return false
+	}
+	return x.Layaway != nil
+}
+
+func (x *CreateOrderRequest) ClearLayaway() {
+	x.Layaway = nil
+}
+
 type CreateOrderRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -6850,6 +8074,8 @@ type CreateOrderRequest_builder struct {
 	ContactId      string
 	AddressId      string
 	Lines          []*CreateOrderLine
+	// Order on layaway with this plan; every line must offer layaway.
+	Layaway *LayawayChoice
 }
 
 func (b0 CreateOrderRequest_builder) Build() *CreateOrderRequest {
@@ -6862,6 +8088,7 @@ func (b0 CreateOrderRequest_builder) Build() *CreateOrderRequest {
 	x.ContactId = b.ContactId
 	x.AddressId = b.AddressId
 	x.Lines = b.Lines
+	x.Layaway = b.Layaway
 	return m0
 }
 
@@ -6874,7 +8101,7 @@ type CreateOrderResponse struct {
 
 func (x *CreateOrderResponse) Reset() {
 	*x = CreateOrderResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[47]
+	mi := &file_v1_commerce_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6886,7 +8113,7 @@ func (x *CreateOrderResponse) String() string {
 func (*CreateOrderResponse) ProtoMessage() {}
 
 func (x *CreateOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[47]
+	mi := &file_v1_commerce_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6943,7 +8170,7 @@ type CreateOrderLine struct {
 
 func (x *CreateOrderLine) Reset() {
 	*x = CreateOrderLine{}
-	mi := &file_v1_commerce_proto_msgTypes[48]
+	mi := &file_v1_commerce_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6955,7 +8182,7 @@ func (x *CreateOrderLine) String() string {
 func (*CreateOrderLine) ProtoMessage() {}
 
 func (x *CreateOrderLine) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[48]
+	mi := &file_v1_commerce_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7013,7 +8240,7 @@ type GetOrderRequest struct {
 
 func (x *GetOrderRequest) Reset() {
 	*x = GetOrderRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[49]
+	mi := &file_v1_commerce_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7025,7 +8252,7 @@ func (x *GetOrderRequest) String() string {
 func (*GetOrderRequest) ProtoMessage() {}
 
 func (x *GetOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[49]
+	mi := &file_v1_commerce_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7070,7 +8297,7 @@ type GetOrderResponse struct {
 
 func (x *GetOrderResponse) Reset() {
 	*x = GetOrderResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[50]
+	mi := &file_v1_commerce_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7082,7 +8309,7 @@ func (x *GetOrderResponse) String() string {
 func (*GetOrderResponse) ProtoMessage() {}
 
 func (x *GetOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[50]
+	mi := &file_v1_commerce_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7143,13 +8370,19 @@ type ListOrdersRequest struct {
 	// Only orders whose payment is in any of these statuses; empty lists
 	// every payment status.
 	PaymentStatuses []PaymentStatus `protobuf:"varint,5,rep,packed,name=payment_statuses,json=paymentStatuses,proto3,enum=commerce.v1.PaymentStatus" json:"payment_statuses,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Only layaway orders.
+	LayawayOnly bool `protobuf:"varint,6,opt,name=layaway_only,json=layawayOnly,proto3" json:"layaway_only,omitempty"`
+	// Only layaway orders whose plan is in any of these statuses.
+	LayawayStatuses []LayawayStatus `protobuf:"varint,7,rep,packed,name=layaway_statuses,json=layawayStatuses,proto3,enum=commerce.v1.LayawayStatus" json:"layaway_statuses,omitempty"`
+	// Only layaway orders with a payment due before this time.
+	LayawayDueBefore *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=layaway_due_before,json=layawayDueBefore,proto3" json:"layaway_due_before,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ListOrdersRequest) Reset() {
 	*x = ListOrdersRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[51]
+	mi := &file_v1_commerce_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7161,7 +8394,7 @@ func (x *ListOrdersRequest) String() string {
 func (*ListOrdersRequest) ProtoMessage() {}
 
 func (x *ListOrdersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[51]
+	mi := &file_v1_commerce_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7207,6 +8440,27 @@ func (x *ListOrdersRequest) GetPaymentStatuses() []PaymentStatus {
 	return nil
 }
 
+func (x *ListOrdersRequest) GetLayawayOnly() bool {
+	if x != nil {
+		return x.LayawayOnly
+	}
+	return false
+}
+
+func (x *ListOrdersRequest) GetLayawayStatuses() []LayawayStatus {
+	if x != nil {
+		return x.LayawayStatuses
+	}
+	return nil
+}
+
+func (x *ListOrdersRequest) GetLayawayDueBefore() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LayawayDueBefore
+	}
+	return nil
+}
+
 func (x *ListOrdersRequest) SetShopId(v string) {
 	x.ShopId = v
 }
@@ -7227,6 +8481,18 @@ func (x *ListOrdersRequest) SetPaymentStatuses(v []PaymentStatus) {
 	x.PaymentStatuses = v
 }
 
+func (x *ListOrdersRequest) SetLayawayOnly(v bool) {
+	x.LayawayOnly = v
+}
+
+func (x *ListOrdersRequest) SetLayawayStatuses(v []LayawayStatus) {
+	x.LayawayStatuses = v
+}
+
+func (x *ListOrdersRequest) SetLayawayDueBefore(v *timestamppb.Timestamp) {
+	x.LayawayDueBefore = v
+}
+
 func (x *ListOrdersRequest) HasSearch() bool {
 	if x == nil {
 		return false
@@ -7234,8 +8500,19 @@ func (x *ListOrdersRequest) HasSearch() bool {
 	return x.Search != nil
 }
 
+func (x *ListOrdersRequest) HasLayawayDueBefore() bool {
+	if x == nil {
+		return false
+	}
+	return x.LayawayDueBefore != nil
+}
+
 func (x *ListOrdersRequest) ClearSearch() {
 	x.Search = nil
+}
+
+func (x *ListOrdersRequest) ClearLayawayDueBefore() {
+	x.LayawayDueBefore = nil
 }
 
 type ListOrdersRequest_builder struct {
@@ -7253,6 +8530,12 @@ type ListOrdersRequest_builder struct {
 	// Only orders whose payment is in any of these statuses; empty lists
 	// every payment status.
 	PaymentStatuses []PaymentStatus
+	// Only layaway orders.
+	LayawayOnly bool
+	// Only layaway orders whose plan is in any of these statuses.
+	LayawayStatuses []LayawayStatus
+	// Only layaway orders with a payment due before this time.
+	LayawayDueBefore *timestamppb.Timestamp
 }
 
 func (b0 ListOrdersRequest_builder) Build() *ListOrdersRequest {
@@ -7264,6 +8547,9 @@ func (b0 ListOrdersRequest_builder) Build() *ListOrdersRequest {
 	x.ProfileId = b.ProfileId
 	x.Statuses = b.Statuses
 	x.PaymentStatuses = b.PaymentStatuses
+	x.LayawayOnly = b.LayawayOnly
+	x.LayawayStatuses = b.LayawayStatuses
+	x.LayawayDueBefore = b.LayawayDueBefore
 	return m0
 }
 
@@ -7278,7 +8564,7 @@ type ListOrdersResponse struct {
 
 func (x *ListOrdersResponse) Reset() {
 	*x = ListOrdersResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[52]
+	mi := &file_v1_commerce_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7290,7 +8576,7 @@ func (x *ListOrdersResponse) String() string {
 func (*ListOrdersResponse) ProtoMessage() {}
 
 func (x *ListOrdersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[52]
+	mi := &file_v1_commerce_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7369,7 +8655,7 @@ type CheckoutOrderRequest struct {
 
 func (x *CheckoutOrderRequest) Reset() {
 	*x = CheckoutOrderRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[53]
+	mi := &file_v1_commerce_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7381,7 +8667,7 @@ func (x *CheckoutOrderRequest) String() string {
 func (*CheckoutOrderRequest) ProtoMessage() {}
 
 func (x *CheckoutOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[53]
+	mi := &file_v1_commerce_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7485,7 +8771,7 @@ type CheckoutOrderResponse struct {
 
 func (x *CheckoutOrderResponse) Reset() {
 	*x = CheckoutOrderResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[54]
+	mi := &file_v1_commerce_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7497,7 +8783,7 @@ func (x *CheckoutOrderResponse) String() string {
 func (*CheckoutOrderResponse) ProtoMessage() {}
 
 func (x *CheckoutOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[54]
+	mi := &file_v1_commerce_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7604,7 +8890,7 @@ type ConfirmOrderPaymentRequest struct {
 
 func (x *ConfirmOrderPaymentRequest) Reset() {
 	*x = ConfirmOrderPaymentRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[55]
+	mi := &file_v1_commerce_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7616,7 +8902,7 @@ func (x *ConfirmOrderPaymentRequest) String() string {
 func (*ConfirmOrderPaymentRequest) ProtoMessage() {}
 
 func (x *ConfirmOrderPaymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[55]
+	mi := &file_v1_commerce_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7661,7 +8947,7 @@ type ConfirmOrderPaymentResponse struct {
 
 func (x *ConfirmOrderPaymentResponse) Reset() {
 	*x = ConfirmOrderPaymentResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[56]
+	mi := &file_v1_commerce_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7673,7 +8959,7 @@ func (x *ConfirmOrderPaymentResponse) String() string {
 func (*ConfirmOrderPaymentResponse) ProtoMessage() {}
 
 func (x *ConfirmOrderPaymentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[56]
+	mi := &file_v1_commerce_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7730,7 +9016,7 @@ type CancelOrderRequest struct {
 
 func (x *CancelOrderRequest) Reset() {
 	*x = CancelOrderRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[57]
+	mi := &file_v1_commerce_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7742,7 +9028,7 @@ func (x *CancelOrderRequest) String() string {
 func (*CancelOrderRequest) ProtoMessage() {}
 
 func (x *CancelOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[57]
+	mi := &file_v1_commerce_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7800,7 +9086,7 @@ type CancelOrderResponse struct {
 
 func (x *CancelOrderResponse) Reset() {
 	*x = CancelOrderResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[58]
+	mi := &file_v1_commerce_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7812,7 +9098,7 @@ func (x *CancelOrderResponse) String() string {
 func (*CancelOrderResponse) ProtoMessage() {}
 
 func (x *CancelOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[58]
+	mi := &file_v1_commerce_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7872,7 +9158,7 @@ type RecordOrderPaymentRequest struct {
 
 func (x *RecordOrderPaymentRequest) Reset() {
 	*x = RecordOrderPaymentRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[59]
+	mi := &file_v1_commerce_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7884,7 +9170,7 @@ func (x *RecordOrderPaymentRequest) String() string {
 func (*RecordOrderPaymentRequest) ProtoMessage() {}
 
 func (x *RecordOrderPaymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[59]
+	mi := &file_v1_commerce_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7980,7 +9266,7 @@ type RecordOrderPaymentResponse struct {
 
 func (x *RecordOrderPaymentResponse) Reset() {
 	*x = RecordOrderPaymentResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[60]
+	mi := &file_v1_commerce_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7992,7 +9278,7 @@ func (x *RecordOrderPaymentResponse) String() string {
 func (*RecordOrderPaymentResponse) ProtoMessage() {}
 
 func (x *RecordOrderPaymentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[60]
+	mi := &file_v1_commerce_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8052,7 +9338,7 @@ type ResolveOrderRefundRequest struct {
 
 func (x *ResolveOrderRefundRequest) Reset() {
 	*x = ResolveOrderRefundRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[61]
+	mi := &file_v1_commerce_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8064,7 +9350,7 @@ func (x *ResolveOrderRefundRequest) String() string {
 func (*ResolveOrderRefundRequest) ProtoMessage() {}
 
 func (x *ResolveOrderRefundRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[61]
+	mi := &file_v1_commerce_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8149,7 +9435,7 @@ type ResolveOrderRefundResponse struct {
 
 func (x *ResolveOrderRefundResponse) Reset() {
 	*x = ResolveOrderRefundResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[62]
+	mi := &file_v1_commerce_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8161,7 +9447,7 @@ func (x *ResolveOrderRefundResponse) String() string {
 func (*ResolveOrderRefundResponse) ProtoMessage() {}
 
 func (x *ResolveOrderRefundResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[62]
+	mi := &file_v1_commerce_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8234,7 +9520,7 @@ type OrderEvent struct {
 
 func (x *OrderEvent) Reset() {
 	*x = OrderEvent{}
-	mi := &file_v1_commerce_proto_msgTypes[63]
+	mi := &file_v1_commerce_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8246,7 +9532,7 @@ func (x *OrderEvent) String() string {
 func (*OrderEvent) ProtoMessage() {}
 
 func (x *OrderEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[63]
+	mi := &file_v1_commerce_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8486,7 +9772,7 @@ type ListOrderEventsRequest struct {
 
 func (x *ListOrderEventsRequest) Reset() {
 	*x = ListOrderEventsRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[64]
+	mi := &file_v1_commerce_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8498,7 +9784,7 @@ func (x *ListOrderEventsRequest) String() string {
 func (*ListOrderEventsRequest) ProtoMessage() {}
 
 func (x *ListOrderEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[64]
+	mi := &file_v1_commerce_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8583,7 +9869,7 @@ type ListOrderEventsResponse struct {
 
 func (x *ListOrderEventsResponse) Reset() {
 	*x = ListOrderEventsResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[65]
+	mi := &file_v1_commerce_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8595,7 +9881,7 @@ func (x *ListOrderEventsResponse) String() string {
 func (*ListOrderEventsResponse) ProtoMessage() {}
 
 func (x *ListOrderEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[65]
+	mi := &file_v1_commerce_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8656,7 +9942,7 @@ type ReconcilePaymentsRequest struct {
 
 func (x *ReconcilePaymentsRequest) Reset() {
 	*x = ReconcilePaymentsRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[66]
+	mi := &file_v1_commerce_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8668,7 +9954,7 @@ func (x *ReconcilePaymentsRequest) String() string {
 func (*ReconcilePaymentsRequest) ProtoMessage() {}
 
 func (x *ReconcilePaymentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[66]
+	mi := &file_v1_commerce_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8739,7 +10025,7 @@ type ReconcilePaymentsResponse struct {
 
 func (x *ReconcilePaymentsResponse) Reset() {
 	*x = ReconcilePaymentsResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[67]
+	mi := &file_v1_commerce_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8751,7 +10037,7 @@ func (x *ReconcilePaymentsResponse) String() string {
 func (*ReconcilePaymentsResponse) ProtoMessage() {}
 
 func (x *ReconcilePaymentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[67]
+	mi := &file_v1_commerce_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8895,7 +10181,7 @@ type RunEndOfDayLedgerRequest struct {
 
 func (x *RunEndOfDayLedgerRequest) Reset() {
 	*x = RunEndOfDayLedgerRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[68]
+	mi := &file_v1_commerce_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8907,7 +10193,7 @@ func (x *RunEndOfDayLedgerRequest) String() string {
 func (*RunEndOfDayLedgerRequest) ProtoMessage() {}
 
 func (x *RunEndOfDayLedgerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[68]
+	mi := &file_v1_commerce_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8975,7 +10261,7 @@ type LedgerPosting struct {
 
 func (x *LedgerPosting) Reset() {
 	*x = LedgerPosting{}
-	mi := &file_v1_commerce_proto_msgTypes[69]
+	mi := &file_v1_commerce_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8987,7 +10273,7 @@ func (x *LedgerPosting) String() string {
 func (*LedgerPosting) ProtoMessage() {}
 
 func (x *LedgerPosting) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[69]
+	mi := &file_v1_commerce_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9145,7 +10431,7 @@ type RunEndOfDayLedgerResponse struct {
 
 func (x *RunEndOfDayLedgerResponse) Reset() {
 	*x = RunEndOfDayLedgerResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[70]
+	mi := &file_v1_commerce_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9157,7 +10443,7 @@ func (x *RunEndOfDayLedgerResponse) String() string {
 func (*RunEndOfDayLedgerResponse) ProtoMessage() {}
 
 func (x *RunEndOfDayLedgerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[70]
+	mi := &file_v1_commerce_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9209,7 +10495,7 @@ type Fulfilment struct {
 
 func (x *Fulfilment) Reset() {
 	*x = Fulfilment{}
-	mi := &file_v1_commerce_proto_msgTypes[71]
+	mi := &file_v1_commerce_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9221,7 +10507,7 @@ func (x *Fulfilment) String() string {
 func (*Fulfilment) ProtoMessage() {}
 
 func (x *Fulfilment) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[71]
+	mi := &file_v1_commerce_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9380,7 +10666,7 @@ type FulfilmentLine struct {
 
 func (x *FulfilmentLine) Reset() {
 	*x = FulfilmentLine{}
-	mi := &file_v1_commerce_proto_msgTypes[72]
+	mi := &file_v1_commerce_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9392,7 +10678,7 @@ func (x *FulfilmentLine) String() string {
 func (*FulfilmentLine) ProtoMessage() {}
 
 func (x *FulfilmentLine) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[72]
+	mi := &file_v1_commerce_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9451,7 +10737,7 @@ type CreateFulfilmentRequest struct {
 
 func (x *CreateFulfilmentRequest) Reset() {
 	*x = CreateFulfilmentRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[73]
+	mi := &file_v1_commerce_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9463,7 +10749,7 @@ func (x *CreateFulfilmentRequest) String() string {
 func (*CreateFulfilmentRequest) ProtoMessage() {}
 
 func (x *CreateFulfilmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[73]
+	mi := &file_v1_commerce_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9521,7 +10807,7 @@ type CreateFulfilmentResponse struct {
 
 func (x *CreateFulfilmentResponse) Reset() {
 	*x = CreateFulfilmentResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[74]
+	mi := &file_v1_commerce_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9533,7 +10819,7 @@ func (x *CreateFulfilmentResponse) String() string {
 func (*CreateFulfilmentResponse) ProtoMessage() {}
 
 func (x *CreateFulfilmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[74]
+	mi := &file_v1_commerce_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9594,7 +10880,7 @@ type UpdateFulfilmentRequest struct {
 
 func (x *UpdateFulfilmentRequest) Reset() {
 	*x = UpdateFulfilmentRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[75]
+	mi := &file_v1_commerce_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9606,7 +10892,7 @@ func (x *UpdateFulfilmentRequest) String() string {
 func (*UpdateFulfilmentRequest) ProtoMessage() {}
 
 func (x *UpdateFulfilmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[75]
+	mi := &file_v1_commerce_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9738,7 +11024,7 @@ type UpdateFulfilmentResponse struct {
 
 func (x *UpdateFulfilmentResponse) Reset() {
 	*x = UpdateFulfilmentResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[76]
+	mi := &file_v1_commerce_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9750,7 +11036,7 @@ func (x *UpdateFulfilmentResponse) String() string {
 func (*UpdateFulfilmentResponse) ProtoMessage() {}
 
 func (x *UpdateFulfilmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[76]
+	mi := &file_v1_commerce_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9806,7 +11092,7 @@ type GetFulfilmentRequest struct {
 
 func (x *GetFulfilmentRequest) Reset() {
 	*x = GetFulfilmentRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[77]
+	mi := &file_v1_commerce_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9818,7 +11104,7 @@ func (x *GetFulfilmentRequest) String() string {
 func (*GetFulfilmentRequest) ProtoMessage() {}
 
 func (x *GetFulfilmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[77]
+	mi := &file_v1_commerce_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9863,7 +11149,7 @@ type GetFulfilmentResponse struct {
 
 func (x *GetFulfilmentResponse) Reset() {
 	*x = GetFulfilmentResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[78]
+	mi := &file_v1_commerce_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9875,7 +11161,7 @@ func (x *GetFulfilmentResponse) String() string {
 func (*GetFulfilmentResponse) ProtoMessage() {}
 
 func (x *GetFulfilmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[78]
+	mi := &file_v1_commerce_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9931,7 +11217,7 @@ type ListFulfilmentsRequest struct {
 
 func (x *ListFulfilmentsRequest) Reset() {
 	*x = ListFulfilmentsRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[79]
+	mi := &file_v1_commerce_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9943,7 +11229,7 @@ func (x *ListFulfilmentsRequest) String() string {
 func (*ListFulfilmentsRequest) ProtoMessage() {}
 
 func (x *ListFulfilmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[79]
+	mi := &file_v1_commerce_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9988,7 +11274,7 @@ type ListFulfilmentsResponse struct {
 
 func (x *ListFulfilmentsResponse) Reset() {
 	*x = ListFulfilmentsResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[80]
+	mi := &file_v1_commerce_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10000,7 +11286,7 @@ func (x *ListFulfilmentsResponse) String() string {
 func (*ListFulfilmentsResponse) ProtoMessage() {}
 
 func (x *ListFulfilmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[80]
+	mi := &file_v1_commerce_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10054,7 +11340,7 @@ type PriceList struct {
 
 func (x *PriceList) Reset() {
 	*x = PriceList{}
-	mi := &file_v1_commerce_proto_msgTypes[81]
+	mi := &file_v1_commerce_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10066,7 +11352,7 @@ func (x *PriceList) String() string {
 func (*PriceList) ProtoMessage() {}
 
 func (x *PriceList) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[81]
+	mi := &file_v1_commerce_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10254,7 +11540,7 @@ type PriceListEntry struct {
 
 func (x *PriceListEntry) Reset() {
 	*x = PriceListEntry{}
-	mi := &file_v1_commerce_proto_msgTypes[82]
+	mi := &file_v1_commerce_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10266,7 +11552,7 @@ func (x *PriceListEntry) String() string {
 func (*PriceListEntry) ProtoMessage() {}
 
 func (x *PriceListEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[82]
+	mi := &file_v1_commerce_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10393,7 +11679,7 @@ type CustomerPriceListAssignment struct {
 
 func (x *CustomerPriceListAssignment) Reset() {
 	*x = CustomerPriceListAssignment{}
-	mi := &file_v1_commerce_proto_msgTypes[83]
+	mi := &file_v1_commerce_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10405,7 +11691,7 @@ func (x *CustomerPriceListAssignment) String() string {
 func (*CustomerPriceListAssignment) ProtoMessage() {}
 
 func (x *CustomerPriceListAssignment) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[83]
+	mi := &file_v1_commerce_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10535,7 +11821,7 @@ type CustomerPriceOverride struct {
 
 func (x *CustomerPriceOverride) Reset() {
 	*x = CustomerPriceOverride{}
-	mi := &file_v1_commerce_proto_msgTypes[84]
+	mi := &file_v1_commerce_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10547,7 +11833,7 @@ func (x *CustomerPriceOverride) String() string {
 func (*CustomerPriceOverride) ProtoMessage() {}
 
 func (x *CustomerPriceOverride) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[84]
+	mi := &file_v1_commerce_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10756,7 +12042,7 @@ type DiscountRule struct {
 
 func (x *DiscountRule) Reset() {
 	*x = DiscountRule{}
-	mi := &file_v1_commerce_proto_msgTypes[85]
+	mi := &file_v1_commerce_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10768,7 +12054,7 @@ func (x *DiscountRule) String() string {
 func (*DiscountRule) ProtoMessage() {}
 
 func (x *DiscountRule) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[85]
+	mi := &file_v1_commerce_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11059,7 +12345,7 @@ type ResolvedPrice struct {
 
 func (x *ResolvedPrice) Reset() {
 	*x = ResolvedPrice{}
-	mi := &file_v1_commerce_proto_msgTypes[86]
+	mi := &file_v1_commerce_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11071,7 +12357,7 @@ func (x *ResolvedPrice) String() string {
 func (*ResolvedPrice) ProtoMessage() {}
 
 func (x *ResolvedPrice) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[86]
+	mi := &file_v1_commerce_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11248,7 +12534,7 @@ type PriceListSaveRequest struct {
 
 func (x *PriceListSaveRequest) Reset() {
 	*x = PriceListSaveRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[87]
+	mi := &file_v1_commerce_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11260,7 +12546,7 @@ func (x *PriceListSaveRequest) String() string {
 func (*PriceListSaveRequest) ProtoMessage() {}
 
 func (x *PriceListSaveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[87]
+	mi := &file_v1_commerce_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11419,7 +12705,7 @@ type PriceListSaveResponse struct {
 
 func (x *PriceListSaveResponse) Reset() {
 	*x = PriceListSaveResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[88]
+	mi := &file_v1_commerce_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11431,7 +12717,7 @@ func (x *PriceListSaveResponse) String() string {
 func (*PriceListSaveResponse) ProtoMessage() {}
 
 func (x *PriceListSaveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[88]
+	mi := &file_v1_commerce_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11487,7 +12773,7 @@ type PriceListGetRequest struct {
 
 func (x *PriceListGetRequest) Reset() {
 	*x = PriceListGetRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[89]
+	mi := &file_v1_commerce_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11499,7 +12785,7 @@ func (x *PriceListGetRequest) String() string {
 func (*PriceListGetRequest) ProtoMessage() {}
 
 func (x *PriceListGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[89]
+	mi := &file_v1_commerce_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11544,7 +12830,7 @@ type PriceListGetResponse struct {
 
 func (x *PriceListGetResponse) Reset() {
 	*x = PriceListGetResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[90]
+	mi := &file_v1_commerce_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11556,7 +12842,7 @@ func (x *PriceListGetResponse) String() string {
 func (*PriceListGetResponse) ProtoMessage() {}
 
 func (x *PriceListGetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[90]
+	mi := &file_v1_commerce_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11613,7 +12899,7 @@ type PriceListSearchRequest struct {
 
 func (x *PriceListSearchRequest) Reset() {
 	*x = PriceListSearchRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[91]
+	mi := &file_v1_commerce_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11625,7 +12911,7 @@ func (x *PriceListSearchRequest) String() string {
 func (*PriceListSearchRequest) ProtoMessage() {}
 
 func (x *PriceListSearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[91]
+	mi := &file_v1_commerce_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11696,7 +12982,7 @@ type PriceListSearchResponse struct {
 
 func (x *PriceListSearchResponse) Reset() {
 	*x = PriceListSearchResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[92]
+	mi := &file_v1_commerce_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11708,7 +12994,7 @@ func (x *PriceListSearchResponse) String() string {
 func (*PriceListSearchResponse) ProtoMessage() {}
 
 func (x *PriceListSearchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[92]
+	mi := &file_v1_commerce_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11782,7 +13068,7 @@ type PriceListEntryBatchSaveRequest struct {
 
 func (x *PriceListEntryBatchSaveRequest) Reset() {
 	*x = PriceListEntryBatchSaveRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[93]
+	mi := &file_v1_commerce_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11794,7 +13080,7 @@ func (x *PriceListEntryBatchSaveRequest) String() string {
 func (*PriceListEntryBatchSaveRequest) ProtoMessage() {}
 
 func (x *PriceListEntryBatchSaveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[93]
+	mi := &file_v1_commerce_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11854,7 +13140,7 @@ type PriceListEntryBatchSaveResponse struct {
 
 func (x *PriceListEntryBatchSaveResponse) Reset() {
 	*x = PriceListEntryBatchSaveResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[94]
+	mi := &file_v1_commerce_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11866,7 +13152,7 @@ func (x *PriceListEntryBatchSaveResponse) String() string {
 func (*PriceListEntryBatchSaveResponse) ProtoMessage() {}
 
 func (x *PriceListEntryBatchSaveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[94]
+	mi := &file_v1_commerce_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11916,7 +13202,7 @@ type CustomerPriceListAssignmentSaveRequest struct {
 
 func (x *CustomerPriceListAssignmentSaveRequest) Reset() {
 	*x = CustomerPriceListAssignmentSaveRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[95]
+	mi := &file_v1_commerce_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11928,7 +13214,7 @@ func (x *CustomerPriceListAssignmentSaveRequest) String() string {
 func (*CustomerPriceListAssignmentSaveRequest) ProtoMessage() {}
 
 func (x *CustomerPriceListAssignmentSaveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[95]
+	mi := &file_v1_commerce_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12026,7 +13312,7 @@ type CustomerPriceListAssignmentSaveResponse struct {
 
 func (x *CustomerPriceListAssignmentSaveResponse) Reset() {
 	*x = CustomerPriceListAssignmentSaveResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[96]
+	mi := &file_v1_commerce_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12038,7 +13324,7 @@ func (x *CustomerPriceListAssignmentSaveResponse) String() string {
 func (*CustomerPriceListAssignmentSaveResponse) ProtoMessage() {}
 
 func (x *CustomerPriceListAssignmentSaveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[96]
+	mi := &file_v1_commerce_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12096,7 +13382,7 @@ type CustomerPriceListAssignmentSearchRequest struct {
 
 func (x *CustomerPriceListAssignmentSearchRequest) Reset() {
 	*x = CustomerPriceListAssignmentSearchRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[97]
+	mi := &file_v1_commerce_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12108,7 +13394,7 @@ func (x *CustomerPriceListAssignmentSearchRequest) String() string {
 func (*CustomerPriceListAssignmentSearchRequest) ProtoMessage() {}
 
 func (x *CustomerPriceListAssignmentSearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[97]
+	mi := &file_v1_commerce_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12192,7 +13478,7 @@ type CustomerPriceListAssignmentSearchResponse struct {
 
 func (x *CustomerPriceListAssignmentSearchResponse) Reset() {
 	*x = CustomerPriceListAssignmentSearchResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[98]
+	mi := &file_v1_commerce_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12204,7 +13490,7 @@ func (x *CustomerPriceListAssignmentSearchResponse) String() string {
 func (*CustomerPriceListAssignmentSearchResponse) ProtoMessage() {}
 
 func (x *CustomerPriceListAssignmentSearchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[98]
+	mi := &file_v1_commerce_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12283,7 +13569,7 @@ type CustomerPriceOverrideSaveRequest struct {
 
 func (x *CustomerPriceOverrideSaveRequest) Reset() {
 	*x = CustomerPriceOverrideSaveRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[99]
+	mi := &file_v1_commerce_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12295,7 +13581,7 @@ func (x *CustomerPriceOverrideSaveRequest) String() string {
 func (*CustomerPriceOverrideSaveRequest) ProtoMessage() {}
 
 func (x *CustomerPriceOverrideSaveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[99]
+	mi := &file_v1_commerce_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12465,7 +13751,7 @@ type CustomerPriceOverrideSaveResponse struct {
 
 func (x *CustomerPriceOverrideSaveResponse) Reset() {
 	*x = CustomerPriceOverrideSaveResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[100]
+	mi := &file_v1_commerce_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12477,7 +13763,7 @@ func (x *CustomerPriceOverrideSaveResponse) String() string {
 func (*CustomerPriceOverrideSaveResponse) ProtoMessage() {}
 
 func (x *CustomerPriceOverrideSaveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[100]
+	mi := &file_v1_commerce_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12535,7 +13821,7 @@ type CustomerPriceOverrideSearchRequest struct {
 
 func (x *CustomerPriceOverrideSearchRequest) Reset() {
 	*x = CustomerPriceOverrideSearchRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[101]
+	mi := &file_v1_commerce_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12547,7 +13833,7 @@ func (x *CustomerPriceOverrideSearchRequest) String() string {
 func (*CustomerPriceOverrideSearchRequest) ProtoMessage() {}
 
 func (x *CustomerPriceOverrideSearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[101]
+	mi := &file_v1_commerce_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12631,7 +13917,7 @@ type CustomerPriceOverrideSearchResponse struct {
 
 func (x *CustomerPriceOverrideSearchResponse) Reset() {
 	*x = CustomerPriceOverrideSearchResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[102]
+	mi := &file_v1_commerce_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12643,7 +13929,7 @@ func (x *CustomerPriceOverrideSearchResponse) String() string {
 func (*CustomerPriceOverrideSearchResponse) ProtoMessage() {}
 
 func (x *CustomerPriceOverrideSearchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[102]
+	mi := &file_v1_commerce_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12730,7 +14016,7 @@ type DiscountRuleSaveRequest struct {
 
 func (x *DiscountRuleSaveRequest) Reset() {
 	*x = DiscountRuleSaveRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[103]
+	mi := &file_v1_commerce_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12742,7 +14028,7 @@ func (x *DiscountRuleSaveRequest) String() string {
 func (*DiscountRuleSaveRequest) ProtoMessage() {}
 
 func (x *DiscountRuleSaveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[103]
+	mi := &file_v1_commerce_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12991,7 +14277,7 @@ type DiscountRuleSaveResponse struct {
 
 func (x *DiscountRuleSaveResponse) Reset() {
 	*x = DiscountRuleSaveResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[104]
+	mi := &file_v1_commerce_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13003,7 +14289,7 @@ func (x *DiscountRuleSaveResponse) String() string {
 func (*DiscountRuleSaveResponse) ProtoMessage() {}
 
 func (x *DiscountRuleSaveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[104]
+	mi := &file_v1_commerce_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13060,7 +14346,7 @@ type DiscountRuleSearchRequest struct {
 
 func (x *DiscountRuleSearchRequest) Reset() {
 	*x = DiscountRuleSearchRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[105]
+	mi := &file_v1_commerce_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13072,7 +14358,7 @@ func (x *DiscountRuleSearchRequest) String() string {
 func (*DiscountRuleSearchRequest) ProtoMessage() {}
 
 func (x *DiscountRuleSearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[105]
+	mi := &file_v1_commerce_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13143,7 +14429,7 @@ type DiscountRuleSearchResponse struct {
 
 func (x *DiscountRuleSearchResponse) Reset() {
 	*x = DiscountRuleSearchResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[106]
+	mi := &file_v1_commerce_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13155,7 +14441,7 @@ func (x *DiscountRuleSearchResponse) String() string {
 func (*DiscountRuleSearchResponse) ProtoMessage() {}
 
 func (x *DiscountRuleSearchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[106]
+	mi := &file_v1_commerce_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13226,7 +14512,7 @@ type DiscountRuleApproveRequest struct {
 
 func (x *DiscountRuleApproveRequest) Reset() {
 	*x = DiscountRuleApproveRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[107]
+	mi := &file_v1_commerce_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13238,7 +14524,7 @@ func (x *DiscountRuleApproveRequest) String() string {
 func (*DiscountRuleApproveRequest) ProtoMessage() {}
 
 func (x *DiscountRuleApproveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[107]
+	mi := &file_v1_commerce_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13283,7 +14569,7 @@ type DiscountRuleApproveResponse struct {
 
 func (x *DiscountRuleApproveResponse) Reset() {
 	*x = DiscountRuleApproveResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[108]
+	mi := &file_v1_commerce_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13295,7 +14581,7 @@ func (x *DiscountRuleApproveResponse) String() string {
 func (*DiscountRuleApproveResponse) ProtoMessage() {}
 
 func (x *DiscountRuleApproveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[108]
+	mi := &file_v1_commerce_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13353,7 +14639,7 @@ type ResolvePriceRequest struct {
 
 func (x *ResolvePriceRequest) Reset() {
 	*x = ResolvePriceRequest{}
-	mi := &file_v1_commerce_proto_msgTypes[109]
+	mi := &file_v1_commerce_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13365,7 +14651,7 @@ func (x *ResolvePriceRequest) String() string {
 func (*ResolvePriceRequest) ProtoMessage() {}
 
 func (x *ResolvePriceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[109]
+	mi := &file_v1_commerce_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13436,7 +14722,7 @@ type ResolvePriceResponse struct {
 
 func (x *ResolvePriceResponse) Reset() {
 	*x = ResolvePriceResponse{}
-	mi := &file_v1_commerce_proto_msgTypes[110]
+	mi := &file_v1_commerce_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13448,7 +14734,7 @@ func (x *ResolvePriceResponse) String() string {
 func (*ResolvePriceResponse) ProtoMessage() {}
 
 func (x *ResolvePriceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_commerce_proto_msgTypes[110]
+	mi := &file_v1_commerce_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13520,7 +14806,7 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"webhookUrl\x12,\n" +
 	"\x12webhook_secret_set\x18\x12 \x01(\bR\x10webhookSecretSet\x12+\n" +
 	"\x11public_storefront\x18\x13 \x01(\bR\x10publicStorefront\x12%\n" +
-	"\x0estorefront_url\x18\x14 \x01(\tR\rstorefrontUrl\"\x92\x03\n" +
+	"\x0estorefront_url\x18\x14 \x01(\tR\rstorefrontUrl\"\xc7\x03\n" +
 	"\rPaymentPolicy\x12+\n" +
 	"\x11allow_instalments\x18\x01 \x01(\bR\x10allowInstalments\x129\n" +
 	"\x13min_deposit_percent\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\x11minDepositPercent\x12?\n" +
@@ -13529,7 +14815,48 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"\xbaH\a\x1a\x05\x18\xc2\x1c(\x00R\x0ebalanceDueDays\x125\n" +
 	"\x11fulfil_at_percent\x18\x05 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\x0ffulfilAtPercent\x12;\n" +
 	"\x11signal_thresholds\x18\x06 \x03(\x05B\x0e\xbaH\v\x92\x01\b\"\x06\x1a\x04\x18d \x00R\x10signalThresholds\x12.\n" +
-	"\x13cancel_when_overdue\x18\a \x01(\bR\x11cancelWhenOverdue\"\x9d\x03\n" +
+	"\x13cancel_when_overdue\x18\a \x01(\bR\x11cancelWhenOverdue\x123\n" +
+	"\alayaway\x18\b \x01(\v2\x19.commerce.v1.LayawayOfferR\alayaway\"\xe8\x01\n" +
+	"\fLayawayOffer\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12T\n" +
+	"\vfrequencies\x18\x02 \x03(\x0e2\x1d.commerce.v1.LayawayFrequencyB\x13\xbaH\x10\x92\x01\r\x10\x03\x18\x01\"\a\x82\x01\x04\x10\x01 \x00R\vfrequencies\x12A\n" +
+	"\x12instalment_options\x18\x03 \x03(\x05B\x12\xbaH\x0f\x92\x01\f\x10\b\x18\x01\"\x06\x1a\x04\x18\x18(\x02R\x11instalmentOptions\x12%\n" +
+	"\x0eallow_flexible\x18\x04 \x01(\bR\rallowFlexible\"\xd2\x02\n" +
+	"\rLayawayChoice\x12G\n" +
+	"\tfrequency\x18\x01 \x01(\x0e2\x1d.commerce.v1.LayawayFrequencyB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\tfrequency\x12+\n" +
+	"\vinstalments\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18\x18(\x02R\vinstalments\x12\xae\x01\n" +
+	"\adeposit\x18\x03 \x01(\v2\x10.common.v1.MoneyB\x81\x01\xbaH~\xba\x01{\n" +
+	"#layaway_choice.deposit_non_negative\x12\x1cdeposit must not be negative\x1a6this.units > 0 || (this.units == 0 && this.nanos >= 0)R\adeposit\x12\x1a\n" +
+	"\bflexible\x18\x04 \x01(\bR\bflexible\"\xa0\x01\n" +
+	"\x11OrderLayawayEntry\x12\x16\n" +
+	"\x06number\x18\x01 \x01(\x05R\x06number\x121\n" +
+	"\x06due_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x05dueAt\x12(\n" +
+	"\x06amount\x18\x03 \x01(\v2\x10.common.v1.MoneyR\x06amount\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\tR\x06status\"\xc2\x06\n" +
+	"\fOrderLayaway\x122\n" +
+	"\x06status\x18\x01 \x01(\x0e2\x1a.commerce.v1.LayawayStatusR\x06status\x12;\n" +
+	"\tfrequency\x18\x02 \x01(\x0e2\x1d.commerce.v1.LayawayFrequencyR\tfrequency\x12\x18\n" +
+	"\aentries\x18\x03 \x01(\x05R\aentries\x12!\n" +
+	"\fentries_paid\x18\x04 \x01(\x05R\ventriesPaid\x12$\n" +
+	"\x04paid\x18\x05 \x01(\v2\x10.common.v1.MoneyR\x04paid\x12*\n" +
+	"\abalance\x18\x06 \x01(\v2\x10.common.v1.MoneyR\abalance\x123\n" +
+	"\fnext_minimum\x18\a \x01(\v2\x10.common.v1.MoneyR\vnextMinimum\x12:\n" +
+	"\vnext_due_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tnextDueAt\x12>\n" +
+	"\rgrace_ends_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\vgraceEndsAt\x12:\n" +
+	"\bschedule\x18\n" +
+	" \x03(\v2\x1e.commerce.v1.OrderLayawayEntryR\bschedule\x12A\n" +
+	"\x0ereserved_until\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\rreservedUntil\x12/\n" +
+	"\n" +
+	"refund_due\x18\f \x01(\v2\x10.common.v1.MoneyR\trefundDue\x12\"\n" +
+	"\x03fee\x18\r \x01(\v2\x10.common.v1.MoneyR\x03fee\x12\x1d\n" +
+	"\n" +
+	"invoice_id\x18\x0e \x01(\tR\tinvoiceId\x12\x1f\n" +
+	"\vinvoice_url\x18\x0f \x01(\tR\n" +
+	"invoiceUrl\x12\x1a\n" +
+	"\bflexible\x18\x10 \x01(\bR\bflexible\x12!\n" +
+	"\fpaid_percent\x18\x11 \x01(\x05R\vpaidPercent\x12.\n" +
+	"\x13customer_can_cancel\x18\x12 \x01(\bR\x11customerCanCancel\"\x9d\x03\n" +
 	"\x11CreateShopRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12 \n" +
@@ -13756,7 +15083,7 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"\fcart_line_id\x18\x02 \x01(\tB\x1b\xbaH\x18r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\n" +
 	"cartLineId\"?\n" +
 	"\x16RemoveCartLineResponse\x12%\n" +
-	"\x04cart\x18\x01 \x01(\v2\x11.commerce.v1.CartR\x04cart\"\x8f\x02\n" +
+	"\x04cart\x18\x01 \x01(\v2\x11.commerce.v1.CartR\x04cart\"\xc5\x02\n" +
 	"\x1aCreateOrderFromCartRequest\x124\n" +
 	"\acart_id\x18\x01 \x01(\tB\x1b\xbaH\x18r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\x06cartId\x12=\n" +
 	"\n" +
@@ -13764,9 +15091,10 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"\n" +
 	"contact_id\x18\x06 \x01(\tB\x1e\xbaH\x1b\xd8\x01\x01r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\tcontactId\x12=\n" +
 	"\n" +
-	"address_id\x18\a \x01(\tB\x1e\xbaH\x1b\xd8\x01\x01r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\taddressId\"G\n" +
+	"address_id\x18\a \x01(\tB\x1e\xbaH\x1b\xd8\x01\x01r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\taddressId\x124\n" +
+	"\alayaway\x18\b \x01(\v2\x1a.commerce.v1.LayawayChoiceR\alayaway\"G\n" +
 	"\x1bCreateOrderFromCartResponse\x12(\n" +
-	"\x05order\x18\x01 \x01(\v2\x12.commerce.v1.OrderR\x05order\"\xf3\v\n" +
+	"\x05order\x18\x01 \x01(\v2\x12.commerce.v1.OrderR\x05order\"\xa8\f\n" +
 	"\x05Order\x12+\n" +
 	"\x02id\x18\x01 \x01(\tB\x1b\xbaH\x18r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\x02id\x124\n" +
 	"\ashop_id\x18\x02 \x01(\tB\x1b\xbaH\x18r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\x06shopId\x12!\n" +
@@ -13803,7 +15131,8 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"\x0epayment_due_at\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\fpaymentDueAt\x129\n" +
 	"\x0famount_refunded\x18\x1b \x01(\v2\x10.common.v1.MoneyR\x0eamountRefunded\x12%\n" +
 	"\x0epayment_review\x18\x1c \x01(\tR\rpaymentReview\x122\n" +
-	"\arefunds\x18\x1d \x03(\v2\x18.commerce.v1.OrderRefundR\arefunds\"\x92\x02\n" +
+	"\arefunds\x18\x1d \x03(\v2\x18.commerce.v1.OrderRefundR\arefunds\x123\n" +
+	"\alayaway\x18\x1e \x01(\v2\x19.commerce.v1.OrderLayawayR\alayaway\"\x92\x02\n" +
 	"\vOrderRefund\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12(\n" +
 	"\x06amount\x18\x02 \x01(\v2\x10.common.v1.MoneyR\x06amount\x126\n" +
@@ -13834,7 +15163,20 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"unit_price\x18\x05 \x01(\v2\x10.common.v1.MoneyR\tunitPrice\x12\x1a\n" +
 	"\bquantity\x18\x06 \x01(\x03R\bquantity\x121\n" +
 	"\vtotal_price\x18\a \x01(\v2\x10.common.v1.MoneyR\n" +
-	"totalPrice\"\xc7\x02\n" +
+	"totalPrice\"\xe5\x02\n" +
+	"\x18QuoteOrderLayawayRequest\x124\n" +
+	"\ashop_id\x18\x01 \x01(\tB\x1b\xbaH\x18r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\x06shopId\x12 \n" +
+	"\acart_id\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18(R\x06cartId\x12=\n" +
+	"\x05lines\x18\x03 \x03(\v2\x1c.commerce.v1.CreateOrderLineB\t\xbaH\x06\x92\x01\x03\x10\xc8\x01R\x05lines\x12:\n" +
+	"\x06choice\x18\x04 \x01(\v2\x1a.commerce.v1.LayawayChoiceB\x06\xbaH\x03\xc8\x01\x01R\x06choice:v\xbaHs\x1aq\n" +
+	"!quote_order_layaway.cart_or_lines\x12\x1cgive either cart_id or lines\x1a.(this.cart_id != '') != (size(this.lines) > 0)\"\x85\x02\n" +
+	"\x19QuoteOrderLayawayResponse\x12\x1c\n" +
+	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12-\n" +
+	"\x04plan\x18\x03 \x01(\v2\x19.commerce.v1.OrderLayawayR\x04plan\x12/\n" +
+	"\x05offer\x18\x04 \x01(\v2\x19.commerce.v1.LayawayOfferR\x05offer\x12.\n" +
+	"\x13min_deposit_percent\x18\x05 \x01(\x05R\x11minDepositPercent\x12\"\n" +
+	"\rmax_term_days\x18\x06 \x01(\x05R\vmaxTermDays\"\xfd\x02\n" +
 	"\x12CreateOrderRequest\x12'\n" +
 	"\x0fidempotency_key\x18\x02 \x01(\tR\x0eidempotencyKey\x12\x17\n" +
 	"\ashop_id\x18\x01 \x01(\tR\x06shopId\x12=\n" +
@@ -13845,7 +15187,8 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"\n" +
 	"address_id\x18\a \x01(\tB\x1e\xbaH\x1b\xd8\x01\x01r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\taddressId\x122\n" +
 	"\x05lines\x18\n" +
-	" \x03(\v2\x1c.commerce.v1.CreateOrderLineR\x05lines\"?\n" +
+	" \x03(\v2\x1c.commerce.v1.CreateOrderLineR\x05lines\x124\n" +
+	"\alayaway\x18\v \x01(\v2\x1a.commerce.v1.LayawayChoiceR\alayaway\"?\n" +
 	"\x13CreateOrderResponse\x12(\n" +
 	"\x05order\x18\x01 \x01(\v2\x12.commerce.v1.OrderR\x05order\"i\n" +
 	"\x0fCreateOrderLine\x12:\n" +
@@ -13855,7 +15198,7 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"\x0fGetOrderRequest\x12+\n" +
 	"\x02id\x18\x01 \x01(\tB\x1b\xbaH\x18r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\x02id\"<\n" +
 	"\x10GetOrderResponse\x12(\n" +
-	"\x05order\x18\x01 \x01(\v2\x12.commerce.v1.OrderR\x05order\"\xc2\x02\n" +
+	"\x05order\x18\x01 \x01(\v2\x12.commerce.v1.OrderR\x05order\"\x87\x04\n" +
 	"\x11ListOrdersRequest\x124\n" +
 	"\ashop_id\x18\x01 \x01(\tB\x1b\xbaH\x18r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\x06shopId\x120\n" +
 	"\x06search\x18\x02 \x01(\v2\x18.common.v1.SearchRequestR\x06search\x12&\n" +
@@ -13864,7 +15207,10 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"\bstatuses\x18\x04 \x03(\x0e2\x18.commerce.v1.OrderStatusB\x0f\xbaH\f\x92\x01\t\x10\n" +
 	"\"\x05\x82\x01\x02\x10\x01R\bstatuses\x12V\n" +
 	"\x10payment_statuses\x18\x05 \x03(\x0e2\x1a.commerce.v1.PaymentStatusB\x0f\xbaH\f\x92\x01\t\x10\n" +
-	"\"\x05\x82\x01\x02\x10\x01R\x0fpaymentStatuses\"~\n" +
+	"\"\x05\x82\x01\x02\x10\x01R\x0fpaymentStatuses\x12!\n" +
+	"\flayaway_only\x18\x06 \x01(\bR\vlayawayOnly\x12V\n" +
+	"\x10layaway_statuses\x18\a \x03(\x0e2\x1a.commerce.v1.LayawayStatusB\x0f\xbaH\f\x92\x01\t\x10\a\"\x05\x82\x01\x02\x10\x01R\x0flayawayStatuses\x12H\n" +
+	"\x12layaway_due_before\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x10layawayDueBefore\"~\n" +
 	"\x12ListOrdersResponse\x12*\n" +
 	"\x06orders\x18\x01 \x03(\v2\x12.commerce.v1.OrderR\x06orders\x12\x1b\n" +
 	"\tnext_page\x18\x02 \x01(\tR\bnextPage\x12\x1f\n" +
@@ -14212,7 +15558,21 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"\x12product_variant_id\x18\x02 \x01(\tB\x1b\xbaH\x18r\x16\x10\x03\x18(2\x10[0-9a-z_-]{3,40}R\x10productVariantId\x12\x1a\n" +
 	"\bquantity\x18\x03 \x01(\x05R\bquantity\"Y\n" +
 	"\x14ResolvePriceResponse\x12A\n" +
-	"\x0eresolved_price\x18\x01 \x01(\v2\x1a.commerce.v1.ResolvedPriceR\rresolvedPrice*[\n" +
+	"\x0eresolved_price\x18\x01 \x01(\v2\x1a.commerce.v1.ResolvedPriceR\rresolvedPrice*\x95\x01\n" +
+	"\x10LayawayFrequency\x12!\n" +
+	"\x1dLAYAWAY_FREQUENCY_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18LAYAWAY_FREQUENCY_WEEKLY\x10\x01\x12!\n" +
+	"\x1dLAYAWAY_FREQUENCY_FORTNIGHTLY\x10\x02\x12\x1d\n" +
+	"\x19LAYAWAY_FREQUENCY_MONTHLY\x10\x03*\x80\x02\n" +
+	"\rLayawayStatus\x12\x1e\n" +
+	"\x1aLAYAWAY_STATUS_UNSPECIFIED\x10\x00\x12#\n" +
+	"\x1fLAYAWAY_STATUS_AWAITING_DEPOSIT\x10\x01\x12\x19\n" +
+	"\x15LAYAWAY_STATUS_ACTIVE\x10\x02\x12\x1a\n" +
+	"\x16LAYAWAY_STATUS_OVERDUE\x10\x03\x12\x1c\n" +
+	"\x18LAYAWAY_STATUS_COMPLETED\x10\x04\x12\x19\n" +
+	"\x15LAYAWAY_STATUS_LAPSED\x10\x05\x12\x1c\n" +
+	"\x18LAYAWAY_STATUS_CANCELLED\x10\x06\x12\x1c\n" +
+	"\x18LAYAWAY_STATUS_FORFEITED\x10\a*[\n" +
 	"\n" +
 	"ShopStatus\x12\x1b\n" +
 	"\x17SHOP_STATUS_UNSPECIFIED\x10\x00\x12\x16\n" +
@@ -14330,7 +15690,7 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"!CustomerPriceListAssignmentStatus\x125\n" +
 	"1CUSTOMER_PRICE_LIST_ASSIGNMENT_STATUS_UNSPECIFIED\x10\x00\x120\n" +
 	",CUSTOMER_PRICE_LIST_ASSIGNMENT_STATUS_ACTIVE\x10\x01\x122\n" +
-	".CUSTOMER_PRICE_LIST_ASSIGNMENT_STATUS_INACTIVE\x10\x022\x9a5\n" +
+	".CUSTOMER_PRICE_LIST_ASSIGNMENT_STATUS_INACTIVE\x10\x022\x916\n" +
 	"\x0fCommerceService\x12`\n" +
 	"\n" +
 	"CreateShop\x12\x1e.commerce.v1.CreateShopRequest\x1a\x1f.commerce.v1.CreateShopResponse\"\x11\x82\xb5\x18\r\n" +
@@ -14375,7 +15735,9 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"\x13CreateOrderFromCart\x12'.commerce.v1.CreateOrderFromCartRequest\x1a(.commerce.v1.CreateOrderFromCartResponse\"\x12\x82\xb5\x18\x0e\n" +
 	"\forder_manage\x12d\n" +
 	"\vCreateOrder\x12\x1f.commerce.v1.CreateOrderRequest\x1a .commerce.v1.CreateOrderResponse\"\x12\x82\xb5\x18\x0e\n" +
-	"\forder_manage\x12Y\n" +
+	"\forder_manage\x12u\n" +
+	"\x11QuoteOrderLayaway\x12%.commerce.v1.QuoteOrderLayawayRequest\x1a&.commerce.v1.QuoteOrderLayawayResponse\"\x11\x82\xb5\x18\r\n" +
+	"\vcart_manage\x12Y\n" +
 	"\bGetOrder\x12\x1c.commerce.v1.GetOrderRequest\x1a\x1d.commerce.v1.GetOrderResponse\"\x10\x82\xb5\x18\f\n" +
 	"\n" +
 	"order_view\x12_\n" +
@@ -14457,425 +15819,461 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"\x04http*\x06bearer2\x03JWT\n" +
 	"\x0fcom.commerce.v1B\rCommerceProtoP\x01ZEgithub.com/antinvestor/service-commerce/gen/go/commerce/v1;commercev1\xa2\x02\x03CXX\xaa\x02\vCommerce.V1\xca\x02\vCommerce\\V1\xe2\x02\x17Commerce\\V1\\GPBMetadata\xea\x02\fCommerce::V1b\x06proto3"
 
-var file_v1_commerce_proto_enumTypes = make([]protoimpl.EnumInfo, 21)
-var file_v1_commerce_proto_msgTypes = make([]protoimpl.MessageInfo, 117)
+var file_v1_commerce_proto_enumTypes = make([]protoimpl.EnumInfo, 23)
+var file_v1_commerce_proto_msgTypes = make([]protoimpl.MessageInfo, 123)
 var file_v1_commerce_proto_goTypes = []any{
-	(ShopStatus)(0),                                   // 0: commerce.v1.ShopStatus
-	(CurrencySource)(0),                               // 1: commerce.v1.CurrencySource
-	(ProductStatus)(0),                                // 2: commerce.v1.ProductStatus
-	(FulfilmentType)(0),                               // 3: commerce.v1.FulfilmentType
-	(ProductVariantStatus)(0),                         // 4: commerce.v1.ProductVariantStatus
-	(CartStatus)(0),                                   // 5: commerce.v1.CartStatus
-	(OrderRefundStatus)(0),                            // 6: commerce.v1.OrderRefundStatus
-	(OrderRefundResolution)(0),                        // 7: commerce.v1.OrderRefundResolution
-	(OrderPaymentSource)(0),                           // 8: commerce.v1.OrderPaymentSource
-	(OrderStatus)(0),                                  // 9: commerce.v1.OrderStatus
-	(PaymentStatus)(0),                                // 10: commerce.v1.PaymentStatus
-	(OrderEventType)(0),                               // 11: commerce.v1.OrderEventType
-	(OrderEventDelivery)(0),                           // 12: commerce.v1.OrderEventDelivery
-	(FulfilmentStatus)(0),                             // 13: commerce.v1.FulfilmentStatus
-	(PriceListStatus)(0),                              // 14: commerce.v1.PriceListStatus
-	(PriceSource)(0),                                  // 15: commerce.v1.PriceSource
-	(DiscountType)(0),                                 // 16: commerce.v1.DiscountType
-	(DiscountAppliesTo)(0),                            // 17: commerce.v1.DiscountAppliesTo
-	(DiscountRuleStatus)(0),                           // 18: commerce.v1.DiscountRuleStatus
-	(CustomerPriceOverrideStatus)(0),                  // 19: commerce.v1.CustomerPriceOverrideStatus
-	(CustomerPriceListAssignmentStatus)(0),            // 20: commerce.v1.CustomerPriceListAssignmentStatus
-	(*Shop)(nil),                                      // 21: commerce.v1.Shop
-	(*PaymentPolicy)(nil),                             // 22: commerce.v1.PaymentPolicy
-	(*CreateShopRequest)(nil),                         // 23: commerce.v1.CreateShopRequest
-	(*CreateShopResponse)(nil),                        // 24: commerce.v1.CreateShopResponse
-	(*UpdateShopRequest)(nil),                         // 25: commerce.v1.UpdateShopRequest
-	(*UpdateShopResponse)(nil),                        // 26: commerce.v1.UpdateShopResponse
-	(*GetShopRequest)(nil),                            // 27: commerce.v1.GetShopRequest
-	(*ListShopsRequest)(nil),                          // 28: commerce.v1.ListShopsRequest
-	(*ListShopsResponse)(nil),                         // 29: commerce.v1.ListShopsResponse
-	(*GetShopResponse)(nil),                           // 30: commerce.v1.GetShopResponse
-	(*ResolveDefaultCurrencyRequest)(nil),             // 31: commerce.v1.ResolveDefaultCurrencyRequest
-	(*ResolveDefaultCurrencyResponse)(nil),            // 32: commerce.v1.ResolveDefaultCurrencyResponse
-	(*Product)(nil),                                   // 33: commerce.v1.Product
-	(*ProductVariant)(nil),                            // 34: commerce.v1.ProductVariant
-	(*CreateProductRequest)(nil),                      // 35: commerce.v1.CreateProductRequest
-	(*CreateProductResponse)(nil),                     // 36: commerce.v1.CreateProductResponse
-	(*GetProductRequest)(nil),                         // 37: commerce.v1.GetProductRequest
-	(*GetProductResponse)(nil),                        // 38: commerce.v1.GetProductResponse
-	(*ListProductsRequest)(nil),                       // 39: commerce.v1.ListProductsRequest
-	(*ListProductsResponse)(nil),                      // 40: commerce.v1.ListProductsResponse
-	(*CreateProductVariantRequest)(nil),               // 41: commerce.v1.CreateProductVariantRequest
-	(*CreateProductVariantResponse)(nil),              // 42: commerce.v1.CreateProductVariantResponse
-	(*UpdateProductVariantRequest)(nil),               // 43: commerce.v1.UpdateProductVariantRequest
-	(*UpdateProductRequest)(nil),                      // 44: commerce.v1.UpdateProductRequest
-	(*UpdateProductResponse)(nil),                     // 45: commerce.v1.UpdateProductResponse
-	(*ListProductVariantsRequest)(nil),                // 46: commerce.v1.ListProductVariantsRequest
-	(*ListProductVariantsResponse)(nil),               // 47: commerce.v1.ListProductVariantsResponse
-	(*ReceiveStockRequest)(nil),                       // 48: commerce.v1.ReceiveStockRequest
-	(*ReceiveStockResponse)(nil),                      // 49: commerce.v1.ReceiveStockResponse
-	(*UpdateProductVariantResponse)(nil),              // 50: commerce.v1.UpdateProductVariantResponse
-	(*Cart)(nil),                                      // 51: commerce.v1.Cart
-	(*CartLine)(nil),                                  // 52: commerce.v1.CartLine
-	(*CreateCartRequest)(nil),                         // 53: commerce.v1.CreateCartRequest
-	(*CreateCartResponse)(nil),                        // 54: commerce.v1.CreateCartResponse
-	(*GetCartRequest)(nil),                            // 55: commerce.v1.GetCartRequest
-	(*GetCartResponse)(nil),                           // 56: commerce.v1.GetCartResponse
-	(*AddCartLineRequest)(nil),                        // 57: commerce.v1.AddCartLineRequest
-	(*AddCartLineResponse)(nil),                       // 58: commerce.v1.AddCartLineResponse
-	(*RemoveCartLineRequest)(nil),                     // 59: commerce.v1.RemoveCartLineRequest
-	(*RemoveCartLineResponse)(nil),                    // 60: commerce.v1.RemoveCartLineResponse
-	(*CreateOrderFromCartRequest)(nil),                // 61: commerce.v1.CreateOrderFromCartRequest
-	(*CreateOrderFromCartResponse)(nil),               // 62: commerce.v1.CreateOrderFromCartResponse
-	(*Order)(nil),                                     // 63: commerce.v1.Order
-	(*OrderRefund)(nil),                               // 64: commerce.v1.OrderRefund
-	(*OrderPayment)(nil),                              // 65: commerce.v1.OrderPayment
-	(*OrderLine)(nil),                                 // 66: commerce.v1.OrderLine
-	(*CreateOrderRequest)(nil),                        // 67: commerce.v1.CreateOrderRequest
-	(*CreateOrderResponse)(nil),                       // 68: commerce.v1.CreateOrderResponse
-	(*CreateOrderLine)(nil),                           // 69: commerce.v1.CreateOrderLine
-	(*GetOrderRequest)(nil),                           // 70: commerce.v1.GetOrderRequest
-	(*GetOrderResponse)(nil),                          // 71: commerce.v1.GetOrderResponse
-	(*ListOrdersRequest)(nil),                         // 72: commerce.v1.ListOrdersRequest
-	(*ListOrdersResponse)(nil),                        // 73: commerce.v1.ListOrdersResponse
-	(*CheckoutOrderRequest)(nil),                      // 74: commerce.v1.CheckoutOrderRequest
-	(*CheckoutOrderResponse)(nil),                     // 75: commerce.v1.CheckoutOrderResponse
-	(*ConfirmOrderPaymentRequest)(nil),                // 76: commerce.v1.ConfirmOrderPaymentRequest
-	(*ConfirmOrderPaymentResponse)(nil),               // 77: commerce.v1.ConfirmOrderPaymentResponse
-	(*CancelOrderRequest)(nil),                        // 78: commerce.v1.CancelOrderRequest
-	(*CancelOrderResponse)(nil),                       // 79: commerce.v1.CancelOrderResponse
-	(*RecordOrderPaymentRequest)(nil),                 // 80: commerce.v1.RecordOrderPaymentRequest
-	(*RecordOrderPaymentResponse)(nil),                // 81: commerce.v1.RecordOrderPaymentResponse
-	(*ResolveOrderRefundRequest)(nil),                 // 82: commerce.v1.ResolveOrderRefundRequest
-	(*ResolveOrderRefundResponse)(nil),                // 83: commerce.v1.ResolveOrderRefundResponse
-	(*OrderEvent)(nil),                                // 84: commerce.v1.OrderEvent
-	(*ListOrderEventsRequest)(nil),                    // 85: commerce.v1.ListOrderEventsRequest
-	(*ListOrderEventsResponse)(nil),                   // 86: commerce.v1.ListOrderEventsResponse
-	(*ReconcilePaymentsRequest)(nil),                  // 87: commerce.v1.ReconcilePaymentsRequest
-	(*ReconcilePaymentsResponse)(nil),                 // 88: commerce.v1.ReconcilePaymentsResponse
-	(*RunEndOfDayLedgerRequest)(nil),                  // 89: commerce.v1.RunEndOfDayLedgerRequest
-	(*LedgerPosting)(nil),                             // 90: commerce.v1.LedgerPosting
-	(*RunEndOfDayLedgerResponse)(nil),                 // 91: commerce.v1.RunEndOfDayLedgerResponse
-	(*Fulfilment)(nil),                                // 92: commerce.v1.Fulfilment
-	(*FulfilmentLine)(nil),                            // 93: commerce.v1.FulfilmentLine
-	(*CreateFulfilmentRequest)(nil),                   // 94: commerce.v1.CreateFulfilmentRequest
-	(*CreateFulfilmentResponse)(nil),                  // 95: commerce.v1.CreateFulfilmentResponse
-	(*UpdateFulfilmentRequest)(nil),                   // 96: commerce.v1.UpdateFulfilmentRequest
-	(*UpdateFulfilmentResponse)(nil),                  // 97: commerce.v1.UpdateFulfilmentResponse
-	(*GetFulfilmentRequest)(nil),                      // 98: commerce.v1.GetFulfilmentRequest
-	(*GetFulfilmentResponse)(nil),                     // 99: commerce.v1.GetFulfilmentResponse
-	(*ListFulfilmentsRequest)(nil),                    // 100: commerce.v1.ListFulfilmentsRequest
-	(*ListFulfilmentsResponse)(nil),                   // 101: commerce.v1.ListFulfilmentsResponse
-	(*PriceList)(nil),                                 // 102: commerce.v1.PriceList
-	(*PriceListEntry)(nil),                            // 103: commerce.v1.PriceListEntry
-	(*CustomerPriceListAssignment)(nil),               // 104: commerce.v1.CustomerPriceListAssignment
-	(*CustomerPriceOverride)(nil),                     // 105: commerce.v1.CustomerPriceOverride
-	(*DiscountRule)(nil),                              // 106: commerce.v1.DiscountRule
-	(*ResolvedPrice)(nil),                             // 107: commerce.v1.ResolvedPrice
-	(*PriceListSaveRequest)(nil),                      // 108: commerce.v1.PriceListSaveRequest
-	(*PriceListSaveResponse)(nil),                     // 109: commerce.v1.PriceListSaveResponse
-	(*PriceListGetRequest)(nil),                       // 110: commerce.v1.PriceListGetRequest
-	(*PriceListGetResponse)(nil),                      // 111: commerce.v1.PriceListGetResponse
-	(*PriceListSearchRequest)(nil),                    // 112: commerce.v1.PriceListSearchRequest
-	(*PriceListSearchResponse)(nil),                   // 113: commerce.v1.PriceListSearchResponse
-	(*PriceListEntryBatchSaveRequest)(nil),            // 114: commerce.v1.PriceListEntryBatchSaveRequest
-	(*PriceListEntryBatchSaveResponse)(nil),           // 115: commerce.v1.PriceListEntryBatchSaveResponse
-	(*CustomerPriceListAssignmentSaveRequest)(nil),    // 116: commerce.v1.CustomerPriceListAssignmentSaveRequest
-	(*CustomerPriceListAssignmentSaveResponse)(nil),   // 117: commerce.v1.CustomerPriceListAssignmentSaveResponse
-	(*CustomerPriceListAssignmentSearchRequest)(nil),  // 118: commerce.v1.CustomerPriceListAssignmentSearchRequest
-	(*CustomerPriceListAssignmentSearchResponse)(nil), // 119: commerce.v1.CustomerPriceListAssignmentSearchResponse
-	(*CustomerPriceOverrideSaveRequest)(nil),          // 120: commerce.v1.CustomerPriceOverrideSaveRequest
-	(*CustomerPriceOverrideSaveResponse)(nil),         // 121: commerce.v1.CustomerPriceOverrideSaveResponse
-	(*CustomerPriceOverrideSearchRequest)(nil),        // 122: commerce.v1.CustomerPriceOverrideSearchRequest
-	(*CustomerPriceOverrideSearchResponse)(nil),       // 123: commerce.v1.CustomerPriceOverrideSearchResponse
-	(*DiscountRuleSaveRequest)(nil),                   // 124: commerce.v1.DiscountRuleSaveRequest
-	(*DiscountRuleSaveResponse)(nil),                  // 125: commerce.v1.DiscountRuleSaveResponse
-	(*DiscountRuleSearchRequest)(nil),                 // 126: commerce.v1.DiscountRuleSearchRequest
-	(*DiscountRuleSearchResponse)(nil),                // 127: commerce.v1.DiscountRuleSearchResponse
-	(*DiscountRuleApproveRequest)(nil),                // 128: commerce.v1.DiscountRuleApproveRequest
-	(*DiscountRuleApproveResponse)(nil),               // 129: commerce.v1.DiscountRuleApproveResponse
-	(*ResolvePriceRequest)(nil),                       // 130: commerce.v1.ResolvePriceRequest
-	(*ResolvePriceResponse)(nil),                      // 131: commerce.v1.ResolvePriceResponse
-	nil,                                               // 132: commerce.v1.Product.AttributesEntry
-	nil,                                               // 133: commerce.v1.ProductVariant.AttributesEntry
-	nil,                                               // 134: commerce.v1.CreateProductRequest.AttributesEntry
-	nil,                                               // 135: commerce.v1.CreateProductVariantRequest.AttributesEntry
-	nil,                                               // 136: commerce.v1.UpdateProductVariantRequest.AttributesEntry
-	nil,                                               // 137: commerce.v1.UpdateProductRequest.AttributesEntry
-	(*timestamppb.Timestamp)(nil),                     // 138: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),                           // 139: google.protobuf.Struct
-	(*fieldmaskpb.FieldMask)(nil),                     // 140: google.protobuf.FieldMask
-	(*v1.SearchRequest)(nil),                          // 141: common.v1.SearchRequest
-	(*v1.Money)(nil),                                  // 142: common.v1.Money
+	(LayawayFrequency)(0),                             // 0: commerce.v1.LayawayFrequency
+	(LayawayStatus)(0),                                // 1: commerce.v1.LayawayStatus
+	(ShopStatus)(0),                                   // 2: commerce.v1.ShopStatus
+	(CurrencySource)(0),                               // 3: commerce.v1.CurrencySource
+	(ProductStatus)(0),                                // 4: commerce.v1.ProductStatus
+	(FulfilmentType)(0),                               // 5: commerce.v1.FulfilmentType
+	(ProductVariantStatus)(0),                         // 6: commerce.v1.ProductVariantStatus
+	(CartStatus)(0),                                   // 7: commerce.v1.CartStatus
+	(OrderRefundStatus)(0),                            // 8: commerce.v1.OrderRefundStatus
+	(OrderRefundResolution)(0),                        // 9: commerce.v1.OrderRefundResolution
+	(OrderPaymentSource)(0),                           // 10: commerce.v1.OrderPaymentSource
+	(OrderStatus)(0),                                  // 11: commerce.v1.OrderStatus
+	(PaymentStatus)(0),                                // 12: commerce.v1.PaymentStatus
+	(OrderEventType)(0),                               // 13: commerce.v1.OrderEventType
+	(OrderEventDelivery)(0),                           // 14: commerce.v1.OrderEventDelivery
+	(FulfilmentStatus)(0),                             // 15: commerce.v1.FulfilmentStatus
+	(PriceListStatus)(0),                              // 16: commerce.v1.PriceListStatus
+	(PriceSource)(0),                                  // 17: commerce.v1.PriceSource
+	(DiscountType)(0),                                 // 18: commerce.v1.DiscountType
+	(DiscountAppliesTo)(0),                            // 19: commerce.v1.DiscountAppliesTo
+	(DiscountRuleStatus)(0),                           // 20: commerce.v1.DiscountRuleStatus
+	(CustomerPriceOverrideStatus)(0),                  // 21: commerce.v1.CustomerPriceOverrideStatus
+	(CustomerPriceListAssignmentStatus)(0),            // 22: commerce.v1.CustomerPriceListAssignmentStatus
+	(*Shop)(nil),                                      // 23: commerce.v1.Shop
+	(*PaymentPolicy)(nil),                             // 24: commerce.v1.PaymentPolicy
+	(*LayawayOffer)(nil),                              // 25: commerce.v1.LayawayOffer
+	(*LayawayChoice)(nil),                             // 26: commerce.v1.LayawayChoice
+	(*OrderLayawayEntry)(nil),                         // 27: commerce.v1.OrderLayawayEntry
+	(*OrderLayaway)(nil),                              // 28: commerce.v1.OrderLayaway
+	(*CreateShopRequest)(nil),                         // 29: commerce.v1.CreateShopRequest
+	(*CreateShopResponse)(nil),                        // 30: commerce.v1.CreateShopResponse
+	(*UpdateShopRequest)(nil),                         // 31: commerce.v1.UpdateShopRequest
+	(*UpdateShopResponse)(nil),                        // 32: commerce.v1.UpdateShopResponse
+	(*GetShopRequest)(nil),                            // 33: commerce.v1.GetShopRequest
+	(*ListShopsRequest)(nil),                          // 34: commerce.v1.ListShopsRequest
+	(*ListShopsResponse)(nil),                         // 35: commerce.v1.ListShopsResponse
+	(*GetShopResponse)(nil),                           // 36: commerce.v1.GetShopResponse
+	(*ResolveDefaultCurrencyRequest)(nil),             // 37: commerce.v1.ResolveDefaultCurrencyRequest
+	(*ResolveDefaultCurrencyResponse)(nil),            // 38: commerce.v1.ResolveDefaultCurrencyResponse
+	(*Product)(nil),                                   // 39: commerce.v1.Product
+	(*ProductVariant)(nil),                            // 40: commerce.v1.ProductVariant
+	(*CreateProductRequest)(nil),                      // 41: commerce.v1.CreateProductRequest
+	(*CreateProductResponse)(nil),                     // 42: commerce.v1.CreateProductResponse
+	(*GetProductRequest)(nil),                         // 43: commerce.v1.GetProductRequest
+	(*GetProductResponse)(nil),                        // 44: commerce.v1.GetProductResponse
+	(*ListProductsRequest)(nil),                       // 45: commerce.v1.ListProductsRequest
+	(*ListProductsResponse)(nil),                      // 46: commerce.v1.ListProductsResponse
+	(*CreateProductVariantRequest)(nil),               // 47: commerce.v1.CreateProductVariantRequest
+	(*CreateProductVariantResponse)(nil),              // 48: commerce.v1.CreateProductVariantResponse
+	(*UpdateProductVariantRequest)(nil),               // 49: commerce.v1.UpdateProductVariantRequest
+	(*UpdateProductRequest)(nil),                      // 50: commerce.v1.UpdateProductRequest
+	(*UpdateProductResponse)(nil),                     // 51: commerce.v1.UpdateProductResponse
+	(*ListProductVariantsRequest)(nil),                // 52: commerce.v1.ListProductVariantsRequest
+	(*ListProductVariantsResponse)(nil),               // 53: commerce.v1.ListProductVariantsResponse
+	(*ReceiveStockRequest)(nil),                       // 54: commerce.v1.ReceiveStockRequest
+	(*ReceiveStockResponse)(nil),                      // 55: commerce.v1.ReceiveStockResponse
+	(*UpdateProductVariantResponse)(nil),              // 56: commerce.v1.UpdateProductVariantResponse
+	(*Cart)(nil),                                      // 57: commerce.v1.Cart
+	(*CartLine)(nil),                                  // 58: commerce.v1.CartLine
+	(*CreateCartRequest)(nil),                         // 59: commerce.v1.CreateCartRequest
+	(*CreateCartResponse)(nil),                        // 60: commerce.v1.CreateCartResponse
+	(*GetCartRequest)(nil),                            // 61: commerce.v1.GetCartRequest
+	(*GetCartResponse)(nil),                           // 62: commerce.v1.GetCartResponse
+	(*AddCartLineRequest)(nil),                        // 63: commerce.v1.AddCartLineRequest
+	(*AddCartLineResponse)(nil),                       // 64: commerce.v1.AddCartLineResponse
+	(*RemoveCartLineRequest)(nil),                     // 65: commerce.v1.RemoveCartLineRequest
+	(*RemoveCartLineResponse)(nil),                    // 66: commerce.v1.RemoveCartLineResponse
+	(*CreateOrderFromCartRequest)(nil),                // 67: commerce.v1.CreateOrderFromCartRequest
+	(*CreateOrderFromCartResponse)(nil),               // 68: commerce.v1.CreateOrderFromCartResponse
+	(*Order)(nil),                                     // 69: commerce.v1.Order
+	(*OrderRefund)(nil),                               // 70: commerce.v1.OrderRefund
+	(*OrderPayment)(nil),                              // 71: commerce.v1.OrderPayment
+	(*OrderLine)(nil),                                 // 72: commerce.v1.OrderLine
+	(*QuoteOrderLayawayRequest)(nil),                  // 73: commerce.v1.QuoteOrderLayawayRequest
+	(*QuoteOrderLayawayResponse)(nil),                 // 74: commerce.v1.QuoteOrderLayawayResponse
+	(*CreateOrderRequest)(nil),                        // 75: commerce.v1.CreateOrderRequest
+	(*CreateOrderResponse)(nil),                       // 76: commerce.v1.CreateOrderResponse
+	(*CreateOrderLine)(nil),                           // 77: commerce.v1.CreateOrderLine
+	(*GetOrderRequest)(nil),                           // 78: commerce.v1.GetOrderRequest
+	(*GetOrderResponse)(nil),                          // 79: commerce.v1.GetOrderResponse
+	(*ListOrdersRequest)(nil),                         // 80: commerce.v1.ListOrdersRequest
+	(*ListOrdersResponse)(nil),                        // 81: commerce.v1.ListOrdersResponse
+	(*CheckoutOrderRequest)(nil),                      // 82: commerce.v1.CheckoutOrderRequest
+	(*CheckoutOrderResponse)(nil),                     // 83: commerce.v1.CheckoutOrderResponse
+	(*ConfirmOrderPaymentRequest)(nil),                // 84: commerce.v1.ConfirmOrderPaymentRequest
+	(*ConfirmOrderPaymentResponse)(nil),               // 85: commerce.v1.ConfirmOrderPaymentResponse
+	(*CancelOrderRequest)(nil),                        // 86: commerce.v1.CancelOrderRequest
+	(*CancelOrderResponse)(nil),                       // 87: commerce.v1.CancelOrderResponse
+	(*RecordOrderPaymentRequest)(nil),                 // 88: commerce.v1.RecordOrderPaymentRequest
+	(*RecordOrderPaymentResponse)(nil),                // 89: commerce.v1.RecordOrderPaymentResponse
+	(*ResolveOrderRefundRequest)(nil),                 // 90: commerce.v1.ResolveOrderRefundRequest
+	(*ResolveOrderRefundResponse)(nil),                // 91: commerce.v1.ResolveOrderRefundResponse
+	(*OrderEvent)(nil),                                // 92: commerce.v1.OrderEvent
+	(*ListOrderEventsRequest)(nil),                    // 93: commerce.v1.ListOrderEventsRequest
+	(*ListOrderEventsResponse)(nil),                   // 94: commerce.v1.ListOrderEventsResponse
+	(*ReconcilePaymentsRequest)(nil),                  // 95: commerce.v1.ReconcilePaymentsRequest
+	(*ReconcilePaymentsResponse)(nil),                 // 96: commerce.v1.ReconcilePaymentsResponse
+	(*RunEndOfDayLedgerRequest)(nil),                  // 97: commerce.v1.RunEndOfDayLedgerRequest
+	(*LedgerPosting)(nil),                             // 98: commerce.v1.LedgerPosting
+	(*RunEndOfDayLedgerResponse)(nil),                 // 99: commerce.v1.RunEndOfDayLedgerResponse
+	(*Fulfilment)(nil),                                // 100: commerce.v1.Fulfilment
+	(*FulfilmentLine)(nil),                            // 101: commerce.v1.FulfilmentLine
+	(*CreateFulfilmentRequest)(nil),                   // 102: commerce.v1.CreateFulfilmentRequest
+	(*CreateFulfilmentResponse)(nil),                  // 103: commerce.v1.CreateFulfilmentResponse
+	(*UpdateFulfilmentRequest)(nil),                   // 104: commerce.v1.UpdateFulfilmentRequest
+	(*UpdateFulfilmentResponse)(nil),                  // 105: commerce.v1.UpdateFulfilmentResponse
+	(*GetFulfilmentRequest)(nil),                      // 106: commerce.v1.GetFulfilmentRequest
+	(*GetFulfilmentResponse)(nil),                     // 107: commerce.v1.GetFulfilmentResponse
+	(*ListFulfilmentsRequest)(nil),                    // 108: commerce.v1.ListFulfilmentsRequest
+	(*ListFulfilmentsResponse)(nil),                   // 109: commerce.v1.ListFulfilmentsResponse
+	(*PriceList)(nil),                                 // 110: commerce.v1.PriceList
+	(*PriceListEntry)(nil),                            // 111: commerce.v1.PriceListEntry
+	(*CustomerPriceListAssignment)(nil),               // 112: commerce.v1.CustomerPriceListAssignment
+	(*CustomerPriceOverride)(nil),                     // 113: commerce.v1.CustomerPriceOverride
+	(*DiscountRule)(nil),                              // 114: commerce.v1.DiscountRule
+	(*ResolvedPrice)(nil),                             // 115: commerce.v1.ResolvedPrice
+	(*PriceListSaveRequest)(nil),                      // 116: commerce.v1.PriceListSaveRequest
+	(*PriceListSaveResponse)(nil),                     // 117: commerce.v1.PriceListSaveResponse
+	(*PriceListGetRequest)(nil),                       // 118: commerce.v1.PriceListGetRequest
+	(*PriceListGetResponse)(nil),                      // 119: commerce.v1.PriceListGetResponse
+	(*PriceListSearchRequest)(nil),                    // 120: commerce.v1.PriceListSearchRequest
+	(*PriceListSearchResponse)(nil),                   // 121: commerce.v1.PriceListSearchResponse
+	(*PriceListEntryBatchSaveRequest)(nil),            // 122: commerce.v1.PriceListEntryBatchSaveRequest
+	(*PriceListEntryBatchSaveResponse)(nil),           // 123: commerce.v1.PriceListEntryBatchSaveResponse
+	(*CustomerPriceListAssignmentSaveRequest)(nil),    // 124: commerce.v1.CustomerPriceListAssignmentSaveRequest
+	(*CustomerPriceListAssignmentSaveResponse)(nil),   // 125: commerce.v1.CustomerPriceListAssignmentSaveResponse
+	(*CustomerPriceListAssignmentSearchRequest)(nil),  // 126: commerce.v1.CustomerPriceListAssignmentSearchRequest
+	(*CustomerPriceListAssignmentSearchResponse)(nil), // 127: commerce.v1.CustomerPriceListAssignmentSearchResponse
+	(*CustomerPriceOverrideSaveRequest)(nil),          // 128: commerce.v1.CustomerPriceOverrideSaveRequest
+	(*CustomerPriceOverrideSaveResponse)(nil),         // 129: commerce.v1.CustomerPriceOverrideSaveResponse
+	(*CustomerPriceOverrideSearchRequest)(nil),        // 130: commerce.v1.CustomerPriceOverrideSearchRequest
+	(*CustomerPriceOverrideSearchResponse)(nil),       // 131: commerce.v1.CustomerPriceOverrideSearchResponse
+	(*DiscountRuleSaveRequest)(nil),                   // 132: commerce.v1.DiscountRuleSaveRequest
+	(*DiscountRuleSaveResponse)(nil),                  // 133: commerce.v1.DiscountRuleSaveResponse
+	(*DiscountRuleSearchRequest)(nil),                 // 134: commerce.v1.DiscountRuleSearchRequest
+	(*DiscountRuleSearchResponse)(nil),                // 135: commerce.v1.DiscountRuleSearchResponse
+	(*DiscountRuleApproveRequest)(nil),                // 136: commerce.v1.DiscountRuleApproveRequest
+	(*DiscountRuleApproveResponse)(nil),               // 137: commerce.v1.DiscountRuleApproveResponse
+	(*ResolvePriceRequest)(nil),                       // 138: commerce.v1.ResolvePriceRequest
+	(*ResolvePriceResponse)(nil),                      // 139: commerce.v1.ResolvePriceResponse
+	nil,                                               // 140: commerce.v1.Product.AttributesEntry
+	nil,                                               // 141: commerce.v1.ProductVariant.AttributesEntry
+	nil,                                               // 142: commerce.v1.CreateProductRequest.AttributesEntry
+	nil,                                               // 143: commerce.v1.CreateProductVariantRequest.AttributesEntry
+	nil,                                               // 144: commerce.v1.UpdateProductVariantRequest.AttributesEntry
+	nil,                                               // 145: commerce.v1.UpdateProductRequest.AttributesEntry
+	(*timestamppb.Timestamp)(nil),                     // 146: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),                           // 147: google.protobuf.Struct
+	(*v1.Money)(nil),                                  // 148: common.v1.Money
+	(*fieldmaskpb.FieldMask)(nil),                     // 149: google.protobuf.FieldMask
+	(*v1.SearchRequest)(nil),                          // 150: common.v1.SearchRequest
 }
 var file_v1_commerce_proto_depIdxs = []int32{
-	0,   // 0: commerce.v1.Shop.status:type_name -> commerce.v1.ShopStatus
-	138, // 1: commerce.v1.Shop.created_at:type_name -> google.protobuf.Timestamp
-	139, // 2: commerce.v1.Shop.extra:type_name -> google.protobuf.Struct
-	22,  // 3: commerce.v1.Shop.payment_policy:type_name -> commerce.v1.PaymentPolicy
-	22,  // 4: commerce.v1.CreateShopRequest.payment_policy:type_name -> commerce.v1.PaymentPolicy
-	21,  // 5: commerce.v1.CreateShopResponse.shop:type_name -> commerce.v1.Shop
-	140, // 6: commerce.v1.UpdateShopRequest.update_mask:type_name -> google.protobuf.FieldMask
-	0,   // 7: commerce.v1.UpdateShopRequest.status:type_name -> commerce.v1.ShopStatus
-	139, // 8: commerce.v1.UpdateShopRequest.extra:type_name -> google.protobuf.Struct
-	22,  // 9: commerce.v1.UpdateShopRequest.payment_policy:type_name -> commerce.v1.PaymentPolicy
-	21,  // 10: commerce.v1.UpdateShopResponse.shop:type_name -> commerce.v1.Shop
-	141, // 11: commerce.v1.ListShopsRequest.search:type_name -> common.v1.SearchRequest
-	21,  // 12: commerce.v1.ListShopsResponse.shops:type_name -> commerce.v1.Shop
-	21,  // 13: commerce.v1.GetShopResponse.shop:type_name -> commerce.v1.Shop
-	1,   // 14: commerce.v1.ResolveDefaultCurrencyResponse.source:type_name -> commerce.v1.CurrencySource
-	132, // 15: commerce.v1.Product.attributes:type_name -> commerce.v1.Product.AttributesEntry
-	3,   // 16: commerce.v1.Product.fulfilment_type:type_name -> commerce.v1.FulfilmentType
-	2,   // 17: commerce.v1.Product.status:type_name -> commerce.v1.ProductStatus
-	138, // 18: commerce.v1.Product.created_at:type_name -> google.protobuf.Timestamp
-	22,  // 19: commerce.v1.Product.payment_policy:type_name -> commerce.v1.PaymentPolicy
-	142, // 20: commerce.v1.ProductVariant.price:type_name -> common.v1.Money
-	133, // 21: commerce.v1.ProductVariant.attributes:type_name -> commerce.v1.ProductVariant.AttributesEntry
-	4,   // 22: commerce.v1.ProductVariant.status:type_name -> commerce.v1.ProductVariantStatus
-	138, // 23: commerce.v1.ProductVariant.created_at:type_name -> google.protobuf.Timestamp
-	134, // 24: commerce.v1.CreateProductRequest.attributes:type_name -> commerce.v1.CreateProductRequest.AttributesEntry
-	3,   // 25: commerce.v1.CreateProductRequest.fulfilment_type:type_name -> commerce.v1.FulfilmentType
-	22,  // 26: commerce.v1.CreateProductRequest.payment_policy:type_name -> commerce.v1.PaymentPolicy
-	33,  // 27: commerce.v1.CreateProductResponse.product:type_name -> commerce.v1.Product
-	33,  // 28: commerce.v1.GetProductResponse.product:type_name -> commerce.v1.Product
-	141, // 29: commerce.v1.ListProductsRequest.search:type_name -> common.v1.SearchRequest
-	33,  // 30: commerce.v1.ListProductsResponse.products:type_name -> commerce.v1.Product
-	142, // 31: commerce.v1.CreateProductVariantRequest.price:type_name -> common.v1.Money
-	135, // 32: commerce.v1.CreateProductVariantRequest.attributes:type_name -> commerce.v1.CreateProductVariantRequest.AttributesEntry
-	34,  // 33: commerce.v1.CreateProductVariantResponse.product_variant:type_name -> commerce.v1.ProductVariant
-	140, // 34: commerce.v1.UpdateProductVariantRequest.update_mask:type_name -> google.protobuf.FieldMask
-	142, // 35: commerce.v1.UpdateProductVariantRequest.price:type_name -> common.v1.Money
-	4,   // 36: commerce.v1.UpdateProductVariantRequest.status:type_name -> commerce.v1.ProductVariantStatus
-	136, // 37: commerce.v1.UpdateProductVariantRequest.attributes:type_name -> commerce.v1.UpdateProductVariantRequest.AttributesEntry
-	140, // 38: commerce.v1.UpdateProductRequest.update_mask:type_name -> google.protobuf.FieldMask
-	137, // 39: commerce.v1.UpdateProductRequest.attributes:type_name -> commerce.v1.UpdateProductRequest.AttributesEntry
-	3,   // 40: commerce.v1.UpdateProductRequest.fulfilment_type:type_name -> commerce.v1.FulfilmentType
-	2,   // 41: commerce.v1.UpdateProductRequest.status:type_name -> commerce.v1.ProductStatus
-	22,  // 42: commerce.v1.UpdateProductRequest.payment_policy:type_name -> commerce.v1.PaymentPolicy
-	33,  // 43: commerce.v1.UpdateProductResponse.product:type_name -> commerce.v1.Product
-	34,  // 44: commerce.v1.ListProductVariantsResponse.product_variants:type_name -> commerce.v1.ProductVariant
-	34,  // 45: commerce.v1.UpdateProductVariantResponse.product_variant:type_name -> commerce.v1.ProductVariant
-	5,   // 46: commerce.v1.Cart.status:type_name -> commerce.v1.CartStatus
-	52,  // 47: commerce.v1.Cart.lines:type_name -> commerce.v1.CartLine
-	138, // 48: commerce.v1.Cart.expires_at:type_name -> google.protobuf.Timestamp
-	138, // 49: commerce.v1.Cart.created_at:type_name -> google.protobuf.Timestamp
-	138, // 50: commerce.v1.Cart.updated_at:type_name -> google.protobuf.Timestamp
-	51,  // 51: commerce.v1.CreateCartResponse.cart:type_name -> commerce.v1.Cart
-	51,  // 52: commerce.v1.GetCartResponse.cart:type_name -> commerce.v1.Cart
-	51,  // 53: commerce.v1.AddCartLineResponse.cart:type_name -> commerce.v1.Cart
-	51,  // 54: commerce.v1.RemoveCartLineResponse.cart:type_name -> commerce.v1.Cart
-	63,  // 55: commerce.v1.CreateOrderFromCartResponse.order:type_name -> commerce.v1.Order
-	9,   // 56: commerce.v1.Order.status:type_name -> commerce.v1.OrderStatus
-	10,  // 57: commerce.v1.Order.payment_status:type_name -> commerce.v1.PaymentStatus
-	13,  // 58: commerce.v1.Order.fulfilment_status:type_name -> commerce.v1.FulfilmentStatus
-	142, // 59: commerce.v1.Order.subtotal:type_name -> common.v1.Money
-	142, // 60: commerce.v1.Order.total:type_name -> common.v1.Money
-	66,  // 61: commerce.v1.Order.lines:type_name -> commerce.v1.OrderLine
-	138, // 62: commerce.v1.Order.created_at:type_name -> google.protobuf.Timestamp
-	138, // 63: commerce.v1.Order.paid_at:type_name -> google.protobuf.Timestamp
-	138, // 64: commerce.v1.Order.cancelled_at:type_name -> google.protobuf.Timestamp
-	142, // 65: commerce.v1.Order.amount_paid:type_name -> common.v1.Money
-	142, // 66: commerce.v1.Order.balance:type_name -> common.v1.Money
-	138, // 67: commerce.v1.Order.balance_due_at:type_name -> google.protobuf.Timestamp
-	22,  // 68: commerce.v1.Order.payment_policy:type_name -> commerce.v1.PaymentPolicy
-	65,  // 69: commerce.v1.Order.payments:type_name -> commerce.v1.OrderPayment
-	138, // 70: commerce.v1.Order.payment_due_at:type_name -> google.protobuf.Timestamp
-	142, // 71: commerce.v1.Order.amount_refunded:type_name -> common.v1.Money
-	64,  // 72: commerce.v1.Order.refunds:type_name -> commerce.v1.OrderRefund
-	142, // 73: commerce.v1.OrderRefund.amount:type_name -> common.v1.Money
-	6,   // 74: commerce.v1.OrderRefund.status:type_name -> commerce.v1.OrderRefundStatus
-	138, // 75: commerce.v1.OrderRefund.confirmed_at:type_name -> google.protobuf.Timestamp
-	142, // 76: commerce.v1.OrderPayment.amount:type_name -> common.v1.Money
-	8,   // 77: commerce.v1.OrderPayment.source:type_name -> commerce.v1.OrderPaymentSource
-	138, // 78: commerce.v1.OrderPayment.paid_at:type_name -> google.protobuf.Timestamp
-	142, // 79: commerce.v1.OrderLine.unit_price:type_name -> common.v1.Money
-	142, // 80: commerce.v1.OrderLine.total_price:type_name -> common.v1.Money
-	69,  // 81: commerce.v1.CreateOrderRequest.lines:type_name -> commerce.v1.CreateOrderLine
-	63,  // 82: commerce.v1.CreateOrderResponse.order:type_name -> commerce.v1.Order
-	63,  // 83: commerce.v1.GetOrderResponse.order:type_name -> commerce.v1.Order
-	141, // 84: commerce.v1.ListOrdersRequest.search:type_name -> common.v1.SearchRequest
-	9,   // 85: commerce.v1.ListOrdersRequest.statuses:type_name -> commerce.v1.OrderStatus
-	10,  // 86: commerce.v1.ListOrdersRequest.payment_statuses:type_name -> commerce.v1.PaymentStatus
-	63,  // 87: commerce.v1.ListOrdersResponse.orders:type_name -> commerce.v1.Order
-	142, // 88: commerce.v1.CheckoutOrderRequest.amount:type_name -> common.v1.Money
-	63,  // 89: commerce.v1.CheckoutOrderResponse.order:type_name -> commerce.v1.Order
-	142, // 90: commerce.v1.CheckoutOrderResponse.amount:type_name -> common.v1.Money
-	63,  // 91: commerce.v1.ConfirmOrderPaymentResponse.order:type_name -> commerce.v1.Order
-	63,  // 92: commerce.v1.CancelOrderResponse.order:type_name -> commerce.v1.Order
-	142, // 93: commerce.v1.RecordOrderPaymentRequest.amount:type_name -> common.v1.Money
-	63,  // 94: commerce.v1.RecordOrderPaymentResponse.order:type_name -> commerce.v1.Order
-	7,   // 95: commerce.v1.ResolveOrderRefundRequest.resolution:type_name -> commerce.v1.OrderRefundResolution
-	63,  // 96: commerce.v1.ResolveOrderRefundResponse.order:type_name -> commerce.v1.Order
-	11,  // 97: commerce.v1.OrderEvent.type:type_name -> commerce.v1.OrderEventType
-	142, // 98: commerce.v1.OrderEvent.amount_paid:type_name -> common.v1.Money
-	142, // 99: commerce.v1.OrderEvent.balance:type_name -> common.v1.Money
-	142, // 100: commerce.v1.OrderEvent.payment_amount:type_name -> common.v1.Money
-	138, // 101: commerce.v1.OrderEvent.created_at:type_name -> google.protobuf.Timestamp
-	12,  // 102: commerce.v1.OrderEvent.delivery:type_name -> commerce.v1.OrderEventDelivery
-	141, // 103: commerce.v1.ListOrderEventsRequest.search:type_name -> common.v1.SearchRequest
-	84,  // 104: commerce.v1.ListOrderEventsResponse.events:type_name -> commerce.v1.OrderEvent
-	142, // 105: commerce.v1.LedgerPosting.sales:type_name -> common.v1.Money
-	142, // 106: commerce.v1.LedgerPosting.refunds:type_name -> common.v1.Money
-	90,  // 107: commerce.v1.RunEndOfDayLedgerResponse.postings:type_name -> commerce.v1.LedgerPosting
-	13,  // 108: commerce.v1.Fulfilment.status:type_name -> commerce.v1.FulfilmentStatus
-	93,  // 109: commerce.v1.Fulfilment.lines:type_name -> commerce.v1.FulfilmentLine
-	138, // 110: commerce.v1.Fulfilment.created_at:type_name -> google.protobuf.Timestamp
-	138, // 111: commerce.v1.Fulfilment.shipped_at:type_name -> google.protobuf.Timestamp
-	93,  // 112: commerce.v1.CreateFulfilmentRequest.lines:type_name -> commerce.v1.FulfilmentLine
-	92,  // 113: commerce.v1.CreateFulfilmentResponse.fulfilment:type_name -> commerce.v1.Fulfilment
-	140, // 114: commerce.v1.UpdateFulfilmentRequest.update_mask:type_name -> google.protobuf.FieldMask
-	13,  // 115: commerce.v1.UpdateFulfilmentRequest.status:type_name -> commerce.v1.FulfilmentStatus
-	138, // 116: commerce.v1.UpdateFulfilmentRequest.shipped_at:type_name -> google.protobuf.Timestamp
-	92,  // 117: commerce.v1.UpdateFulfilmentResponse.fulfilment:type_name -> commerce.v1.Fulfilment
-	92,  // 118: commerce.v1.GetFulfilmentResponse.fulfilment:type_name -> commerce.v1.Fulfilment
-	92,  // 119: commerce.v1.ListFulfilmentsResponse.fulfilments:type_name -> commerce.v1.Fulfilment
-	138, // 120: commerce.v1.PriceList.valid_from:type_name -> google.protobuf.Timestamp
-	138, // 121: commerce.v1.PriceList.valid_until:type_name -> google.protobuf.Timestamp
-	14,  // 122: commerce.v1.PriceList.status:type_name -> commerce.v1.PriceListStatus
-	138, // 123: commerce.v1.PriceList.created_at:type_name -> google.protobuf.Timestamp
-	142, // 124: commerce.v1.PriceListEntry.unit_price:type_name -> common.v1.Money
-	20,  // 125: commerce.v1.CustomerPriceListAssignment.status:type_name -> commerce.v1.CustomerPriceListAssignmentStatus
-	138, // 126: commerce.v1.CustomerPriceListAssignment.created_at:type_name -> google.protobuf.Timestamp
-	142, // 127: commerce.v1.CustomerPriceOverride.unit_price:type_name -> common.v1.Money
-	138, // 128: commerce.v1.CustomerPriceOverride.valid_from:type_name -> google.protobuf.Timestamp
-	138, // 129: commerce.v1.CustomerPriceOverride.valid_until:type_name -> google.protobuf.Timestamp
-	19,  // 130: commerce.v1.CustomerPriceOverride.status:type_name -> commerce.v1.CustomerPriceOverrideStatus
-	138, // 131: commerce.v1.CustomerPriceOverride.created_at:type_name -> google.protobuf.Timestamp
-	16,  // 132: commerce.v1.DiscountRule.discount_type:type_name -> commerce.v1.DiscountType
-	17,  // 133: commerce.v1.DiscountRule.applies_to:type_name -> commerce.v1.DiscountAppliesTo
-	139, // 134: commerce.v1.DiscountRule.conditions:type_name -> google.protobuf.Struct
-	138, // 135: commerce.v1.DiscountRule.valid_from:type_name -> google.protobuf.Timestamp
-	138, // 136: commerce.v1.DiscountRule.valid_until:type_name -> google.protobuf.Timestamp
-	18,  // 137: commerce.v1.DiscountRule.status:type_name -> commerce.v1.DiscountRuleStatus
-	138, // 138: commerce.v1.DiscountRule.created_at:type_name -> google.protobuf.Timestamp
-	138, // 139: commerce.v1.DiscountRule.approved_at:type_name -> google.protobuf.Timestamp
-	142, // 140: commerce.v1.ResolvedPrice.unit_price:type_name -> common.v1.Money
-	15,  // 141: commerce.v1.ResolvedPrice.price_source:type_name -> commerce.v1.PriceSource
-	142, // 142: commerce.v1.ResolvedPrice.discount_amount:type_name -> common.v1.Money
-	142, // 143: commerce.v1.ResolvedPrice.pre_discount_price:type_name -> common.v1.Money
-	138, // 144: commerce.v1.PriceListSaveRequest.valid_from:type_name -> google.protobuf.Timestamp
-	138, // 145: commerce.v1.PriceListSaveRequest.valid_until:type_name -> google.protobuf.Timestamp
-	14,  // 146: commerce.v1.PriceListSaveRequest.status:type_name -> commerce.v1.PriceListStatus
-	102, // 147: commerce.v1.PriceListSaveResponse.price_list:type_name -> commerce.v1.PriceList
-	102, // 148: commerce.v1.PriceListGetResponse.price_list:type_name -> commerce.v1.PriceList
-	141, // 149: commerce.v1.PriceListSearchRequest.search:type_name -> common.v1.SearchRequest
-	102, // 150: commerce.v1.PriceListSearchResponse.price_lists:type_name -> commerce.v1.PriceList
-	103, // 151: commerce.v1.PriceListEntryBatchSaveRequest.entries:type_name -> commerce.v1.PriceListEntry
-	103, // 152: commerce.v1.PriceListEntryBatchSaveResponse.entries:type_name -> commerce.v1.PriceListEntry
-	20,  // 153: commerce.v1.CustomerPriceListAssignmentSaveRequest.status:type_name -> commerce.v1.CustomerPriceListAssignmentStatus
-	104, // 154: commerce.v1.CustomerPriceListAssignmentSaveResponse.assignment:type_name -> commerce.v1.CustomerPriceListAssignment
-	141, // 155: commerce.v1.CustomerPriceListAssignmentSearchRequest.search:type_name -> common.v1.SearchRequest
-	104, // 156: commerce.v1.CustomerPriceListAssignmentSearchResponse.assignments:type_name -> commerce.v1.CustomerPriceListAssignment
-	142, // 157: commerce.v1.CustomerPriceOverrideSaveRequest.unit_price:type_name -> common.v1.Money
-	138, // 158: commerce.v1.CustomerPriceOverrideSaveRequest.valid_from:type_name -> google.protobuf.Timestamp
-	138, // 159: commerce.v1.CustomerPriceOverrideSaveRequest.valid_until:type_name -> google.protobuf.Timestamp
-	19,  // 160: commerce.v1.CustomerPriceOverrideSaveRequest.status:type_name -> commerce.v1.CustomerPriceOverrideStatus
-	105, // 161: commerce.v1.CustomerPriceOverrideSaveResponse.override:type_name -> commerce.v1.CustomerPriceOverride
-	141, // 162: commerce.v1.CustomerPriceOverrideSearchRequest.search:type_name -> common.v1.SearchRequest
-	105, // 163: commerce.v1.CustomerPriceOverrideSearchResponse.overrides:type_name -> commerce.v1.CustomerPriceOverride
-	16,  // 164: commerce.v1.DiscountRuleSaveRequest.discount_type:type_name -> commerce.v1.DiscountType
-	17,  // 165: commerce.v1.DiscountRuleSaveRequest.applies_to:type_name -> commerce.v1.DiscountAppliesTo
-	139, // 166: commerce.v1.DiscountRuleSaveRequest.conditions:type_name -> google.protobuf.Struct
-	138, // 167: commerce.v1.DiscountRuleSaveRequest.valid_from:type_name -> google.protobuf.Timestamp
-	138, // 168: commerce.v1.DiscountRuleSaveRequest.valid_until:type_name -> google.protobuf.Timestamp
-	18,  // 169: commerce.v1.DiscountRuleSaveRequest.status:type_name -> commerce.v1.DiscountRuleStatus
-	140, // 170: commerce.v1.DiscountRuleSaveRequest.update_mask:type_name -> google.protobuf.FieldMask
-	106, // 171: commerce.v1.DiscountRuleSaveResponse.discount_rule:type_name -> commerce.v1.DiscountRule
-	141, // 172: commerce.v1.DiscountRuleSearchRequest.search:type_name -> common.v1.SearchRequest
-	106, // 173: commerce.v1.DiscountRuleSearchResponse.discount_rules:type_name -> commerce.v1.DiscountRule
-	106, // 174: commerce.v1.DiscountRuleApproveResponse.discount_rule:type_name -> commerce.v1.DiscountRule
-	107, // 175: commerce.v1.ResolvePriceResponse.resolved_price:type_name -> commerce.v1.ResolvedPrice
-	23,  // 176: commerce.v1.CommerceService.CreateShop:input_type -> commerce.v1.CreateShopRequest
-	27,  // 177: commerce.v1.CommerceService.GetShop:input_type -> commerce.v1.GetShopRequest
-	25,  // 178: commerce.v1.CommerceService.UpdateShop:input_type -> commerce.v1.UpdateShopRequest
-	28,  // 179: commerce.v1.CommerceService.ListShops:input_type -> commerce.v1.ListShopsRequest
-	31,  // 180: commerce.v1.CommerceService.ResolveDefaultCurrency:input_type -> commerce.v1.ResolveDefaultCurrencyRequest
-	35,  // 181: commerce.v1.CommerceService.CreateProduct:input_type -> commerce.v1.CreateProductRequest
-	37,  // 182: commerce.v1.CommerceService.GetProduct:input_type -> commerce.v1.GetProductRequest
-	39,  // 183: commerce.v1.CommerceService.ListProducts:input_type -> commerce.v1.ListProductsRequest
-	41,  // 184: commerce.v1.CommerceService.CreateProductVariant:input_type -> commerce.v1.CreateProductVariantRequest
-	43,  // 185: commerce.v1.CommerceService.UpdateProductVariant:input_type -> commerce.v1.UpdateProductVariantRequest
-	44,  // 186: commerce.v1.CommerceService.UpdateProduct:input_type -> commerce.v1.UpdateProductRequest
-	46,  // 187: commerce.v1.CommerceService.ListProductVariants:input_type -> commerce.v1.ListProductVariantsRequest
-	48,  // 188: commerce.v1.CommerceService.ReceiveStock:input_type -> commerce.v1.ReceiveStockRequest
-	53,  // 189: commerce.v1.CommerceService.CreateCart:input_type -> commerce.v1.CreateCartRequest
-	55,  // 190: commerce.v1.CommerceService.GetCart:input_type -> commerce.v1.GetCartRequest
-	57,  // 191: commerce.v1.CommerceService.AddCartLine:input_type -> commerce.v1.AddCartLineRequest
-	59,  // 192: commerce.v1.CommerceService.RemoveCartLine:input_type -> commerce.v1.RemoveCartLineRequest
-	61,  // 193: commerce.v1.CommerceService.CreateOrderFromCart:input_type -> commerce.v1.CreateOrderFromCartRequest
-	67,  // 194: commerce.v1.CommerceService.CreateOrder:input_type -> commerce.v1.CreateOrderRequest
-	70,  // 195: commerce.v1.CommerceService.GetOrder:input_type -> commerce.v1.GetOrderRequest
-	72,  // 196: commerce.v1.CommerceService.ListOrders:input_type -> commerce.v1.ListOrdersRequest
-	74,  // 197: commerce.v1.CommerceService.CheckoutOrder:input_type -> commerce.v1.CheckoutOrderRequest
-	76,  // 198: commerce.v1.CommerceService.ConfirmOrderPayment:input_type -> commerce.v1.ConfirmOrderPaymentRequest
-	78,  // 199: commerce.v1.CommerceService.CancelOrder:input_type -> commerce.v1.CancelOrderRequest
-	80,  // 200: commerce.v1.CommerceService.RecordOrderPayment:input_type -> commerce.v1.RecordOrderPaymentRequest
-	82,  // 201: commerce.v1.CommerceService.ResolveOrderRefund:input_type -> commerce.v1.ResolveOrderRefundRequest
-	85,  // 202: commerce.v1.CommerceService.ListOrderEvents:input_type -> commerce.v1.ListOrderEventsRequest
-	87,  // 203: commerce.v1.CommerceService.ReconcilePayments:input_type -> commerce.v1.ReconcilePaymentsRequest
-	89,  // 204: commerce.v1.CommerceService.RunEndOfDayLedger:input_type -> commerce.v1.RunEndOfDayLedgerRequest
-	94,  // 205: commerce.v1.CommerceService.CreateFulfilment:input_type -> commerce.v1.CreateFulfilmentRequest
-	96,  // 206: commerce.v1.CommerceService.UpdateFulfilment:input_type -> commerce.v1.UpdateFulfilmentRequest
-	98,  // 207: commerce.v1.CommerceService.GetFulfilment:input_type -> commerce.v1.GetFulfilmentRequest
-	100, // 208: commerce.v1.CommerceService.ListFulfilments:input_type -> commerce.v1.ListFulfilmentsRequest
-	108, // 209: commerce.v1.CommerceService.PriceListSave:input_type -> commerce.v1.PriceListSaveRequest
-	110, // 210: commerce.v1.CommerceService.PriceListGet:input_type -> commerce.v1.PriceListGetRequest
-	112, // 211: commerce.v1.CommerceService.PriceListSearch:input_type -> commerce.v1.PriceListSearchRequest
-	114, // 212: commerce.v1.CommerceService.PriceListEntryBatchSave:input_type -> commerce.v1.PriceListEntryBatchSaveRequest
-	116, // 213: commerce.v1.CommerceService.CustomerPriceListAssignmentSave:input_type -> commerce.v1.CustomerPriceListAssignmentSaveRequest
-	118, // 214: commerce.v1.CommerceService.CustomerPriceListAssignmentSearch:input_type -> commerce.v1.CustomerPriceListAssignmentSearchRequest
-	120, // 215: commerce.v1.CommerceService.CustomerPriceOverrideSave:input_type -> commerce.v1.CustomerPriceOverrideSaveRequest
-	122, // 216: commerce.v1.CommerceService.CustomerPriceOverrideSearch:input_type -> commerce.v1.CustomerPriceOverrideSearchRequest
-	124, // 217: commerce.v1.CommerceService.DiscountRuleSave:input_type -> commerce.v1.DiscountRuleSaveRequest
-	126, // 218: commerce.v1.CommerceService.DiscountRuleSearch:input_type -> commerce.v1.DiscountRuleSearchRequest
-	128, // 219: commerce.v1.CommerceService.DiscountRuleApprove:input_type -> commerce.v1.DiscountRuleApproveRequest
-	130, // 220: commerce.v1.CommerceService.ResolvePrice:input_type -> commerce.v1.ResolvePriceRequest
-	24,  // 221: commerce.v1.CommerceService.CreateShop:output_type -> commerce.v1.CreateShopResponse
-	30,  // 222: commerce.v1.CommerceService.GetShop:output_type -> commerce.v1.GetShopResponse
-	26,  // 223: commerce.v1.CommerceService.UpdateShop:output_type -> commerce.v1.UpdateShopResponse
-	29,  // 224: commerce.v1.CommerceService.ListShops:output_type -> commerce.v1.ListShopsResponse
-	32,  // 225: commerce.v1.CommerceService.ResolveDefaultCurrency:output_type -> commerce.v1.ResolveDefaultCurrencyResponse
-	36,  // 226: commerce.v1.CommerceService.CreateProduct:output_type -> commerce.v1.CreateProductResponse
-	38,  // 227: commerce.v1.CommerceService.GetProduct:output_type -> commerce.v1.GetProductResponse
-	40,  // 228: commerce.v1.CommerceService.ListProducts:output_type -> commerce.v1.ListProductsResponse
-	42,  // 229: commerce.v1.CommerceService.CreateProductVariant:output_type -> commerce.v1.CreateProductVariantResponse
-	50,  // 230: commerce.v1.CommerceService.UpdateProductVariant:output_type -> commerce.v1.UpdateProductVariantResponse
-	45,  // 231: commerce.v1.CommerceService.UpdateProduct:output_type -> commerce.v1.UpdateProductResponse
-	47,  // 232: commerce.v1.CommerceService.ListProductVariants:output_type -> commerce.v1.ListProductVariantsResponse
-	49,  // 233: commerce.v1.CommerceService.ReceiveStock:output_type -> commerce.v1.ReceiveStockResponse
-	54,  // 234: commerce.v1.CommerceService.CreateCart:output_type -> commerce.v1.CreateCartResponse
-	56,  // 235: commerce.v1.CommerceService.GetCart:output_type -> commerce.v1.GetCartResponse
-	58,  // 236: commerce.v1.CommerceService.AddCartLine:output_type -> commerce.v1.AddCartLineResponse
-	60,  // 237: commerce.v1.CommerceService.RemoveCartLine:output_type -> commerce.v1.RemoveCartLineResponse
-	62,  // 238: commerce.v1.CommerceService.CreateOrderFromCart:output_type -> commerce.v1.CreateOrderFromCartResponse
-	68,  // 239: commerce.v1.CommerceService.CreateOrder:output_type -> commerce.v1.CreateOrderResponse
-	71,  // 240: commerce.v1.CommerceService.GetOrder:output_type -> commerce.v1.GetOrderResponse
-	73,  // 241: commerce.v1.CommerceService.ListOrders:output_type -> commerce.v1.ListOrdersResponse
-	75,  // 242: commerce.v1.CommerceService.CheckoutOrder:output_type -> commerce.v1.CheckoutOrderResponse
-	77,  // 243: commerce.v1.CommerceService.ConfirmOrderPayment:output_type -> commerce.v1.ConfirmOrderPaymentResponse
-	79,  // 244: commerce.v1.CommerceService.CancelOrder:output_type -> commerce.v1.CancelOrderResponse
-	81,  // 245: commerce.v1.CommerceService.RecordOrderPayment:output_type -> commerce.v1.RecordOrderPaymentResponse
-	83,  // 246: commerce.v1.CommerceService.ResolveOrderRefund:output_type -> commerce.v1.ResolveOrderRefundResponse
-	86,  // 247: commerce.v1.CommerceService.ListOrderEvents:output_type -> commerce.v1.ListOrderEventsResponse
-	88,  // 248: commerce.v1.CommerceService.ReconcilePayments:output_type -> commerce.v1.ReconcilePaymentsResponse
-	91,  // 249: commerce.v1.CommerceService.RunEndOfDayLedger:output_type -> commerce.v1.RunEndOfDayLedgerResponse
-	95,  // 250: commerce.v1.CommerceService.CreateFulfilment:output_type -> commerce.v1.CreateFulfilmentResponse
-	97,  // 251: commerce.v1.CommerceService.UpdateFulfilment:output_type -> commerce.v1.UpdateFulfilmentResponse
-	99,  // 252: commerce.v1.CommerceService.GetFulfilment:output_type -> commerce.v1.GetFulfilmentResponse
-	101, // 253: commerce.v1.CommerceService.ListFulfilments:output_type -> commerce.v1.ListFulfilmentsResponse
-	109, // 254: commerce.v1.CommerceService.PriceListSave:output_type -> commerce.v1.PriceListSaveResponse
-	111, // 255: commerce.v1.CommerceService.PriceListGet:output_type -> commerce.v1.PriceListGetResponse
-	113, // 256: commerce.v1.CommerceService.PriceListSearch:output_type -> commerce.v1.PriceListSearchResponse
-	115, // 257: commerce.v1.CommerceService.PriceListEntryBatchSave:output_type -> commerce.v1.PriceListEntryBatchSaveResponse
-	117, // 258: commerce.v1.CommerceService.CustomerPriceListAssignmentSave:output_type -> commerce.v1.CustomerPriceListAssignmentSaveResponse
-	119, // 259: commerce.v1.CommerceService.CustomerPriceListAssignmentSearch:output_type -> commerce.v1.CustomerPriceListAssignmentSearchResponse
-	121, // 260: commerce.v1.CommerceService.CustomerPriceOverrideSave:output_type -> commerce.v1.CustomerPriceOverrideSaveResponse
-	123, // 261: commerce.v1.CommerceService.CustomerPriceOverrideSearch:output_type -> commerce.v1.CustomerPriceOverrideSearchResponse
-	125, // 262: commerce.v1.CommerceService.DiscountRuleSave:output_type -> commerce.v1.DiscountRuleSaveResponse
-	127, // 263: commerce.v1.CommerceService.DiscountRuleSearch:output_type -> commerce.v1.DiscountRuleSearchResponse
-	129, // 264: commerce.v1.CommerceService.DiscountRuleApprove:output_type -> commerce.v1.DiscountRuleApproveResponse
-	131, // 265: commerce.v1.CommerceService.ResolvePrice:output_type -> commerce.v1.ResolvePriceResponse
-	221, // [221:266] is the sub-list for method output_type
-	176, // [176:221] is the sub-list for method input_type
-	176, // [176:176] is the sub-list for extension type_name
-	176, // [176:176] is the sub-list for extension extendee
-	0,   // [0:176] is the sub-list for field type_name
+	2,   // 0: commerce.v1.Shop.status:type_name -> commerce.v1.ShopStatus
+	146, // 1: commerce.v1.Shop.created_at:type_name -> google.protobuf.Timestamp
+	147, // 2: commerce.v1.Shop.extra:type_name -> google.protobuf.Struct
+	24,  // 3: commerce.v1.Shop.payment_policy:type_name -> commerce.v1.PaymentPolicy
+	25,  // 4: commerce.v1.PaymentPolicy.layaway:type_name -> commerce.v1.LayawayOffer
+	0,   // 5: commerce.v1.LayawayOffer.frequencies:type_name -> commerce.v1.LayawayFrequency
+	0,   // 6: commerce.v1.LayawayChoice.frequency:type_name -> commerce.v1.LayawayFrequency
+	148, // 7: commerce.v1.LayawayChoice.deposit:type_name -> common.v1.Money
+	146, // 8: commerce.v1.OrderLayawayEntry.due_at:type_name -> google.protobuf.Timestamp
+	148, // 9: commerce.v1.OrderLayawayEntry.amount:type_name -> common.v1.Money
+	1,   // 10: commerce.v1.OrderLayaway.status:type_name -> commerce.v1.LayawayStatus
+	0,   // 11: commerce.v1.OrderLayaway.frequency:type_name -> commerce.v1.LayawayFrequency
+	148, // 12: commerce.v1.OrderLayaway.paid:type_name -> common.v1.Money
+	148, // 13: commerce.v1.OrderLayaway.balance:type_name -> common.v1.Money
+	148, // 14: commerce.v1.OrderLayaway.next_minimum:type_name -> common.v1.Money
+	146, // 15: commerce.v1.OrderLayaway.next_due_at:type_name -> google.protobuf.Timestamp
+	146, // 16: commerce.v1.OrderLayaway.grace_ends_at:type_name -> google.protobuf.Timestamp
+	27,  // 17: commerce.v1.OrderLayaway.schedule:type_name -> commerce.v1.OrderLayawayEntry
+	146, // 18: commerce.v1.OrderLayaway.reserved_until:type_name -> google.protobuf.Timestamp
+	148, // 19: commerce.v1.OrderLayaway.refund_due:type_name -> common.v1.Money
+	148, // 20: commerce.v1.OrderLayaway.fee:type_name -> common.v1.Money
+	24,  // 21: commerce.v1.CreateShopRequest.payment_policy:type_name -> commerce.v1.PaymentPolicy
+	23,  // 22: commerce.v1.CreateShopResponse.shop:type_name -> commerce.v1.Shop
+	149, // 23: commerce.v1.UpdateShopRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,   // 24: commerce.v1.UpdateShopRequest.status:type_name -> commerce.v1.ShopStatus
+	147, // 25: commerce.v1.UpdateShopRequest.extra:type_name -> google.protobuf.Struct
+	24,  // 26: commerce.v1.UpdateShopRequest.payment_policy:type_name -> commerce.v1.PaymentPolicy
+	23,  // 27: commerce.v1.UpdateShopResponse.shop:type_name -> commerce.v1.Shop
+	150, // 28: commerce.v1.ListShopsRequest.search:type_name -> common.v1.SearchRequest
+	23,  // 29: commerce.v1.ListShopsResponse.shops:type_name -> commerce.v1.Shop
+	23,  // 30: commerce.v1.GetShopResponse.shop:type_name -> commerce.v1.Shop
+	3,   // 31: commerce.v1.ResolveDefaultCurrencyResponse.source:type_name -> commerce.v1.CurrencySource
+	140, // 32: commerce.v1.Product.attributes:type_name -> commerce.v1.Product.AttributesEntry
+	5,   // 33: commerce.v1.Product.fulfilment_type:type_name -> commerce.v1.FulfilmentType
+	4,   // 34: commerce.v1.Product.status:type_name -> commerce.v1.ProductStatus
+	146, // 35: commerce.v1.Product.created_at:type_name -> google.protobuf.Timestamp
+	24,  // 36: commerce.v1.Product.payment_policy:type_name -> commerce.v1.PaymentPolicy
+	148, // 37: commerce.v1.ProductVariant.price:type_name -> common.v1.Money
+	141, // 38: commerce.v1.ProductVariant.attributes:type_name -> commerce.v1.ProductVariant.AttributesEntry
+	6,   // 39: commerce.v1.ProductVariant.status:type_name -> commerce.v1.ProductVariantStatus
+	146, // 40: commerce.v1.ProductVariant.created_at:type_name -> google.protobuf.Timestamp
+	142, // 41: commerce.v1.CreateProductRequest.attributes:type_name -> commerce.v1.CreateProductRequest.AttributesEntry
+	5,   // 42: commerce.v1.CreateProductRequest.fulfilment_type:type_name -> commerce.v1.FulfilmentType
+	24,  // 43: commerce.v1.CreateProductRequest.payment_policy:type_name -> commerce.v1.PaymentPolicy
+	39,  // 44: commerce.v1.CreateProductResponse.product:type_name -> commerce.v1.Product
+	39,  // 45: commerce.v1.GetProductResponse.product:type_name -> commerce.v1.Product
+	150, // 46: commerce.v1.ListProductsRequest.search:type_name -> common.v1.SearchRequest
+	39,  // 47: commerce.v1.ListProductsResponse.products:type_name -> commerce.v1.Product
+	148, // 48: commerce.v1.CreateProductVariantRequest.price:type_name -> common.v1.Money
+	143, // 49: commerce.v1.CreateProductVariantRequest.attributes:type_name -> commerce.v1.CreateProductVariantRequest.AttributesEntry
+	40,  // 50: commerce.v1.CreateProductVariantResponse.product_variant:type_name -> commerce.v1.ProductVariant
+	149, // 51: commerce.v1.UpdateProductVariantRequest.update_mask:type_name -> google.protobuf.FieldMask
+	148, // 52: commerce.v1.UpdateProductVariantRequest.price:type_name -> common.v1.Money
+	6,   // 53: commerce.v1.UpdateProductVariantRequest.status:type_name -> commerce.v1.ProductVariantStatus
+	144, // 54: commerce.v1.UpdateProductVariantRequest.attributes:type_name -> commerce.v1.UpdateProductVariantRequest.AttributesEntry
+	149, // 55: commerce.v1.UpdateProductRequest.update_mask:type_name -> google.protobuf.FieldMask
+	145, // 56: commerce.v1.UpdateProductRequest.attributes:type_name -> commerce.v1.UpdateProductRequest.AttributesEntry
+	5,   // 57: commerce.v1.UpdateProductRequest.fulfilment_type:type_name -> commerce.v1.FulfilmentType
+	4,   // 58: commerce.v1.UpdateProductRequest.status:type_name -> commerce.v1.ProductStatus
+	24,  // 59: commerce.v1.UpdateProductRequest.payment_policy:type_name -> commerce.v1.PaymentPolicy
+	39,  // 60: commerce.v1.UpdateProductResponse.product:type_name -> commerce.v1.Product
+	40,  // 61: commerce.v1.ListProductVariantsResponse.product_variants:type_name -> commerce.v1.ProductVariant
+	40,  // 62: commerce.v1.UpdateProductVariantResponse.product_variant:type_name -> commerce.v1.ProductVariant
+	7,   // 63: commerce.v1.Cart.status:type_name -> commerce.v1.CartStatus
+	58,  // 64: commerce.v1.Cart.lines:type_name -> commerce.v1.CartLine
+	146, // 65: commerce.v1.Cart.expires_at:type_name -> google.protobuf.Timestamp
+	146, // 66: commerce.v1.Cart.created_at:type_name -> google.protobuf.Timestamp
+	146, // 67: commerce.v1.Cart.updated_at:type_name -> google.protobuf.Timestamp
+	57,  // 68: commerce.v1.CreateCartResponse.cart:type_name -> commerce.v1.Cart
+	57,  // 69: commerce.v1.GetCartResponse.cart:type_name -> commerce.v1.Cart
+	57,  // 70: commerce.v1.AddCartLineResponse.cart:type_name -> commerce.v1.Cart
+	57,  // 71: commerce.v1.RemoveCartLineResponse.cart:type_name -> commerce.v1.Cart
+	26,  // 72: commerce.v1.CreateOrderFromCartRequest.layaway:type_name -> commerce.v1.LayawayChoice
+	69,  // 73: commerce.v1.CreateOrderFromCartResponse.order:type_name -> commerce.v1.Order
+	11,  // 74: commerce.v1.Order.status:type_name -> commerce.v1.OrderStatus
+	12,  // 75: commerce.v1.Order.payment_status:type_name -> commerce.v1.PaymentStatus
+	15,  // 76: commerce.v1.Order.fulfilment_status:type_name -> commerce.v1.FulfilmentStatus
+	148, // 77: commerce.v1.Order.subtotal:type_name -> common.v1.Money
+	148, // 78: commerce.v1.Order.total:type_name -> common.v1.Money
+	72,  // 79: commerce.v1.Order.lines:type_name -> commerce.v1.OrderLine
+	146, // 80: commerce.v1.Order.created_at:type_name -> google.protobuf.Timestamp
+	146, // 81: commerce.v1.Order.paid_at:type_name -> google.protobuf.Timestamp
+	146, // 82: commerce.v1.Order.cancelled_at:type_name -> google.protobuf.Timestamp
+	148, // 83: commerce.v1.Order.amount_paid:type_name -> common.v1.Money
+	148, // 84: commerce.v1.Order.balance:type_name -> common.v1.Money
+	146, // 85: commerce.v1.Order.balance_due_at:type_name -> google.protobuf.Timestamp
+	24,  // 86: commerce.v1.Order.payment_policy:type_name -> commerce.v1.PaymentPolicy
+	71,  // 87: commerce.v1.Order.payments:type_name -> commerce.v1.OrderPayment
+	146, // 88: commerce.v1.Order.payment_due_at:type_name -> google.protobuf.Timestamp
+	148, // 89: commerce.v1.Order.amount_refunded:type_name -> common.v1.Money
+	70,  // 90: commerce.v1.Order.refunds:type_name -> commerce.v1.OrderRefund
+	28,  // 91: commerce.v1.Order.layaway:type_name -> commerce.v1.OrderLayaway
+	148, // 92: commerce.v1.OrderRefund.amount:type_name -> common.v1.Money
+	8,   // 93: commerce.v1.OrderRefund.status:type_name -> commerce.v1.OrderRefundStatus
+	146, // 94: commerce.v1.OrderRefund.confirmed_at:type_name -> google.protobuf.Timestamp
+	148, // 95: commerce.v1.OrderPayment.amount:type_name -> common.v1.Money
+	10,  // 96: commerce.v1.OrderPayment.source:type_name -> commerce.v1.OrderPaymentSource
+	146, // 97: commerce.v1.OrderPayment.paid_at:type_name -> google.protobuf.Timestamp
+	148, // 98: commerce.v1.OrderLine.unit_price:type_name -> common.v1.Money
+	148, // 99: commerce.v1.OrderLine.total_price:type_name -> common.v1.Money
+	77,  // 100: commerce.v1.QuoteOrderLayawayRequest.lines:type_name -> commerce.v1.CreateOrderLine
+	26,  // 101: commerce.v1.QuoteOrderLayawayRequest.choice:type_name -> commerce.v1.LayawayChoice
+	28,  // 102: commerce.v1.QuoteOrderLayawayResponse.plan:type_name -> commerce.v1.OrderLayaway
+	25,  // 103: commerce.v1.QuoteOrderLayawayResponse.offer:type_name -> commerce.v1.LayawayOffer
+	77,  // 104: commerce.v1.CreateOrderRequest.lines:type_name -> commerce.v1.CreateOrderLine
+	26,  // 105: commerce.v1.CreateOrderRequest.layaway:type_name -> commerce.v1.LayawayChoice
+	69,  // 106: commerce.v1.CreateOrderResponse.order:type_name -> commerce.v1.Order
+	69,  // 107: commerce.v1.GetOrderResponse.order:type_name -> commerce.v1.Order
+	150, // 108: commerce.v1.ListOrdersRequest.search:type_name -> common.v1.SearchRequest
+	11,  // 109: commerce.v1.ListOrdersRequest.statuses:type_name -> commerce.v1.OrderStatus
+	12,  // 110: commerce.v1.ListOrdersRequest.payment_statuses:type_name -> commerce.v1.PaymentStatus
+	1,   // 111: commerce.v1.ListOrdersRequest.layaway_statuses:type_name -> commerce.v1.LayawayStatus
+	146, // 112: commerce.v1.ListOrdersRequest.layaway_due_before:type_name -> google.protobuf.Timestamp
+	69,  // 113: commerce.v1.ListOrdersResponse.orders:type_name -> commerce.v1.Order
+	148, // 114: commerce.v1.CheckoutOrderRequest.amount:type_name -> common.v1.Money
+	69,  // 115: commerce.v1.CheckoutOrderResponse.order:type_name -> commerce.v1.Order
+	148, // 116: commerce.v1.CheckoutOrderResponse.amount:type_name -> common.v1.Money
+	69,  // 117: commerce.v1.ConfirmOrderPaymentResponse.order:type_name -> commerce.v1.Order
+	69,  // 118: commerce.v1.CancelOrderResponse.order:type_name -> commerce.v1.Order
+	148, // 119: commerce.v1.RecordOrderPaymentRequest.amount:type_name -> common.v1.Money
+	69,  // 120: commerce.v1.RecordOrderPaymentResponse.order:type_name -> commerce.v1.Order
+	9,   // 121: commerce.v1.ResolveOrderRefundRequest.resolution:type_name -> commerce.v1.OrderRefundResolution
+	69,  // 122: commerce.v1.ResolveOrderRefundResponse.order:type_name -> commerce.v1.Order
+	13,  // 123: commerce.v1.OrderEvent.type:type_name -> commerce.v1.OrderEventType
+	148, // 124: commerce.v1.OrderEvent.amount_paid:type_name -> common.v1.Money
+	148, // 125: commerce.v1.OrderEvent.balance:type_name -> common.v1.Money
+	148, // 126: commerce.v1.OrderEvent.payment_amount:type_name -> common.v1.Money
+	146, // 127: commerce.v1.OrderEvent.created_at:type_name -> google.protobuf.Timestamp
+	14,  // 128: commerce.v1.OrderEvent.delivery:type_name -> commerce.v1.OrderEventDelivery
+	150, // 129: commerce.v1.ListOrderEventsRequest.search:type_name -> common.v1.SearchRequest
+	92,  // 130: commerce.v1.ListOrderEventsResponse.events:type_name -> commerce.v1.OrderEvent
+	148, // 131: commerce.v1.LedgerPosting.sales:type_name -> common.v1.Money
+	148, // 132: commerce.v1.LedgerPosting.refunds:type_name -> common.v1.Money
+	98,  // 133: commerce.v1.RunEndOfDayLedgerResponse.postings:type_name -> commerce.v1.LedgerPosting
+	15,  // 134: commerce.v1.Fulfilment.status:type_name -> commerce.v1.FulfilmentStatus
+	101, // 135: commerce.v1.Fulfilment.lines:type_name -> commerce.v1.FulfilmentLine
+	146, // 136: commerce.v1.Fulfilment.created_at:type_name -> google.protobuf.Timestamp
+	146, // 137: commerce.v1.Fulfilment.shipped_at:type_name -> google.protobuf.Timestamp
+	101, // 138: commerce.v1.CreateFulfilmentRequest.lines:type_name -> commerce.v1.FulfilmentLine
+	100, // 139: commerce.v1.CreateFulfilmentResponse.fulfilment:type_name -> commerce.v1.Fulfilment
+	149, // 140: commerce.v1.UpdateFulfilmentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	15,  // 141: commerce.v1.UpdateFulfilmentRequest.status:type_name -> commerce.v1.FulfilmentStatus
+	146, // 142: commerce.v1.UpdateFulfilmentRequest.shipped_at:type_name -> google.protobuf.Timestamp
+	100, // 143: commerce.v1.UpdateFulfilmentResponse.fulfilment:type_name -> commerce.v1.Fulfilment
+	100, // 144: commerce.v1.GetFulfilmentResponse.fulfilment:type_name -> commerce.v1.Fulfilment
+	100, // 145: commerce.v1.ListFulfilmentsResponse.fulfilments:type_name -> commerce.v1.Fulfilment
+	146, // 146: commerce.v1.PriceList.valid_from:type_name -> google.protobuf.Timestamp
+	146, // 147: commerce.v1.PriceList.valid_until:type_name -> google.protobuf.Timestamp
+	16,  // 148: commerce.v1.PriceList.status:type_name -> commerce.v1.PriceListStatus
+	146, // 149: commerce.v1.PriceList.created_at:type_name -> google.protobuf.Timestamp
+	148, // 150: commerce.v1.PriceListEntry.unit_price:type_name -> common.v1.Money
+	22,  // 151: commerce.v1.CustomerPriceListAssignment.status:type_name -> commerce.v1.CustomerPriceListAssignmentStatus
+	146, // 152: commerce.v1.CustomerPriceListAssignment.created_at:type_name -> google.protobuf.Timestamp
+	148, // 153: commerce.v1.CustomerPriceOverride.unit_price:type_name -> common.v1.Money
+	146, // 154: commerce.v1.CustomerPriceOverride.valid_from:type_name -> google.protobuf.Timestamp
+	146, // 155: commerce.v1.CustomerPriceOverride.valid_until:type_name -> google.protobuf.Timestamp
+	21,  // 156: commerce.v1.CustomerPriceOverride.status:type_name -> commerce.v1.CustomerPriceOverrideStatus
+	146, // 157: commerce.v1.CustomerPriceOverride.created_at:type_name -> google.protobuf.Timestamp
+	18,  // 158: commerce.v1.DiscountRule.discount_type:type_name -> commerce.v1.DiscountType
+	19,  // 159: commerce.v1.DiscountRule.applies_to:type_name -> commerce.v1.DiscountAppliesTo
+	147, // 160: commerce.v1.DiscountRule.conditions:type_name -> google.protobuf.Struct
+	146, // 161: commerce.v1.DiscountRule.valid_from:type_name -> google.protobuf.Timestamp
+	146, // 162: commerce.v1.DiscountRule.valid_until:type_name -> google.protobuf.Timestamp
+	20,  // 163: commerce.v1.DiscountRule.status:type_name -> commerce.v1.DiscountRuleStatus
+	146, // 164: commerce.v1.DiscountRule.created_at:type_name -> google.protobuf.Timestamp
+	146, // 165: commerce.v1.DiscountRule.approved_at:type_name -> google.protobuf.Timestamp
+	148, // 166: commerce.v1.ResolvedPrice.unit_price:type_name -> common.v1.Money
+	17,  // 167: commerce.v1.ResolvedPrice.price_source:type_name -> commerce.v1.PriceSource
+	148, // 168: commerce.v1.ResolvedPrice.discount_amount:type_name -> common.v1.Money
+	148, // 169: commerce.v1.ResolvedPrice.pre_discount_price:type_name -> common.v1.Money
+	146, // 170: commerce.v1.PriceListSaveRequest.valid_from:type_name -> google.protobuf.Timestamp
+	146, // 171: commerce.v1.PriceListSaveRequest.valid_until:type_name -> google.protobuf.Timestamp
+	16,  // 172: commerce.v1.PriceListSaveRequest.status:type_name -> commerce.v1.PriceListStatus
+	110, // 173: commerce.v1.PriceListSaveResponse.price_list:type_name -> commerce.v1.PriceList
+	110, // 174: commerce.v1.PriceListGetResponse.price_list:type_name -> commerce.v1.PriceList
+	150, // 175: commerce.v1.PriceListSearchRequest.search:type_name -> common.v1.SearchRequest
+	110, // 176: commerce.v1.PriceListSearchResponse.price_lists:type_name -> commerce.v1.PriceList
+	111, // 177: commerce.v1.PriceListEntryBatchSaveRequest.entries:type_name -> commerce.v1.PriceListEntry
+	111, // 178: commerce.v1.PriceListEntryBatchSaveResponse.entries:type_name -> commerce.v1.PriceListEntry
+	22,  // 179: commerce.v1.CustomerPriceListAssignmentSaveRequest.status:type_name -> commerce.v1.CustomerPriceListAssignmentStatus
+	112, // 180: commerce.v1.CustomerPriceListAssignmentSaveResponse.assignment:type_name -> commerce.v1.CustomerPriceListAssignment
+	150, // 181: commerce.v1.CustomerPriceListAssignmentSearchRequest.search:type_name -> common.v1.SearchRequest
+	112, // 182: commerce.v1.CustomerPriceListAssignmentSearchResponse.assignments:type_name -> commerce.v1.CustomerPriceListAssignment
+	148, // 183: commerce.v1.CustomerPriceOverrideSaveRequest.unit_price:type_name -> common.v1.Money
+	146, // 184: commerce.v1.CustomerPriceOverrideSaveRequest.valid_from:type_name -> google.protobuf.Timestamp
+	146, // 185: commerce.v1.CustomerPriceOverrideSaveRequest.valid_until:type_name -> google.protobuf.Timestamp
+	21,  // 186: commerce.v1.CustomerPriceOverrideSaveRequest.status:type_name -> commerce.v1.CustomerPriceOverrideStatus
+	113, // 187: commerce.v1.CustomerPriceOverrideSaveResponse.override:type_name -> commerce.v1.CustomerPriceOverride
+	150, // 188: commerce.v1.CustomerPriceOverrideSearchRequest.search:type_name -> common.v1.SearchRequest
+	113, // 189: commerce.v1.CustomerPriceOverrideSearchResponse.overrides:type_name -> commerce.v1.CustomerPriceOverride
+	18,  // 190: commerce.v1.DiscountRuleSaveRequest.discount_type:type_name -> commerce.v1.DiscountType
+	19,  // 191: commerce.v1.DiscountRuleSaveRequest.applies_to:type_name -> commerce.v1.DiscountAppliesTo
+	147, // 192: commerce.v1.DiscountRuleSaveRequest.conditions:type_name -> google.protobuf.Struct
+	146, // 193: commerce.v1.DiscountRuleSaveRequest.valid_from:type_name -> google.protobuf.Timestamp
+	146, // 194: commerce.v1.DiscountRuleSaveRequest.valid_until:type_name -> google.protobuf.Timestamp
+	20,  // 195: commerce.v1.DiscountRuleSaveRequest.status:type_name -> commerce.v1.DiscountRuleStatus
+	149, // 196: commerce.v1.DiscountRuleSaveRequest.update_mask:type_name -> google.protobuf.FieldMask
+	114, // 197: commerce.v1.DiscountRuleSaveResponse.discount_rule:type_name -> commerce.v1.DiscountRule
+	150, // 198: commerce.v1.DiscountRuleSearchRequest.search:type_name -> common.v1.SearchRequest
+	114, // 199: commerce.v1.DiscountRuleSearchResponse.discount_rules:type_name -> commerce.v1.DiscountRule
+	114, // 200: commerce.v1.DiscountRuleApproveResponse.discount_rule:type_name -> commerce.v1.DiscountRule
+	115, // 201: commerce.v1.ResolvePriceResponse.resolved_price:type_name -> commerce.v1.ResolvedPrice
+	29,  // 202: commerce.v1.CommerceService.CreateShop:input_type -> commerce.v1.CreateShopRequest
+	33,  // 203: commerce.v1.CommerceService.GetShop:input_type -> commerce.v1.GetShopRequest
+	31,  // 204: commerce.v1.CommerceService.UpdateShop:input_type -> commerce.v1.UpdateShopRequest
+	34,  // 205: commerce.v1.CommerceService.ListShops:input_type -> commerce.v1.ListShopsRequest
+	37,  // 206: commerce.v1.CommerceService.ResolveDefaultCurrency:input_type -> commerce.v1.ResolveDefaultCurrencyRequest
+	41,  // 207: commerce.v1.CommerceService.CreateProduct:input_type -> commerce.v1.CreateProductRequest
+	43,  // 208: commerce.v1.CommerceService.GetProduct:input_type -> commerce.v1.GetProductRequest
+	45,  // 209: commerce.v1.CommerceService.ListProducts:input_type -> commerce.v1.ListProductsRequest
+	47,  // 210: commerce.v1.CommerceService.CreateProductVariant:input_type -> commerce.v1.CreateProductVariantRequest
+	49,  // 211: commerce.v1.CommerceService.UpdateProductVariant:input_type -> commerce.v1.UpdateProductVariantRequest
+	50,  // 212: commerce.v1.CommerceService.UpdateProduct:input_type -> commerce.v1.UpdateProductRequest
+	52,  // 213: commerce.v1.CommerceService.ListProductVariants:input_type -> commerce.v1.ListProductVariantsRequest
+	54,  // 214: commerce.v1.CommerceService.ReceiveStock:input_type -> commerce.v1.ReceiveStockRequest
+	59,  // 215: commerce.v1.CommerceService.CreateCart:input_type -> commerce.v1.CreateCartRequest
+	61,  // 216: commerce.v1.CommerceService.GetCart:input_type -> commerce.v1.GetCartRequest
+	63,  // 217: commerce.v1.CommerceService.AddCartLine:input_type -> commerce.v1.AddCartLineRequest
+	65,  // 218: commerce.v1.CommerceService.RemoveCartLine:input_type -> commerce.v1.RemoveCartLineRequest
+	67,  // 219: commerce.v1.CommerceService.CreateOrderFromCart:input_type -> commerce.v1.CreateOrderFromCartRequest
+	75,  // 220: commerce.v1.CommerceService.CreateOrder:input_type -> commerce.v1.CreateOrderRequest
+	73,  // 221: commerce.v1.CommerceService.QuoteOrderLayaway:input_type -> commerce.v1.QuoteOrderLayawayRequest
+	78,  // 222: commerce.v1.CommerceService.GetOrder:input_type -> commerce.v1.GetOrderRequest
+	80,  // 223: commerce.v1.CommerceService.ListOrders:input_type -> commerce.v1.ListOrdersRequest
+	82,  // 224: commerce.v1.CommerceService.CheckoutOrder:input_type -> commerce.v1.CheckoutOrderRequest
+	84,  // 225: commerce.v1.CommerceService.ConfirmOrderPayment:input_type -> commerce.v1.ConfirmOrderPaymentRequest
+	86,  // 226: commerce.v1.CommerceService.CancelOrder:input_type -> commerce.v1.CancelOrderRequest
+	88,  // 227: commerce.v1.CommerceService.RecordOrderPayment:input_type -> commerce.v1.RecordOrderPaymentRequest
+	90,  // 228: commerce.v1.CommerceService.ResolveOrderRefund:input_type -> commerce.v1.ResolveOrderRefundRequest
+	93,  // 229: commerce.v1.CommerceService.ListOrderEvents:input_type -> commerce.v1.ListOrderEventsRequest
+	95,  // 230: commerce.v1.CommerceService.ReconcilePayments:input_type -> commerce.v1.ReconcilePaymentsRequest
+	97,  // 231: commerce.v1.CommerceService.RunEndOfDayLedger:input_type -> commerce.v1.RunEndOfDayLedgerRequest
+	102, // 232: commerce.v1.CommerceService.CreateFulfilment:input_type -> commerce.v1.CreateFulfilmentRequest
+	104, // 233: commerce.v1.CommerceService.UpdateFulfilment:input_type -> commerce.v1.UpdateFulfilmentRequest
+	106, // 234: commerce.v1.CommerceService.GetFulfilment:input_type -> commerce.v1.GetFulfilmentRequest
+	108, // 235: commerce.v1.CommerceService.ListFulfilments:input_type -> commerce.v1.ListFulfilmentsRequest
+	116, // 236: commerce.v1.CommerceService.PriceListSave:input_type -> commerce.v1.PriceListSaveRequest
+	118, // 237: commerce.v1.CommerceService.PriceListGet:input_type -> commerce.v1.PriceListGetRequest
+	120, // 238: commerce.v1.CommerceService.PriceListSearch:input_type -> commerce.v1.PriceListSearchRequest
+	122, // 239: commerce.v1.CommerceService.PriceListEntryBatchSave:input_type -> commerce.v1.PriceListEntryBatchSaveRequest
+	124, // 240: commerce.v1.CommerceService.CustomerPriceListAssignmentSave:input_type -> commerce.v1.CustomerPriceListAssignmentSaveRequest
+	126, // 241: commerce.v1.CommerceService.CustomerPriceListAssignmentSearch:input_type -> commerce.v1.CustomerPriceListAssignmentSearchRequest
+	128, // 242: commerce.v1.CommerceService.CustomerPriceOverrideSave:input_type -> commerce.v1.CustomerPriceOverrideSaveRequest
+	130, // 243: commerce.v1.CommerceService.CustomerPriceOverrideSearch:input_type -> commerce.v1.CustomerPriceOverrideSearchRequest
+	132, // 244: commerce.v1.CommerceService.DiscountRuleSave:input_type -> commerce.v1.DiscountRuleSaveRequest
+	134, // 245: commerce.v1.CommerceService.DiscountRuleSearch:input_type -> commerce.v1.DiscountRuleSearchRequest
+	136, // 246: commerce.v1.CommerceService.DiscountRuleApprove:input_type -> commerce.v1.DiscountRuleApproveRequest
+	138, // 247: commerce.v1.CommerceService.ResolvePrice:input_type -> commerce.v1.ResolvePriceRequest
+	30,  // 248: commerce.v1.CommerceService.CreateShop:output_type -> commerce.v1.CreateShopResponse
+	36,  // 249: commerce.v1.CommerceService.GetShop:output_type -> commerce.v1.GetShopResponse
+	32,  // 250: commerce.v1.CommerceService.UpdateShop:output_type -> commerce.v1.UpdateShopResponse
+	35,  // 251: commerce.v1.CommerceService.ListShops:output_type -> commerce.v1.ListShopsResponse
+	38,  // 252: commerce.v1.CommerceService.ResolveDefaultCurrency:output_type -> commerce.v1.ResolveDefaultCurrencyResponse
+	42,  // 253: commerce.v1.CommerceService.CreateProduct:output_type -> commerce.v1.CreateProductResponse
+	44,  // 254: commerce.v1.CommerceService.GetProduct:output_type -> commerce.v1.GetProductResponse
+	46,  // 255: commerce.v1.CommerceService.ListProducts:output_type -> commerce.v1.ListProductsResponse
+	48,  // 256: commerce.v1.CommerceService.CreateProductVariant:output_type -> commerce.v1.CreateProductVariantResponse
+	56,  // 257: commerce.v1.CommerceService.UpdateProductVariant:output_type -> commerce.v1.UpdateProductVariantResponse
+	51,  // 258: commerce.v1.CommerceService.UpdateProduct:output_type -> commerce.v1.UpdateProductResponse
+	53,  // 259: commerce.v1.CommerceService.ListProductVariants:output_type -> commerce.v1.ListProductVariantsResponse
+	55,  // 260: commerce.v1.CommerceService.ReceiveStock:output_type -> commerce.v1.ReceiveStockResponse
+	60,  // 261: commerce.v1.CommerceService.CreateCart:output_type -> commerce.v1.CreateCartResponse
+	62,  // 262: commerce.v1.CommerceService.GetCart:output_type -> commerce.v1.GetCartResponse
+	64,  // 263: commerce.v1.CommerceService.AddCartLine:output_type -> commerce.v1.AddCartLineResponse
+	66,  // 264: commerce.v1.CommerceService.RemoveCartLine:output_type -> commerce.v1.RemoveCartLineResponse
+	68,  // 265: commerce.v1.CommerceService.CreateOrderFromCart:output_type -> commerce.v1.CreateOrderFromCartResponse
+	76,  // 266: commerce.v1.CommerceService.CreateOrder:output_type -> commerce.v1.CreateOrderResponse
+	74,  // 267: commerce.v1.CommerceService.QuoteOrderLayaway:output_type -> commerce.v1.QuoteOrderLayawayResponse
+	79,  // 268: commerce.v1.CommerceService.GetOrder:output_type -> commerce.v1.GetOrderResponse
+	81,  // 269: commerce.v1.CommerceService.ListOrders:output_type -> commerce.v1.ListOrdersResponse
+	83,  // 270: commerce.v1.CommerceService.CheckoutOrder:output_type -> commerce.v1.CheckoutOrderResponse
+	85,  // 271: commerce.v1.CommerceService.ConfirmOrderPayment:output_type -> commerce.v1.ConfirmOrderPaymentResponse
+	87,  // 272: commerce.v1.CommerceService.CancelOrder:output_type -> commerce.v1.CancelOrderResponse
+	89,  // 273: commerce.v1.CommerceService.RecordOrderPayment:output_type -> commerce.v1.RecordOrderPaymentResponse
+	91,  // 274: commerce.v1.CommerceService.ResolveOrderRefund:output_type -> commerce.v1.ResolveOrderRefundResponse
+	94,  // 275: commerce.v1.CommerceService.ListOrderEvents:output_type -> commerce.v1.ListOrderEventsResponse
+	96,  // 276: commerce.v1.CommerceService.ReconcilePayments:output_type -> commerce.v1.ReconcilePaymentsResponse
+	99,  // 277: commerce.v1.CommerceService.RunEndOfDayLedger:output_type -> commerce.v1.RunEndOfDayLedgerResponse
+	103, // 278: commerce.v1.CommerceService.CreateFulfilment:output_type -> commerce.v1.CreateFulfilmentResponse
+	105, // 279: commerce.v1.CommerceService.UpdateFulfilment:output_type -> commerce.v1.UpdateFulfilmentResponse
+	107, // 280: commerce.v1.CommerceService.GetFulfilment:output_type -> commerce.v1.GetFulfilmentResponse
+	109, // 281: commerce.v1.CommerceService.ListFulfilments:output_type -> commerce.v1.ListFulfilmentsResponse
+	117, // 282: commerce.v1.CommerceService.PriceListSave:output_type -> commerce.v1.PriceListSaveResponse
+	119, // 283: commerce.v1.CommerceService.PriceListGet:output_type -> commerce.v1.PriceListGetResponse
+	121, // 284: commerce.v1.CommerceService.PriceListSearch:output_type -> commerce.v1.PriceListSearchResponse
+	123, // 285: commerce.v1.CommerceService.PriceListEntryBatchSave:output_type -> commerce.v1.PriceListEntryBatchSaveResponse
+	125, // 286: commerce.v1.CommerceService.CustomerPriceListAssignmentSave:output_type -> commerce.v1.CustomerPriceListAssignmentSaveResponse
+	127, // 287: commerce.v1.CommerceService.CustomerPriceListAssignmentSearch:output_type -> commerce.v1.CustomerPriceListAssignmentSearchResponse
+	129, // 288: commerce.v1.CommerceService.CustomerPriceOverrideSave:output_type -> commerce.v1.CustomerPriceOverrideSaveResponse
+	131, // 289: commerce.v1.CommerceService.CustomerPriceOverrideSearch:output_type -> commerce.v1.CustomerPriceOverrideSearchResponse
+	133, // 290: commerce.v1.CommerceService.DiscountRuleSave:output_type -> commerce.v1.DiscountRuleSaveResponse
+	135, // 291: commerce.v1.CommerceService.DiscountRuleSearch:output_type -> commerce.v1.DiscountRuleSearchResponse
+	137, // 292: commerce.v1.CommerceService.DiscountRuleApprove:output_type -> commerce.v1.DiscountRuleApproveResponse
+	139, // 293: commerce.v1.CommerceService.ResolvePrice:output_type -> commerce.v1.ResolvePriceResponse
+	248, // [248:294] is the sub-list for method output_type
+	202, // [202:248] is the sub-list for method input_type
+	202, // [202:202] is the sub-list for extension type_name
+	202, // [202:202] is the sub-list for extension extendee
+	0,   // [0:202] is the sub-list for field type_name
 }
 
 func init() { file_v1_commerce_proto_init() }
@@ -14888,8 +16286,8 @@ func file_v1_commerce_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_commerce_proto_rawDesc), len(file_v1_commerce_proto_rawDesc)),
-			NumEnums:      21,
-			NumMessages:   117,
+			NumEnums:      23,
+			NumMessages:   123,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

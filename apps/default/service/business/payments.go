@@ -572,10 +572,22 @@ func (pb *paymentBusiness) extendedDueAt(
 	if expires, err := time.Parse(time.RFC3339, session.GetExpiresAt()); err == nil && expires.After(now) {
 		sessionEnds = expires
 	}
+	if order.Layaway && order.LayawayTerms != nil && order.LayawayTerms.DepositWindowHours > 0 {
+		// Never past the plan's deposit window: billing voids the plan then.
+		deadline := order.CreatedAt.Add(time.Duration(order.LayawayTerms.DepositWindowHours) * time.Hour)
+		sessionEnds = minTime(sessionEnds, deadline)
+	}
 	if !sessionEnds.After(pb.dueAt(order)) {
 		return nil
 	}
 	return &sessionEnds
+}
+
+func minTime(a, b time.Time) time.Time {
+	if b.Before(a) {
+		return b
+	}
+	return a
 }
 
 // concurrentSession answers a checkout that lost the race to attach its

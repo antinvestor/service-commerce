@@ -95,9 +95,12 @@ func (ob *orderBusiness) placeLayaway(
 			WithField("shop_id", shop.GetID()).
 			Warn("layaway: billing could not create the plan")
 		return layawayUnavailable()
-	case err != nil:
-		// Billing refused the plan itself (outside the seller's limits).
+	case err != nil && isPolicyRefusal(err):
+		// Billing refused the plan itself; its message names the limit.
 		return layawayRefused(connect.CodeOf(err), messageOf(err))
+	case err != nil:
+		util.Log(ctx).WithError(err).WithField("shop_id", shop.GetID()).Error("layaway: billing refused the plan")
+		return layawayUnavailable()
 	case invoice.GetLayaway() == nil || len(invoice.GetLayaway().GetSchedule()) == 0:
 		util.Log(ctx).WithField("invoice_id", invoice.GetId()).
 			Error("layaway: billing issued the invoice without a plan; it is not used")
@@ -112,6 +115,21 @@ func (ob *orderBusiness) placeLayaway(
 	check := now.Add(layawayCheckInterval)
 	order.LayawayCheckAt = &check
 	return nil
+}
+
+// abandonLayaway cancels the plan billing created for an order that was
+// then not stored (out of stock, or a concurrent duplicate won), best
+// effort: nothing was paid, so a plan left behind lapses at the end of its
+// deposit window anyway.
+func (ob *orderBusiness) abandonLayaway(ctx context.Context, order *models.Order, cause error) {
+	log := util.Log(ctx).WithError(cause).WithField("order_id", order.GetID()).
+		WithField("invoice_id", order.BillingInvoiceID)
+	if _, err := ob.billing.CancelLayaway(ctx, order, true, "order not placed"); err != nil {
+		log.WithField("cancel_error", err.Error()).
+			Warn("layaway order not stored and its plan not cancelled; it lapses unpaid")
+		return
+	}
+	log.Info("layaway order not stored; its plan was cancelled")
 }
 
 func (ob *orderBusiness) layawayTotals(
@@ -241,7 +259,7 @@ func (ob *orderBusiness) quotePlan(
 	}
 	quote, err := ob.billing.QuoteLayaway(ctx, shop, models.MoneyFromNanos(currency, total), terms.Build())
 	switch {
-	case err != nil && billingRetryable(err):
+	case err != nil && !isPolicyRefusal(err):
 		util.Log(ctx).WithError(err).WithField("shop_id", shop.GetID()).Warn("layaway quote: billing unavailable")
 		return unavailable(commercev1.LayawayQuoteUnavailable_LAYAWAY_QUOTE_UNAVAILABLE_BILLING_UNAVAILABLE,
 			MsgLayawayUnavailable)

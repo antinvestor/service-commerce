@@ -76,6 +76,7 @@ const (
 
 	cancelReasonLayawayForfeited = "layaway forfeited: an instalment was not paid by the end of grace"
 	cancelReasonLayawayCancelled = "layaway cancelled"
+	cancelReasonLayawayLapsed    = "layaway lapsed: billing closed the plan before the deposit reached it"
 
 	defaultLayawayMaxInstalments = 12
 )
@@ -234,6 +235,9 @@ func applyLayawayPlan(order *models.Order, plan *billingv1.LayawayPlan) {
 // may lag behind a payment commerce applied (its receipt is still to be
 // sent), and an ended plan is terminal.
 func nextLayawayStatus(current, reported int32) int32 {
+	if reported == 0 {
+		return current // billing said nothing about it
+	}
 	if models.LayawayRunning(reported) && !models.LayawayRunning(current) && current != 0 {
 		return current
 	}
@@ -535,8 +539,19 @@ func (pb *paymentBusiness) cancelLayawayOrder(
 		util.Log(ctx).WithError(err).WithField("order_id", order.GetID()).Warn("layaway: could not cancel the plan")
 		return nil, connect.NewError(connect.CodeUnavailable,
 			"the layaway plan could not be cancelled just now; please try again")
+	case pb.readLayaway(ctx, order) && models.LayawayEnded(order.LayawayStatus):
+		// Billing ended the plan already (a retry after a lost answer, or a
+		// forfeit): commerce ends the order as billing has it.
+		status = order.LayawayStatus
+	case connect.CodeOf(err) == connect.CodePermissionDenied:
+		return nil, connect.NewError(connect.CodePermissionDenied,
+			"this shop does not let buyers cancel layaway plans; please contact the shop")
+	case connect.CodeOf(err) == connect.CodeFailedPrecondition:
+		return nil, connect.NewError(connect.CodeFailedPrecondition, messageOf(err))
 	default:
-		return nil, connect.NewError(connect.CodeOf(err), messageOf(err))
+		util.Log(ctx).WithError(err).WithField("order_id", order.GetID()).Error("layaway: billing refused the cancel")
+		return nil, connect.NewError(connect.CodeUnavailable,
+			"the layaway plan could not be cancelled just now; please try again")
 	}
 
 	shop, err := pb.shopRepo.GetByID(ctx, order.ShopID)
@@ -572,9 +587,16 @@ func (pb *paymentBusiness) endLayaway(
 				return nil, err
 			}
 			kept := min(max(fee, 0), salePaid)
+			if status == models.LayawayLapsed {
+				kept = 0 // a plan that never started keeps nothing
+			}
+			// Once commerce saw the plan complete, the whole order was a sale:
+			// what goes back reverses it, and the recognition stands.
+			recognised := current.LayawayStatus == models.LayawayCompleted
 			decided := &repository.CancelPlan{
 				Reason:                reason,
 				LayawayStatus:         status,
+				LayawayRecognise:      !recognised,
 				LayawayRecogniseNanos: kept,
 				Events: []*models.OrderEvent{
 					newOrderEvent(shop, current, commercev1.OrderEventType_ORDER_EVENT_TYPE_CANCELLED, 0),
@@ -583,10 +605,11 @@ func (pb *paymentBusiness) endLayaway(
 			if owed := salePaid - kept; owed > 0 {
 				decided.PaymentStatus = int32(commercev1.PaymentStatus_PAYMENT_STATUS_REFUND_PENDING)
 				decided.Refund = &models.OrderRefund{
-					Reference:   models.RefundReferencePrefix + current.GetID() + layawayRefundSuffix,
-					Currency:    current.TotalCurrency,
-					AmountNanos: owed,
-					HeldDeposit: true,
+					Reference:    models.RefundReferencePrefix + current.GetID() + layawayRefundSuffix,
+					Currency:     current.TotalCurrency,
+					AmountNanos:  owed,
+					HeldDeposit:  !recognised,
+					ReversesSale: recognised,
 				}
 			}
 			return decided, nil
@@ -613,6 +636,18 @@ func (pb *paymentBusiness) endLayaway(
 		pb.billing.Sync(ctx, order.GetID())
 	}
 	return nil
+}
+
+// isPolicyRefusal says whether billing refused a plan because of the
+// seller's limits, with a message fit for the buyer; anything else is
+// billing's own business and shown as unavailable.
+func isPolicyRefusal(err error) bool {
+	switch connect.CodeOf(err) { //nolint:exhaustive // the rest are not about the plan
+	case connect.CodeInvalidArgument, connect.CodeFailedPrecondition, connect.CodeOutOfRange:
+		return true
+	default:
+		return false
+	}
 }
 
 // transientBillingError says whether a billing failure is an outage worth
@@ -684,10 +719,17 @@ func (pb *paymentBusiness) reconcileLayaway(ctx context.Context, order *models.O
 	}
 
 	switch {
-	case models.LayawayEnded(order.LayawayStatus):
+	case models.LayawayEnded(order.LayawayStatus) ||
+		(order.LayawayStatus == models.LayawayLapsed && order.AmountPaidNanos > 0):
+		// A lapse after commerce took the deposit (billing's window closed
+		// before it heard of the payment) is ended like a cancel, with
+		// everything paid back.
 		reason := cancelReasonLayawayCancelled
-		if order.LayawayStatus == models.LayawayForfeited {
+		switch order.LayawayStatus {
+		case models.LayawayForfeited:
 			reason = cancelReasonLayawayForfeited
+		case models.LayawayLapsed:
+			reason = cancelReasonLayawayLapsed
 		}
 		if endErr := pb.endLayaway(ctx, shop, order, order.LayawayStatus, reason, now); endErr != nil {
 			log.WithError(endErr).Warn("reconcile: could not end the layaway order")

@@ -36,6 +36,7 @@ import (
 
 	"github.com/antinvestor/service-commerce/apps/default/service/business"
 	"github.com/antinvestor/service-commerce/apps/default/service/models"
+	"github.com/antinvestor/service-commerce/apps/default/service/repository"
 	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
 	"github.com/antinvestor/service-commerce/pkg/dbrole"
 )
@@ -914,6 +915,13 @@ func (bts *BusinessTestSuite) TestLayaway_StorefrontGuestOrder() {
 		require.Equal(t, checkoutv1.AmountOption_AMOUNT_OPTION_VARIABLE, biz.checkout.requests[ref].GetAmountOption())
 		require.Equal(t, int64(10_000_000_000), moneyOf(biz.checkout.requests[ref].GetAmount()))
 
+		// A deposit typed below the minimum is raised, and the page suggests
+		// the minimum rather than refusing the typed amount.
+		low := guestOrder(variant.GetId(), "guest4@x.io", "198.51.100.10", layawayQty)
+		low.LayawayFrequency, low.LayawayInstalments, low.Deposit = "weekly", "4", "1"
+		_, err = front.Checkout(context.Background(), shop.GetSlug(), low)
+		require.NoError(t, err)
+
 		// A plan the shop does not offer is explained to the guest.
 		bad := guestOrder(variant.GetId(), "guest2@x.io", "198.51.100.8", 1)
 		bad.LayawayFrequency, bad.LayawayInstalments = "daily", "4"
@@ -928,5 +936,162 @@ func (bts *BusinessTestSuite) TestLayaway_StorefrontGuestOrder() {
 		_, err = front.Checkout(context.Background(), shop.GetSlug(), down)
 		require.Error(t, err)
 		require.Contains(t, shopperMessage(t, err).Message, "Layaway is unavailable right now")
+	})
+}
+
+// A payment landing after billing ended the plan never completes it: it is
+// paid back in full, and the order ends with the deposits refunded.
+func (bts *BusinessTestSuite) TestLayaway_PaymentAfterThePlanEndedIsPaidBack() {
+	t := bts.T()
+
+	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
+		ctx, svc := bts.CreateService(t, dep)
+		ctx = bts.sellerCtx(ctx)
+		biz := bts.getBusiness(ctx, svc)
+		shop, variant := bts.layawayShop(ctx, biz)
+		order := bts.layawayOrder(ctx, biz, shop.GetId(), variant.GetId(), "buyer-late-pay")
+		bts.payLayaway(ctx, biz, order.GetId(), layawayDeposit)
+
+		// The buyer opens a page for the rest, then billing forfeits the plan
+		// and commerce stores that before it ends the order.
+		result, err := biz.paymentBiz.CheckoutOrder(ctx, &commercev1.CheckoutOrderRequest{OrderId: order.GetId()})
+		require.NoError(t, err)
+		biz.billing.forfeit(order.GetId())
+		dbPool := svc.DatastoreManager().GetPool(ctx, datastore.DefaultPoolName)
+		require.NoError(t, dbPool.DB(ctx, false).Model(&models.Order{}).Where("id = ?", order.GetId()).
+			UpdateColumn("layaway_status", models.LayawayForfeited).Error)
+
+		rest := layawayTotal - layawayDeposit
+		ref := result.Order.GetPaymentSessionRef()
+		biz.checkout.setAmount(ref, nanosMoney(rest))
+		biz.checkout.complete(ref, "pay-late")
+		_, err = biz.paymentBiz.ConfirmOrderPayment(ctx, order.GetId())
+		require.NoError(t, err)
+		late := bts.storedOrder(ctx, svc, order.GetId())
+		require.Equal(t, models.LayawayForfeited, late.LayawayStatus, "never completed")
+		require.NotEqual(t, int32(commercev1.PaymentStatus_PAYMENT_STATUS_PAID), late.PaymentStatus)
+		require.Zero(t, late.LayawayRecogniseNanos)
+
+		bts.lookAtLayawaysNow(ctx, svc)
+		_, err = biz.paymentBiz.ReconcilePayments(ctx, "", 0)
+		require.NoError(t, err)
+		ended := bts.storedOrder(ctx, svc, order.GetId())
+		require.Equal(t, int32(commercev1.OrderStatus_ORDER_STATUS_CANCELLED), ended.Status)
+		var held, excess int64
+		for _, r := range ended.Refunds {
+			if r.HeldDeposit {
+				held += r.AmountNanos
+			} else {
+				excess += r.AmountNanos
+			}
+		}
+		require.Equal(t, layawayDeposit, held, "the deposit")
+		require.Equal(t, rest, excess, "the late payment, in full")
+		require.Zero(t, ended.LayawayRecogniseNanos, "no fee, no sale")
+	})
+}
+
+// A plan billing lapsed after commerce took the deposit (billing's window
+// closed before it heard of it) is ended with everything paid back.
+func (bts *BusinessTestSuite) TestLayaway_LapseAfterTheDepositIsRefunded() {
+	t := bts.T()
+
+	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
+		ctx, svc := bts.CreateService(t, dep)
+		ctx = bts.sellerCtx(ctx)
+		biz := bts.getBusiness(ctx, svc)
+		shop, variant := bts.layawayShop(ctx, biz)
+		order := bts.layawayOrder(ctx, biz, shop.GetId(), variant.GetId(), "buyer-lapsed")
+		bts.payLayaway(ctx, biz, order.GetId(), layawayDeposit)
+
+		biz.billing.lapse(order.GetId())
+		bts.lookAtLayawaysNow(ctx, svc)
+		_, err := biz.paymentBiz.ReconcilePayments(ctx, "", 0)
+		require.NoError(t, err)
+		ended := bts.storedOrder(ctx, svc, order.GetId())
+		require.Equal(t, int32(commercev1.OrderStatus_ORDER_STATUS_CANCELLED), ended.Status)
+		require.Equal(t, models.LayawayLapsed, ended.LayawayStatus)
+		require.Len(t, ended.Refunds, 1)
+		require.Equal(t, layawayDeposit, ended.Refunds[0].AmountNanos)
+		require.Equal(t, startingStock, bts.variantStock(ctx, biz, variant.GetProductId(), variant.GetId()))
+	})
+}
+
+// Billing receipting a payment at another amount than commerce applied
+// (a late prompt of an earlier attempt paid) puts the order under review.
+func (bts *BusinessTestSuite) TestLayaway_ReceiptAtAnotherAmountIsReviewed() {
+	t := bts.T()
+
+	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
+		ctx, svc := bts.CreateService(t, dep)
+		ctx = bts.sellerCtx(ctx)
+		biz := bts.getBusiness(ctx, svc)
+		shop, variant := bts.layawayShop(ctx, biz)
+		order := bts.layawayOrder(ctx, biz, shop.GetId(), variant.GetId(), "buyer-attempts")
+
+		biz.billing.setPaidAmount(nanosMoney(10_000_000_000))
+		bts.payLayaway(ctx, biz, order.GetId(), layawayDeposit)
+		require.NotEmpty(t, bts.storedOrder(ctx, svc, order.GetId()).PaymentReview)
+	})
+}
+
+// A layaway order not stored after billing created its plan (here, over the
+// guest hold cap) has its plan cancelled, so no invoice is left behind.
+func (bts *BusinessTestSuite) TestLayaway_PlanOfAnOrderNotStoredIsCancelled() {
+	t := bts.T()
+
+	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
+		ctx, svc := bts.CreateService(t, dep)
+		ctx = bts.sellerCtx(ctx)
+		biz := bts.getBusiness(ctx, svc)
+		shop, variant := bts.layawayShop(ctx, biz)
+		dbPool := svc.DatastoreManager().GetPool(ctx, datastore.DefaultPoolName)
+		workMan := svc.WorkManager()
+		capped := business.NewOrderBusiness(ctx,
+			repository.NewOrderRepository(ctx, dbPool, workMan),
+			repository.NewOrderLineRepository(ctx, dbPool, workMan),
+			repository.NewProductVariantRepository(ctx, dbPool, workMan),
+			repository.NewProductRepository(ctx, dbPool, workMan),
+			repository.NewShopRepository(ctx, dbPool, workMan),
+			repository.NewCartRepository(ctx, dbPool, workMan),
+			repository.NewCartLineRepository(ctx, dbPool, workMan),
+			biz.pricingBiz,
+			business.OrderPolicy{PaymentWindow: 30 * time.Minute, GuestUnitsCap: 1},
+			business.WithOrderBilling(biz.orderBilling),
+		)
+		_, err := capped.CreateGuestOrder(ctx, &commercev1.CreateOrderRequest{
+			ShopId: shop.GetId(), ProfileId: "guest-cap", IdempotencyKey: "cap-1",
+			Lines:   []*commercev1.CreateOrderLine{{VariantId: variant.GetId(), Quantity: 2}},
+			Layaway: weekly(4),
+		}, nil)
+		require.Equal(t, connect.CodeResourceExhausted, connect.CodeOf(err))
+		require.Equal(t, 1, biz.billing.callCount("CreateInvoice"))
+		require.Equal(t, 1, biz.billing.callCount("CancelLayaway"), "the orphan plan is cancelled")
+		for _, inv := range biz.billing.invoices {
+			require.Equal(t, models.LayawayCancelled, inv.plan.status)
+		}
+		require.Equal(t, startingStock, bts.variantStock(ctx, biz, variant.GetProductId(), variant.GetId()))
+	})
+}
+
+// A buyer cancelling a plan billing already ended gets the order ended as
+// billing has it.
+func (bts *BusinessTestSuite) TestLayaway_CancelOfAnAlreadyEndedPlan() {
+	t := bts.T()
+
+	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
+		ctx, svc := bts.CreateService(t, dep)
+		ctx = bts.sellerCtx(ctx)
+		biz := bts.getBusiness(ctx, svc)
+		shop, variant := bts.layawayShop(ctx, biz)
+		order := bts.layawayOrder(ctx, biz, shop.GetId(), variant.GetId(), "buyer-ended")
+		bts.payLayaway(ctx, biz, order.GetId(), layawayDeposit)
+		biz.billing.forfeit(order.GetId())
+
+		cancelled, err := biz.paymentBiz.CancelOrder(ctx, order.GetId(), "", false)
+		require.NoError(t, err)
+		require.Equal(t, commercev1.OrderStatus_ORDER_STATUS_CANCELLED, cancelled.GetStatus())
+		require.Equal(t, commercev1.LayawayStatus_LAYAWAY_STATUS_FORFEITED, cancelled.GetLayaway().GetStatus())
+		require.Equal(t, layawayDeposit, moneyOf(cancelled.GetRefunds()[0].GetAmount()))
 	})
 }

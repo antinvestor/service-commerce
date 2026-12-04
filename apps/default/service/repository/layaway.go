@@ -33,18 +33,21 @@ const (
 
 // layawayDueClause selects layaway orders whose plan the reconcile sweep
 // should read from billing: not yet cancelled in commerce, with a plan that
-// is running or that billing ended (so commerce has to end the order too),
-// and whose next look is due.
+// is running or that billing ended (so commerce has to end the order too;
+// a lapsed plan only when commerce took money on it, an unpaid one expires
+// with its payment window), and whose next look is due.
 const layawayDueClause = `layaway AND status <> ? AND billing_invoice_id <> ''
-	AND layaway_status IN ? AND (layaway_check_at IS NULL OR layaway_check_at <= ?)`
+	AND layaway_status IN ? AND (layaway_status <> ? OR amount_paid_nanos > 0)
+	AND (layaway_check_at IS NULL OR layaway_check_at <= ?)`
 
 func layawayDueArgs(now time.Time) []any {
 	return []any{
 		orderStatusCancelled,
 		[]int32{
 			models.LayawayAwaitingDeposit, models.LayawayActive, models.LayawayOverdue,
-			models.LayawayCancelled, models.LayawayForfeited,
+			models.LayawayCancelled, models.LayawayForfeited, models.LayawayLapsed,
 		},
+		models.LayawayLapsed,
 		now,
 	}
 }
@@ -74,7 +77,8 @@ func (r *orderRepository) ListLayawayDue(
 }
 
 // SaveLayawayPlan stores the plan billing reported on order, but only while
-// the stored plan status is still expectedStatus. It reports whether it
+// the stored plan status is still expectedStatus and the read is not older
+// than the stored one. It reports whether it
 // wrote, so of two readers who saw the same change only one acts on it.
 func (r *orderRepository) SaveLayawayPlan(
 	ctx context.Context,
@@ -100,7 +104,10 @@ func (r *orderRepository) SaveLayawayPlan(
 	}
 	result := r.Pool().DB(ctx, false).
 		Model(&models.Order{}).
-		Where("id = ? AND layaway AND layaway_status = ?", order.GetID(), expectedStatus).
+		// Billing's paid amount only grows: a read older than the stored one
+		// (two readers racing) never lands over it.
+		Where("id = ? AND layaway AND layaway_status = ? AND layaway_paid_nanos <= ?",
+			order.GetID(), expectedStatus, order.LayawayPaidNanos).
 		UpdateColumns(updates)
 	if result.Error != nil {
 		return false, fmt.Errorf("save layaway plan: %w", result.Error)

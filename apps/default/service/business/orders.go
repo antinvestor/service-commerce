@@ -277,9 +277,7 @@ func (ob *orderBusiness) createOrder(
 	createErr := ob.orderRepo.CreateWithLinesAndStock(ctx, order, orderLines, opts)
 	if createErr != nil {
 		if order.Layaway {
-			util.Log(ctx).WithError(createErr).WithField("order_id", order.GetID()).
-				WithField("invoice_id", order.BillingInvoiceID).
-				Warn("layaway order not stored; its plan lapses unpaid at the end of the deposit window")
+			ob.abandonLayaway(ctx, order, createErr)
 		}
 		return ob.mapCreateOrderError(ctx, req.GetIdempotencyKey(), requestHash, createErr)
 	}

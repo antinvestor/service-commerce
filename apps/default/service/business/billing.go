@@ -290,6 +290,7 @@ func (b *orderBilling) syncReceipts(
 		}
 		payment.BillingReceiptID = receipt.GetId()
 		payment.BillingPromptID = receipt.GetPromptId()
+		b.checkReceiptedAmount(ctx, order, payment, receipt)
 		if receipt.GetHostedUrl() != "" {
 			urls[payment.Reference] = receipt.GetHostedUrl()
 		}
@@ -592,4 +593,33 @@ func (g *connectBillingGateway) GetLayawayPolicy(ctx context.Context) (*billingv
 		return nil, err
 	}
 	return resp.GetData(), nil
+}
+
+// checkReceiptedAmount puts the order under staff review when billing
+// receipted a layaway checkout payment at another amount than commerce
+// applied. A variable session's amount is the buyer's latest attempt, while
+// billing reads what the payment actually took; when a late prompt from an
+// earlier attempt is the one that paid, the two differ and only staff can
+// settle the plan.
+func (b *orderBilling) checkReceiptedAmount(
+	ctx context.Context,
+	order *models.Order,
+	payment *models.OrderPayment,
+	receipt *billingv1.Receipt,
+) {
+	if !payment.HeldDeposit || receipt.GetAmount() == nil ||
+		payment.Source != int32(commercev1.OrderPaymentSource_ORDER_PAYMENT_SOURCE_CHECKOUT) {
+		return
+	}
+	receipted := moneyNanos(receipt.GetAmount())
+	if receipted == payment.AmountNanos {
+		return
+	}
+	util.Log(ctx).WithField("order_id", order.GetID()).WithField("payment_id", payment.GetID()).
+		WithField("applied_nanos", payment.AmountNanos).WithField("receipted_nanos", receipted).
+		Error("billing receipted a layaway payment at another amount than commerce applied")
+	reason := "billing receipted a layaway payment at another amount than the order applied"
+	if err := b.orderRepo.FlagPaymentReview(ctx, order.GetID(), reason); err != nil {
+		util.Log(ctx).WithError(err).WithField("order_id", order.GetID()).Warn("billing: could not flag the order")
+	}
 }

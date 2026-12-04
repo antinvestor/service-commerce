@@ -302,6 +302,12 @@ func (sb *storefrontBusiness) Checkout(ctx context.Context, slug string, order S
 		return "", orderFailure(ctx, shop.GetID(), err)
 	}
 
+	if plan := placed.GetLayaway(); plan != nil && deposit != nil &&
+		models.MoneyNanos(deposit.GetUnits(), deposit.GetNanos()) <
+			models.MoneyNanos(plan.GetNextMinimum().GetUnits(), plan.GetNextMinimum().GetNanos()) {
+		// The plan's deposit was raised to the minimum: the page suggests it.
+		deposit = nil
+	}
 	result, err := sb.payments.CheckoutOrder(ctx, &commercev1.CheckoutOrderRequest{
 		OrderId:   placed.GetId(),
 		ReturnUrl: StorefrontURL(sb.baseURL, shop.Slug),

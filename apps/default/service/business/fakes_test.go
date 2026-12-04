@@ -555,6 +555,8 @@ type fakeBilling struct {
 	partitions []string
 	// layawayPolicy replaces the default layaway policy when set.
 	layawayPolicy *billingv1.LayawayPolicy
+	// paidAmount, when set, is what checkout payments really took.
+	paidAmount *commonv1.Money
 	// cancelInitiators records who each CancelLayaway was for.
 	cancelInitiators []billingv1.LayawayCancelInitiator
 }
@@ -693,8 +695,9 @@ func (f *fakeBilling) RecordPayment(
 		return nil, connect.NewError(connect.CodeInvalidArgument, "kind is required")
 	}
 	id := "rct_" + strings.ToLower(util.RandomAlphaNumericString(10))
+	amount, receiptAmount := f.receiptedAmount(inv, req, amount)
 	receipt := billingv1.Receipt_builder{
-		Id: id, InvoiceId: inv.id, Kind: req.GetKind(), Amount: req.GetAmount(),
+		Id: id, InvoiceId: inv.id, Kind: req.GetKind(), Amount: receiptAmount,
 		CheckoutSessionRef: req.GetCheckoutSessionRef(), Reference: req.GetReference(), PromptId: promptID,
 		HostedUrl: "https://pay.example/d/" + id,
 	}.Build()

@@ -283,6 +283,12 @@ func paymentTransition(shop *models.Shop, now time.Time) repository.PaymentTrans
 			return append(events,
 				newOrderEvent(shop, order, commercev1.OrderEventType_ORDER_EVENT_TYPE_OVERPAID, payment.AmountNanos))
 		}
+		// A plan billing already ended takes no more money: the order is
+		// about to be ended too, and this payment goes back in full.
+		if order.Layaway && models.LayawayClosed(order.LayawayStatus) {
+			return append(events,
+				newOrderEvent(shop, order, commercev1.OrderEventType_ORDER_EVENT_TYPE_OVERPAID, payment.AmountNanos))
+		}
 
 		if order.Status == int32(commercev1.OrderStatus_ORDER_STATUS_PENDING_PAYMENT) {
 			order.Status = int32(commercev1.OrderStatus_ORDER_STATUS_CONFIRMED)
@@ -349,7 +355,7 @@ func settlementEvents(shop *models.Shop, order *models.Order, before int64, now 
 		paidAt := now
 		order.PaidAt = &paidAt
 	}
-	if order.Layaway && order.LayawayStatus != models.LayawayCompleted {
+	if order.Layaway && models.LayawayRunning(order.LayawayStatus) {
 		// The plan is paid in full: the whole order becomes the shop's
 		// sale the day it completes.
 		order.LayawayStatus = models.LayawayCompleted

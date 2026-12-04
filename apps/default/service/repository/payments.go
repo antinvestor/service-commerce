@@ -107,7 +107,7 @@ func (r *orderRepository) applyPaymentOnce(
 
 		readVersion := order.Version
 		readLayawayStatus := order.LayawayStatus
-		cancelled := order.Status == orderStatusCancelled
+		cancelled := owesNothing(order)
 		before := order.AmountPaidNanos
 		order.AmountPaidNanos += payment.AmountNanos
 		events = transition(order, &payment)
@@ -132,7 +132,10 @@ func (r *orderRepository) applyPaymentOnce(
 
 		updates := paymentUpdates(order, readLayawayStatus)
 		result := tx.Model(&models.Order{}).
-			Where("id = ? AND version = ?", orderID, readVersion).
+			// The plan status is checked too: a status read from billing
+			// meanwhile (which does not move the version) is never
+			// overwritten by a payment decided against an older one.
+			Where("id = ? AND version = ? AND layaway_status = ?", orderID, readVersion, readLayawayStatus).
 			UpdateColumns(updates)
 		if result.Error != nil {
 			return fmt.Errorf("update order payment state: %w", result.Error)
@@ -178,6 +181,13 @@ func paymentUpdates(order *models.Order, readLayawayStatus int32) map[string]any
 		updates[columnLayawayRecogniseNanos] = order.LayawayRecogniseNanos
 	}
 	return updates
+}
+
+// owesNothing reports whether order takes no more money: it is cancelled,
+// or its layaway plan billing already ended. All of a payment then goes
+// back.
+func owesNothing(order *models.Order) bool {
+	return order.Status == orderStatusCancelled || (order.Layaway && models.LayawayClosed(order.LayawayStatus))
 }
 
 // excessOf is the part of a payment that takes the amount paid past total,

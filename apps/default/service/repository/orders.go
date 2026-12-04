@@ -320,9 +320,11 @@ type CancelPlan struct {
 	// MarkOverdue records that the balance deadline passed.
 	MarkOverdue bool
 	// LayawayStatus, when set, is the order's layaway plan status after the
-	// cancellation. LayawayRecogniseNanos, when positive, is what of the
-	// plan's deposits becomes the shop's sales (the cancellation fee).
+	// cancellation. With LayawayRecognise, LayawayRecogniseNanos replaces
+	// what of the plan's deposits becomes the shop's sales (the
+	// cancellation fee, possibly zero).
 	LayawayStatus         int32
+	LayawayRecognise      bool
 	LayawayRecogniseNanos int64
 	// Refund, when set, is raised in the same transaction: money the buyer
 	// paid towards the order, owed back now that it is cancelled.
@@ -416,8 +418,12 @@ func writeCancel(tx *gorm.DB, order *models.Order, decided *CancelPlan, cancelle
 	if decided.LayawayStatus != 0 {
 		updates[columnLayawayStatus] = decided.LayawayStatus
 	}
-	if decided.LayawayRecogniseNanos > 0 {
-		updates[columnLayawayRecogniseAt] = cancelledAt
+	if decided.LayawayRecognise {
+		var at *time.Time
+		if decided.LayawayRecogniseNanos > 0 {
+			at = &cancelledAt
+		}
+		updates[columnLayawayRecogniseAt] = at
 		updates[columnLayawayRecogniseNanos] = decided.LayawayRecogniseNanos
 	}
 	result := tx.Model(&models.Order{}).

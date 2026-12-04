@@ -51,6 +51,12 @@ func LayawayEnded(status int32) bool {
 	return status == LayawayCancelled || status == LayawayForfeited
 }
 
+// LayawayClosed reports whether a plan in status no longer takes money:
+// it ended early or lapsed. A payment that lands anyway is owed back.
+func LayawayClosed(status int32) bool {
+	return LayawayEnded(status) || status == LayawayLapsed
+}
+
 // LayawayOffer is the stored form of commercev1.LayawayOffer.
 type LayawayOffer struct {
 	Enabled           bool    `json:"enabled,omitempty"`

@@ -314,3 +314,34 @@ func (r *recordingNotifier) LayawayMissed(_ context.Context, _ *models.Shop, o *
 func (r *recordingNotifier) LayawayEnded(_ context.Context, _ *models.Shop, o *models.Order, _ string) {
 	r.record("layaway_ended", o)
 }
+
+// lapse voids an order's plan as billing does when its deposit window ends
+// before it heard of a payment.
+func (f *fakeBilling) lapse(orderID string) {
+	inv := f.invoiceOf(orderID)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	inv.plan.status = models.LayawayLapsed
+}
+
+// receiptedAmount is what billing receipts: what the payment really took
+// when set, else the amount found.
+func (f *fakeBilling) receiptedAmount(
+	inv *fakeInvoice,
+	req *billingv1.RecordPaymentRequest,
+	amount int64,
+) (int64, *commonv1.Money) {
+	if f.paidAmount != nil && req.GetKind() == billingv1.ReceiptKind_RECEIPT_KIND_PAYMENT {
+		return nanosOf(f.paidAmount), f.paidAmount
+	}
+	if req.GetAmount() != nil {
+		return amount, req.GetAmount()
+	}
+	return amount, models.MoneyFromNanos(inv.req.GetCurrency(), amount)
+}
+
+func (f *fakeBilling) setPaidAmount(m *commonv1.Money) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.paidAmount = m
+}

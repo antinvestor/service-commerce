@@ -297,9 +297,12 @@ type LedgerItems struct {
 	// Orders are orders paid in full before payments were recorded one by
 	// one; their total is booked.
 	Orders []*models.Order
-	// Refunds are confirmed refunds of money booked as a sale; they are
-	// reversed.
+	// Refunds are confirmed refunds of money booked as a sale, which are
+	// reversed, and of layaway deposits, which never were sales.
 	Refunds []*models.OrderRefund
+	// Recognitions are layaway orders whose deposits (all of them once the
+	// plan completed, the fee once it ended early) became sales.
+	Recognitions []*models.Order
 }
 
 // ClaimLedgerItems stamps transactionID on every payment, legacy paid order
@@ -338,6 +341,10 @@ func (r *orderRepository) ClaimLedgerItems(
 			Order("confirmed_at ASC").Find(&items.Refunds).Error; err != nil {
 			return fmt.Errorf("load claimed refunds: %w", err)
 		}
+		if err = tx.Where("shop_id = ? AND layaway_ledger_txn = ?", shopID, transactionID).
+			Order("layaway_recognise_at ASC").Find(&items.Recognitions).Error; err != nil {
+			return fmt.Errorf("load claimed layaway sales: %w", err)
+		}
 		return nil
 	})
 	if err != nil {
@@ -358,7 +365,8 @@ func countLedgerItems(tx *gorm.DB, shopID, transactionID string) (int64, error) 
 	}
 	var n int64
 	if err := tx.Model(&models.Order{}).
-		Where("shop_id = ? AND ledger_transaction_id = ? AND amount_paid_nanos = 0", shopID, transactionID).
+		Where("shop_id = ? AND ((ledger_transaction_id = ? AND amount_paid_nanos = 0) OR layaway_ledger_txn = ?)",
+			shopID, transactionID, transactionID).
 		Count(&n).Error; err != nil {
 		return 0, fmt.Errorf("count claimed ledger orders: %w", err)
 	}
@@ -379,10 +387,16 @@ func stampLedgerItems(tx *gorm.DB, shopID string, to time.Time, transactionID st
 		return fmt.Errorf("claim paid orders: %w", err)
 	}
 	if err := tx.Model(&models.OrderRefund{}).
-		Where("shop_id = ? AND ledger_transaction_id = '' AND reverses_sale AND status = ? AND confirmed_at < ?",
+		Where("shop_id = ? AND ledger_transaction_id = '' AND (reverses_sale OR held_deposit) "+
+			"AND status = ? AND confirmed_at < ?",
 			shopID, models.RefundConfirmed, to).
 		UpdateColumn("ledger_transaction_id", transactionID).Error; err != nil {
 		return fmt.Errorf("claim refunds: %w", err)
+	}
+	if err := tx.Model(&models.Order{}).
+		Where("shop_id = ? AND layaway AND layaway_ledger_txn = '' AND layaway_recognise_at < ?", shopID, to).
+		UpdateColumn("layaway_ledger_txn", transactionID).Error; err != nil {
+		return fmt.Errorf("claim layaway sales: %w", err)
 	}
 	return nil
 }

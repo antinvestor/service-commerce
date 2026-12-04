@@ -44,6 +44,16 @@ type BillingGateway interface {
 	CreateInvoice(ctx context.Context, req *billingv1.CreateInvoiceRequest) (*billingv1.Invoice, error)
 	RecordPayment(ctx context.Context, req *billingv1.RecordPaymentRequest) (*billingv1.Receipt, error)
 	IssueCreditNote(ctx context.Context, req *billingv1.IssueCreditNoteRequest) (*billingv1.CreditNote, error)
+	// GetInvoice reads an invoice, with its layaway plan when it has one.
+	GetInvoice(ctx context.Context, id string) (*billingv1.Invoice, error)
+	// QuoteLayaway builds the schedule a layaway sale of total would get,
+	// without creating anything.
+	QuoteLayaway(ctx context.Context, req *billingv1.QuoteLayawayRequest) (*billingv1.QuoteLayawayResponse, error)
+	// CancelLayaway ends a running plan: billing credits the unpaid part and
+	// flags what was paid, less any fee, for refund.
+	CancelLayaway(ctx context.Context, req *billingv1.CancelLayawayRequest) (*billingv1.Invoice, error)
+	// GetLayawayPolicy reads the calling partition's layaway policy.
+	GetLayawayPolicy(ctx context.Context) (*billingv1.LayawayPolicy, error)
 }
 
 // OrderBilling keeps an order's billing documents in step with the order.
@@ -55,6 +65,8 @@ type OrderBilling interface {
 	// SyncDue syncs the orders whose next attempt is due and reports how
 	// many it looked at.
 	SyncDue(ctx context.Context, shopID string, now time.Time, limit int) int
+
+	LayawayBilling
 }
 
 // BillingResult is what the buyer may be shown after a sync.
@@ -288,7 +300,9 @@ func (b *orderBilling) syncReceipts(
 // Refunds of money the order did not owe have no invoice line to credit.
 func (b *orderBilling) syncRefunds(ctx, billingCtx context.Context, order *models.Order, run *billingRun) {
 	for _, refund := range order.Refunds {
-		if refund.Status != models.RefundConfirmed || !refund.ReversesSale || refund.BillingCreditNoteID != "" {
+		// A layaway plan's deposits paid back are credited like a sale refund.
+		credited := refund.ReversesSale || refund.HeldDeposit
+		if refund.Status != models.RefundConfirmed || !credited || refund.BillingCreditNoteID != "" {
 			continue
 		}
 		paid, pending := refundedReceipt(order)
@@ -345,8 +359,12 @@ func refundedReceipt(order *models.Order) (*models.OrderPayment, bool) {
 // syncCancellation credits, on a cancelled order, what was never collected:
 // the invoice then charges only what was paid, which its refund credit
 // notes return.
+//
+// A layaway order never gets one: billing credits the unpaid part of a plan
+// itself when it is cancelled, forfeited or lapses.
 func (b *orderBilling) syncCancellation(ctx, billingCtx context.Context, order *models.Order, run *billingRun) {
-	if order.Status != int32(commercev1.OrderStatus_ORDER_STATUS_CANCELLED) || order.BillingCancelNoteID != "" {
+	if order.Layaway || order.Status != int32(commercev1.OrderStatus_ORDER_STATUS_CANCELLED) ||
+		order.BillingCancelNoteID != "" {
 		return
 	}
 	var salePaid int64
@@ -472,6 +490,13 @@ type billingClient interface {
 		context.Context,
 		*billingv1.IssueCreditNoteRequest,
 	) (*billingv1.IssueCreditNoteResponse, error)
+	GetInvoice(context.Context, *billingv1.GetInvoiceRequest) (*billingv1.GetInvoiceResponse, error)
+	QuoteLayaway(context.Context, *billingv1.QuoteLayawayRequest) (*billingv1.QuoteLayawayResponse, error)
+	CancelLayaway(context.Context, *billingv1.CancelLayawayRequest) (*billingv1.CancelLayawayResponse, error)
+	GetLayawayPolicy(
+		context.Context,
+		*billingv1.GetLayawayPolicyRequest,
+	) (*billingv1.GetLayawayPolicyResponse, error)
 }
 
 type connectBillingGateway struct {
@@ -525,6 +550,46 @@ func (g *connectBillingGateway) IssueCreditNote(
 	}
 	if resp.GetData().GetId() == "" {
 		return nil, errors.New("billing returned no credit note")
+	}
+	return resp.GetData(), nil
+}
+
+func (g *connectBillingGateway) GetInvoice(ctx context.Context, id string) (*billingv1.Invoice, error) {
+	resp, err := g.cli.GetInvoice(ctx, billingv1.GetInvoiceRequest_builder{Id: id}.Build())
+	if err != nil {
+		return nil, err
+	}
+	if resp.GetData().GetId() == "" {
+		return nil, errors.New("billing returned no invoice")
+	}
+	return resp.GetData(), nil
+}
+
+func (g *connectBillingGateway) QuoteLayaway(
+	ctx context.Context,
+	req *billingv1.QuoteLayawayRequest,
+) (*billingv1.QuoteLayawayResponse, error) {
+	return g.cli.QuoteLayaway(ctx, req)
+}
+
+func (g *connectBillingGateway) CancelLayaway(
+	ctx context.Context,
+	req *billingv1.CancelLayawayRequest,
+) (*billingv1.Invoice, error) {
+	resp, err := g.cli.CancelLayaway(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	if resp.GetData().GetId() == "" {
+		return nil, errors.New("billing returned no invoice")
+	}
+	return resp.GetData(), nil
+}
+
+func (g *connectBillingGateway) GetLayawayPolicy(ctx context.Context) (*billingv1.LayawayPolicy, error) {
+	resp, err := g.cli.GetLayawayPolicy(ctx, &billingv1.GetLayawayPolicyRequest{})
+	if err != nil {
+		return nil, err
 	}
 	return resp.GetData(), nil
 }

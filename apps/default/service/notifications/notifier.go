@@ -52,6 +52,14 @@ type Notifier interface {
 	PaymentThresholdReached(ctx context.Context, shop *models.Shop, order *models.Order, threshold int32)
 	// BalanceOverdue tells both sides the balance deadline passed.
 	BalanceOverdue(ctx context.Context, shop *models.Shop, order *models.Order)
+	// LayawayReminder reminds the buyer a layaway payment falls due soon.
+	LayawayReminder(ctx context.Context, shop *models.Shop, order *models.Order)
+	// LayawayMissed tells the buyer a layaway payment was missed and how
+	// long grace lasts.
+	LayawayMissed(ctx context.Context, shop *models.Shop, order *models.Order)
+	// LayawayEnded tells the buyer their plan was cancelled or forfeited and
+	// what is refunded, and the seller that the order was cancelled.
+	LayawayEnded(ctx context.Context, shop *models.Shop, order *models.Order, reason string)
 }
 
 // notifier sends through a notification.Sender.
@@ -75,6 +83,7 @@ func (n *notifier) OrderPlaced(ctx context.Context, shop *models.Shop, order *mo
 	vars := orderVars(shop, order)
 	vars[messages.VarCheckoutURL] = order.CheckoutURL
 	vars[messages.VarInvoiceURL] = order.BillingInvoiceURL
+	layawayVars(order, vars)
 	n.toBuyer(ctx, messages.OrderPlacedBuyer, typeOrder, order, vars, notificationv1.PRIORITY_HIGH)
 	n.toSeller(ctx, messages.OrderPlacedSeller, typeOrder, shop, vars, notificationv1.PRIORITY_LOW)
 }
@@ -87,6 +96,7 @@ func (n *notifier) OrderPaid(
 ) {
 	vars := orderVars(shop, order)
 	vars[messages.VarReceiptURL] = receiptURL(payment)
+	layawayVars(order, vars)
 	n.toBuyer(ctx, messages.OrderPaidBuyer, typeOrder, order, vars, notificationv1.PRIORITY_HIGH)
 	n.toSeller(ctx, messages.OrderPaidSeller, typeOrder, shop, vars, notificationv1.PRIORITY_HIGH)
 }
@@ -139,6 +149,7 @@ func (n *notifier) InstalmentReceived(
 	vars := balanceVars(shop, order)
 	vars[messages.VarPaymentAmount] = formatNanos(payment.AmountNanos)
 	vars[messages.VarReceiptURL] = receiptURL(payment)
+	layawayVars(order, vars)
 	n.toBuyer(ctx, messages.InstalmentReceivedBuyer, typeOrder, order, vars, notificationv1.PRIORITY_HIGH)
 	n.toSeller(ctx, messages.InstalmentReceivedSeller, typeOrder, shop, vars, notificationv1.PRIORITY_LOW)
 }
@@ -158,6 +169,80 @@ func (n *notifier) BalanceOverdue(ctx context.Context, shop *models.Shop, order 
 	vars := balanceVars(shop, order)
 	n.toBuyer(ctx, messages.BalanceOverdueBuyer, typeOrder, order, vars, notificationv1.PRIORITY_HIGH)
 	n.toSeller(ctx, messages.BalanceOverdueSeller, typeOrder, shop, vars, notificationv1.PRIORITY_HIGH)
+}
+
+func (n *notifier) LayawayReminder(ctx context.Context, shop *models.Shop, order *models.Order) {
+	vars := orderVars(shop, order)
+	layawayVars(order, vars)
+	n.toBuyer(ctx, messages.LayawayReminderBuyer, typeOrder, order, vars, notificationv1.PRIORITY_HIGH)
+}
+
+func (n *notifier) LayawayMissed(ctx context.Context, shop *models.Shop, order *models.Order) {
+	vars := orderVars(shop, order)
+	layawayVars(order, vars)
+	vars[messages.VarGraceEnds] = ""
+	if order.LayawayGraceEndsAt != nil {
+		vars[messages.VarGraceEnds] = order.LayawayGraceEndsAt.Format("2 Jan 2006")
+	}
+	n.toBuyer(ctx, messages.LayawayMissedBuyer, typeOrder, order, vars, notificationv1.PRIORITY_HIGH)
+}
+
+func (n *notifier) LayawayEnded(ctx context.Context, shop *models.Shop, order *models.Order, reason string) {
+	vars := orderVars(shop, order)
+	vars[messages.VarReason] = reason
+	vars[messages.VarRefundDue] = formatNanos(order.LayawayRefundDueNanos)
+	vars[messages.VarFee] = ""
+	if order.LayawayFeeNanos > 0 {
+		vars[messages.VarFee] = formatNanos(order.LayawayFeeNanos)
+	}
+	n.toBuyer(ctx, messages.LayawayEndedBuyer, typeOrder, order, vars, notificationv1.PRIORITY_HIGH)
+	n.toSeller(ctx, messages.OrderCancelledSeller, typeOrder, shop, vars, notificationv1.PRIORITY_LOW)
+}
+
+// layawayVars adds a layaway order's progress line and schedule link;
+// both are empty for any other order.
+func layawayVars(order *models.Order, vars map[string]any) {
+	vars[messages.VarLayawayProgress] = ""
+	vars[messages.VarScheduleURL] = ""
+	if !order.Layaway {
+		return
+	}
+	vars[messages.VarLayawayProgress] = LayawayProgress(order)
+	vars[messages.VarScheduleURL] = order.BillingInvoiceURL
+}
+
+// LayawayProgress is a plan in one line: "KES 6,000 of 12,000 paid · next
+// KES 3,000 due 18 Dec".
+func LayawayProgress(order *models.Order) string {
+	ccy := order.TotalCurrency
+	line := fmt.Sprintf("%s %s of %s paid", ccy, HumanAmount(order.LayawayPaidNanos),
+		HumanAmount(order.TotalNanosValue()))
+	if order.LayawayStatus == models.LayawayCompleted {
+		return line + " · paid in full"
+	}
+	if order.LayawayNextDueAt != nil && order.LayawayNextMinimumNanos > 0 {
+		line += fmt.Sprintf(" · next %s %s due %s", ccy, HumanAmount(order.LayawayNextMinimumNanos),
+			order.LayawayNextDueAt.Format("2 Jan"))
+	}
+	return line
+}
+
+// HumanAmount renders nanos with thousands separators, and cents only when
+// there are any: 6000 is "6,000", 2666.67 is "2,666.67".
+func HumanAmount(nanos int64) string {
+	sign := ""
+	if nanos < 0 {
+		sign, nanos = "-", -nanos
+	}
+	cents := (nanos + 5_000_000) / 10_000_000 //nolint:mnd // round to cents
+	whole := strconv.FormatInt(cents/100, 10)  //nolint:mnd // cents
+	for i := len(whole) - 3; i > 0; i -= 3 {   //nolint:mnd // thousands
+		whole = whole[:i] + "," + whole[i:]
+	}
+	if rest := cents % 100; rest != 0 { //nolint:mnd // cents
+		return fmt.Sprintf("%s%s.%02d", sign, whole, rest)
+	}
+	return sign + whole
 }
 
 // balanceVars adds what has been paid and what remains to orderVars.

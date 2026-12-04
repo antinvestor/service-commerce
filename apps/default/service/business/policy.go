@@ -57,6 +57,44 @@ func validatePaymentPolicy(p *commercev1.PaymentPolicy) error {
 				"signal thresholds must be between 1 and 100")
 		}
 	}
+	return validateLayawayOffer(p.GetLayaway())
+}
+
+// Layaway offer limits (commercev1.LayawayOffer validation).
+const (
+	layawayMaxFrequencies       = 3
+	layawayMaxInstalmentOptions = 8
+	layawayMinInstalments       = 2
+	layawayMaxInstalments       = 24
+)
+
+func validateLayawayOffer(o *commercev1.LayawayOffer) error {
+	if o == nil {
+		return nil
+	}
+	if len(o.GetFrequencies()) > layawayMaxFrequencies {
+		return connect.NewError(connect.CodeInvalidArgument, "layaway offers at most 3 frequencies")
+	}
+	seen := map[commercev1.LayawayFrequency]bool{}
+	for _, f := range o.GetFrequencies() {
+		if f <= commercev1.LayawayFrequency_LAYAWAY_FREQUENCY_UNSPECIFIED ||
+			f > commercev1.LayawayFrequency_LAYAWAY_FREQUENCY_MONTHLY || seen[f] {
+			return connect.NewError(connect.CodeInvalidArgument,
+				"layaway frequencies must be weekly, fortnightly or monthly, each once")
+		}
+		seen[f] = true
+	}
+	if len(o.GetInstalmentOptions()) > layawayMaxInstalmentOptions {
+		return connect.NewError(connect.CodeInvalidArgument, "layaway offers at most 8 instalment options")
+	}
+	counts := map[int32]bool{}
+	for _, n := range o.GetInstalmentOptions() {
+		if n < layawayMinInstalments || n > layawayMaxInstalments || counts[n] {
+			return connect.NewError(connect.CodeInvalidArgument,
+				"layaway instalment options must be between 2 and 24, each once")
+		}
+		counts[n] = true
+	}
 	return nil
 }
 
@@ -87,7 +125,75 @@ func mergePolicies(policies []*models.PaymentPolicy) *models.PaymentPolicy {
 	}
 	slices.Sort(merged.SignalThresholds)
 	merged.SignalThresholds = slices.Compact(merged.SignalThresholds)
+	merged.Layaway = mergeLayaway(policies)
 	return merged
+}
+
+// mergeLayaway folds the lines' layaway offers into the strictest: offered
+// only if every line offers it, with the lists intersected (an empty list
+// offers everything) and flexible plans only if every line allows them.
+// Two non-empty lists that share nothing mean no layaway.
+func mergeLayaway(policies []*models.PaymentPolicy) *models.LayawayOffer {
+	var merged *models.LayawayOffer
+	for _, p := range policies {
+		if p == nil || p.Layaway == nil || !p.Layaway.Enabled {
+			return nil
+		}
+		offer := p.Layaway
+		if merged == nil {
+			merged = &models.LayawayOffer{
+				Enabled:           true,
+				Frequencies:       slices.Clone(offer.Frequencies),
+				InstalmentOptions: slices.Clone(offer.InstalmentOptions),
+				AllowFlexible:     offer.AllowFlexible,
+			}
+			continue
+		}
+		var ok bool
+		if merged.Frequencies, ok = intersectOffered(merged.Frequencies, offer.Frequencies); !ok {
+			return nil
+		}
+		if merged.InstalmentOptions, ok = intersectOffered(merged.InstalmentOptions, offer.InstalmentOptions); !ok {
+			return nil
+		}
+		merged.AllowFlexible = merged.AllowFlexible && offer.AllowFlexible
+	}
+	return merged
+}
+
+// intersectOffered intersects two offered lists where empty means "any".
+// It reports false when both are non-empty and share nothing.
+func intersectOffered(a, b []int32) ([]int32, bool) {
+	switch {
+	case len(a) == 0:
+		return slices.Clone(b), true
+	case len(b) == 0:
+		return a, true
+	}
+	var both []int32
+	for _, v := range a {
+		if slices.Contains(b, v) {
+			both = append(both, v)
+		}
+	}
+	return both, len(both) > 0
+}
+
+// layawaySnapshot is the payment policy a layaway order is held to: it is
+// paid in instalments, never released before it is paid in full, and its
+// timing is the billing plan's, so commerce's own deadline and overdue
+// cancellation do not apply.
+func layawaySnapshot(p *models.PaymentPolicy) *models.PaymentPolicy {
+	snapshot := &models.PaymentPolicy{}
+	if p != nil {
+		copied := *p
+		snapshot = &copied
+	}
+	snapshot.AllowInstalments = true
+	snapshot.FulfilAtPercent = 0 // all of it
+	snapshot.CancelWhenOverdue = false
+	snapshot.BalanceDueDays = 0
+	return snapshot
 }
 
 // fulfilMark is the paid share needed before fulfilment; 0 means all.
@@ -242,6 +348,14 @@ func settlementEvents(shop *models.Shop, order *models.Order, before int64, now 
 	if order.PaidAt == nil {
 		paidAt := now
 		order.PaidAt = &paidAt
+	}
+	if order.Layaway && order.LayawayStatus != models.LayawayCompleted {
+		// The plan is paid in full: the whole order becomes the shop's
+		// sale the day it completes.
+		order.LayawayStatus = models.LayawayCompleted
+		recognised := now
+		order.LayawayRecogniseAt = &recognised
+		order.LayawayRecogniseNanos = total
 	}
 	var events []*models.OrderEvent
 	if before < total {

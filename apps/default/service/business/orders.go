@@ -40,6 +40,8 @@ import (
 type OrderPage struct {
 	Orders   []*commercev1.Order
 	NextPage string
+	// LayawayTotals sum every matching order when a layaway filter is set.
+	LayawayTotals *commercev1.LayawayTotals
 }
 
 // OrderPolicy carries the deployment knobs order creation depends on.
@@ -85,6 +87,12 @@ type OrderBusiness interface {
 	ListOrders(ctx context.Context, req *commercev1.ListOrdersRequest) (*OrderPage, error)
 	// ListOrdersForProfile pages a buyer's own orders across shops.
 	ListOrdersForProfile(ctx context.Context, profileID string, req *commercev1.ListOrdersRequest) (*OrderPage, error)
+	// QuoteOrderLayaway previews the layaway plan a cart, or lines, would
+	// get from the shop. It creates nothing.
+	QuoteOrderLayaway(
+		ctx context.Context,
+		req *commercev1.QuoteOrderLayawayRequest,
+	) (*commercev1.QuoteOrderLayawayResponse, error)
 }
 
 func NewOrderBusiness(
@@ -254,9 +262,15 @@ func (ob *orderBusiness) createOrder(
 		BillingDirty: ob.billing != nil,
 	}
 
-	// A deposit the order's policy refuses is reported before any stock is
-	// held, so the buyer can correct it and send the same order again.
-	if placement.deposit != nil {
+	// A layaway order's plan is created by billing before the order is
+	// stored, so billing being down leaves no order holding stock.
+	if req.GetLayaway() != nil {
+		if err = ob.placeLayaway(ctx, shop, order, orderLines, req.GetLayaway()); err != nil {
+			return nil, err
+		}
+	} else if placement.deposit != nil {
+		// A deposit the order's policy refuses is reported before any stock
+		// is held, so the buyer can correct it and send the same order again.
 		if _, depositErr := requestedInstalment(order, placement.deposit); depositErr != nil {
 			return nil, depositRefused(depositErr)
 		}
@@ -269,11 +283,17 @@ func (ob *orderBusiness) createOrder(
 	if placement.guest {
 		opts.GuestUnitsCap = ob.policy.GuestUnitsCap
 	}
+	order.Lines = nil // stored by CreateWithLinesAndStock
 	createErr := ob.orderRepo.CreateWithLinesAndStock(ctx, order, orderLines, opts)
 	if createErr != nil {
+		if order.Layaway {
+			util.Log(ctx).WithError(createErr).WithField("order_id", order.GetID()).
+				WithField("invoice_id", order.BillingInvoiceID).
+				Warn("layaway order not stored; its plan lapses unpaid at the end of the deposit window")
+		}
 		return ob.mapCreateOrderError(ctx, req.GetIdempotencyKey(), requestHash, createErr)
 	}
-	if ob.billing != nil {
+	if ob.billing != nil && !order.Layaway {
 		// Best effort: an invoice billing cannot take now is sent by the
 		// reconcile sweep.
 		ob.billing.Sync(ctx, order.GetID())
@@ -387,6 +407,7 @@ func (ob *orderBusiness) CreateOrderFromCart(
 		ContactId: contactID,
 		AddressId: req.GetAddressId(),
 		Lines:     createLines,
+		Layaway:   req.GetLayaway(),
 		// One cart converts to at most one order.
 		IdempotencyKey: "cart:" + cart.GetID(),
 	}
@@ -414,11 +435,18 @@ func (ob *orderBusiness) ListOrders(
 	if err != nil {
 		return nil, err
 	}
-	orders, next, err := ob.orderRepo.ListByShopID(ctx, req.GetShopId(), orderStatusFilter(req), page)
+	filter := orderStatusFilter(req)
+	orders, next, err := ob.orderRepo.ListByShopID(ctx, req.GetShopId(), filter, page)
 	if err != nil {
 		return nil, data.ErrorConvertToAPI(err)
 	}
-	return toOrderPage(orders, next), nil
+	result := toOrderPage(orders, next)
+	if layawayFiltered(req) {
+		if result.LayawayTotals, err = ob.layawayTotals(ctx, req.GetShopId(), filter); err != nil {
+			return nil, err
+		}
+	}
+	return result, nil
 }
 
 func (ob *orderBusiness) ListOrdersForProfile(
@@ -451,7 +479,22 @@ func orderStatusFilter(req *commercev1.ListOrdersRequest) repository.OrderStatus
 	for _, s := range req.GetPaymentStatuses() {
 		filter.PaymentStatuses = append(filter.PaymentStatuses, int32(s))
 	}
+	filter.Layaway.Only = req.GetLayawayOnly()
+	for _, s := range req.GetLayawayStatuses() {
+		filter.Layaway.Statuses = append(filter.Layaway.Statuses, int32(s))
+	}
+	if due := req.GetLayawayDueBefore(); due != nil && due.IsValid() {
+		before := due.AsTime()
+		filter.Layaway.DueBefore = &before
+	}
+	filter.Layaway.RefundPending = req.GetLayawayRefundPending()
 	return filter
+}
+
+// layawayFiltered reports whether the request asks for layaway plans.
+func layawayFiltered(req *commercev1.ListOrdersRequest) bool {
+	return req.GetLayawayOnly() || len(req.GetLayawayStatuses()) > 0 ||
+		req.GetLayawayDueBefore() != nil || req.GetLayawayRefundPending()
 }
 
 func toOrderPage(orders []*models.Order, next *repository.PageKey) *OrderPage {
@@ -606,9 +649,16 @@ func sellable(line *commercev1.CreateOrderLine, variant *models.ProductVariant, 
 func orderPolicy(shop *models.Shop, productPolicies []*models.PaymentPolicy) *models.PaymentPolicy {
 	lines := make([]*models.PaymentPolicy, len(productPolicies))
 	for i, p := range productPolicies {
-		lines[i] = p
-		if p == nil {
+		switch {
+		case p == nil:
 			lines[i] = shop.PaymentPolicy
+		case p.Layaway == nil && shop.PaymentPolicy != nil && shop.PaymentPolicy.Layaway != nil:
+			// An override without a layaway offer inherits the shop's.
+			inherited := *p
+			inherited.Layaway = shop.PaymentPolicy.Layaway
+			lines[i] = &inherited
+		default:
+			lines[i] = p
 		}
 	}
 	return mergePolicies(lines)
@@ -622,10 +672,19 @@ func orderRequestHash(req *commercev1.CreateOrderRequest) string {
 		parts = append(parts, fmt.Sprintf("%s:%d", l.GetVariantId(), l.GetQuantity()))
 	}
 	sort.Strings(parts)
-	payload := strings.Join([]string{
+	fields := []string{
 		req.GetShopId(), req.GetProfileId(), req.GetContactId(), req.GetAddressId(),
 		strings.Join(parts, ","),
-	}, "|")
+	}
+	// The plan chosen is part of the order; orders without one keep the
+	// fingerprint they always had.
+	if choice := req.GetLayaway(); choice != nil {
+		deposit := choice.GetDeposit()
+		fields = append(fields, fmt.Sprintf("layaway:%d:%d:%s:%d:%d:%t",
+			choice.GetFrequency(), choice.GetInstalments(), strings.ToUpper(deposit.GetCurrencyCode()),
+			deposit.GetUnits(), deposit.GetNanos(), choice.GetFlexible()))
+	}
+	payload := strings.Join(fields, "|")
 	sum := sha256.Sum256([]byte(payload))
 	return hex.EncodeToString(sum[:])
 }

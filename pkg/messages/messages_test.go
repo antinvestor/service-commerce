@@ -64,8 +64,9 @@ func TestEveryTemplateNameIsRegistered(t *testing.T) {
 		messages.OrderShipped, messages.OrderDelivered, messages.LedgerDayPosted,
 		messages.InstalmentReceivedBuyer, messages.InstalmentReceivedSeller, messages.PaymentThresholdSeller,
 		messages.BalanceOverdueBuyer, messages.BalanceOverdueSeller,
+		messages.LayawayReminderBuyer, messages.LayawayMissedBuyer, messages.LayawayEndedBuyer,
 	} {
 		require.True(t, reg.Has(name), name)
 	}
-	require.Len(t, reg.Names(), 15, "a new template needs a constant and a line here")
+	require.Len(t, reg.Names(), 18, "a new template needs a constant and a line here")
 }

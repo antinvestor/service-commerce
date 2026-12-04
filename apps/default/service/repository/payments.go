@@ -101,8 +101,12 @@ func (r *orderRepository) applyPaymentOnce(
 		payment.ShopID = order.ShopID
 		// The payment belongs to the order's tenant, whoever applies it.
 		payment.CopyPartitionInfo(&order.BaseModel)
+		// Money towards a layaway plan is the buyer's deposit until the plan
+		// completes.
+		payment.HeldDeposit = order.Layaway
 
 		readVersion := order.Version
+		readLayawayStatus := order.LayawayStatus
 		cancelled := order.Status == orderStatusCancelled
 		before := order.AmountPaidNanos
 		order.AmountPaidNanos += payment.AmountNanos
@@ -126,23 +130,32 @@ func (r *orderRepository) applyPaymentOnce(
 			}
 		}
 
+		updates := map[string]any{
+			columnStatus:            order.Status,
+			"payment_status":        order.PaymentStatus,
+			columnPaymentID:         order.PaymentID,
+			"paid_at":               order.PaidAt,
+			"payment_due_at":        order.PaymentDueAt,
+			"balance_due_at":        order.BalanceDueAt,
+			"amount_paid_nanos":     order.AmountPaidNanos,
+			columnNextReconcileAt:   nil,
+			columnReconcileAttempts: 0,
+			columnBillingDirty:      markBillingDirty(),
+			columnBillingNextAt:     nil,
+			columnVersion:           order.Version,
+			columnModifiedAt:        time.Now(),
+		}
+		// A plan's status is billing's; it is written here only when the
+		// payment completed the plan, so a status read from billing
+		// meanwhile is not overwritten with a stale one.
+		if order.LayawayStatus != readLayawayStatus {
+			updates[columnLayawayStatus] = order.LayawayStatus
+			updates[columnLayawayRecogniseAt] = order.LayawayRecogniseAt
+			updates[columnLayawayRecogniseNanos] = order.LayawayRecogniseNanos
+		}
 		result := tx.Model(&models.Order{}).
 			Where("id = ? AND version = ?", orderID, readVersion).
-			UpdateColumns(map[string]any{
-				columnStatus:            order.Status,
-				"payment_status":        order.PaymentStatus,
-				columnPaymentID:         order.PaymentID,
-				"paid_at":               order.PaidAt,
-				"payment_due_at":        order.PaymentDueAt,
-				"balance_due_at":        order.BalanceDueAt,
-				"amount_paid_nanos":     order.AmountPaidNanos,
-				columnNextReconcileAt:   nil,
-				columnReconcileAttempts: 0,
-				columnBillingDirty:      markBillingDirty(),
-				columnBillingNextAt:     nil,
-				columnVersion:           order.Version,
-				columnModifiedAt:        time.Now(),
-			})
+			UpdateColumns(updates)
 		if result.Error != nil {
 			return fmt.Errorf("update order payment state: %w", result.Error)
 		}
@@ -263,17 +276,20 @@ func (r *orderRepository) HasReconcileWork(ctx context.Context, shopID string, w
 	args = append(args, shopArgs...)
 	args = append(args, window.Billing, window.Now)
 	args = append(args, shopArgs...)
+	args = append(args, layawayDueArgs(window.Now)...)
+	args = append(args, shopArgs...)
 
 	var found bool
 	err := r.Pool().DB(ctx, true).Raw(
 		`SELECT EXISTS (SELECT 1 FROM orders WHERE deleted_at IS NULL AND `+awaitingPaymentClause+shopFilter+`)
 		OR EXISTS (SELECT 1 FROM orders WHERE deleted_at IS NULL AND payment_status = ? AND status <> ?
-			AND balance_due_at < ? AND overdue_at IS NULL`+shopFilter+`)
+			AND balance_due_at < ? AND overdue_at IS NULL AND NOT layaway`+shopFilter+`)
 		OR EXISTS (SELECT 1 FROM order_refunds WHERE deleted_at IS NULL AND status IN (?, ?)`+shopFilter+`)
 		OR EXISTS (SELECT 1 FROM order_events WHERE deleted_at IS NULL AND delivery = ?
 			AND (next_attempt_at IS NULL OR next_attempt_at <= ?)`+shopFilter+`)
 		OR EXISTS (SELECT 1 FROM orders WHERE deleted_at IS NULL AND ? AND billing_dirty
-			AND (billing_next_attempt_at IS NULL OR billing_next_attempt_at <= ?)`+shopFilter+`)`,
+			AND (billing_next_attempt_at IS NULL OR billing_next_attempt_at <= ?)`+shopFilter+`)
+		OR EXISTS (SELECT 1 FROM orders WHERE deleted_at IS NULL AND `+layawayDueClause+shopFilter+`)`,
 		args...).Scan(&found).Error
 	if err != nil {
 		return false, fmt.Errorf("check for reconcile work: %w", err)
@@ -309,7 +325,9 @@ func (r *orderRepository) ListOverdue(
 ) ([]*models.Order, error) {
 	var orders []*models.Order
 	query := r.Pool().DB(ctx, true).
-		Where("payment_status = ? AND status <> ? AND balance_due_at < ? AND overdue_at IS NULL",
+		// Billing owns a layaway plan's timing: its grace and forfeit, not
+		// commerce's balance deadline.
+		Where("payment_status = ? AND status <> ? AND balance_due_at < ? AND overdue_at IS NULL AND NOT layaway",
 			paymentStatusPartiallyPaid, orderStatusCancelled, now).
 		Order("balance_due_at ASC")
 	if shopID != "" {

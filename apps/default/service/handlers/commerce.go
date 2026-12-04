@@ -550,8 +550,9 @@ func (cs *CommerceServer) ListOrders(
 		cs.forViewer(ctx, order)
 	}
 	return &commercev1.ListOrdersResponse{
-		Orders:   page.Orders,
-		NextPage: page.NextPage,
+		Orders:        page.Orders,
+		NextPage:      page.NextPage,
+		LayawayTotals: page.LayawayTotals,
 	}, nil
 }
 

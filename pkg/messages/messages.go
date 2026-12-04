@@ -43,6 +43,12 @@ const (
 	PaymentThresholdSeller   = "template.commerce.order.threshold_seller"
 	BalanceOverdueBuyer      = "template.commerce.order.overdue_buyer"
 	BalanceOverdueSeller     = "template.commerce.order.overdue_seller"
+
+	// Layaway: commerce tells the buyer about their plan itself, because
+	// billing issues commerce's invoices without delivering them.
+	LayawayReminderBuyer = "template.commerce.order.layaway_reminder"
+	LayawayMissedBuyer   = "template.commerce.order.layaway_missed"
+	LayawayEndedBuyer    = "template.commerce.order.layaway_ended"
 )
 
 // Payload keys shared by the templates.
@@ -71,6 +77,15 @@ const (
 	// while billing has not issued the document.
 	VarInvoiceURL = "invoice_url"
 	VarReceiptURL = "receipt_url"
+
+	// Layaway plans. The progress line reads "KES 6,000 of 12,000 paid ·
+	// next KES 3,000 due 18 Dec"; the schedule link is the plan's hosted
+	// invoice. Both are empty for an order not sold on layaway.
+	VarLayawayProgress = "layaway_progress"
+	VarScheduleURL     = "schedule_url"
+	VarGraceEnds       = "grace_ends"
+	VarRefundDue       = "refund_due"
+	VarFee             = "fee"
 )
 
 //nolint:gochecknoglobals // template registry is declared once at package init
@@ -83,12 +98,14 @@ func init() {
 		OrderCancelledBuyer, OrderCancelledSeller, OrderShipped, OrderDelivered, LedgerDayPosted,
 		InstalmentReceivedBuyer, InstalmentReceivedSeller, PaymentThresholdSeller,
 		BalanceOverdueBuyer, BalanceOverdueSeller,
+		LayawayReminderBuyer, LayawayMissedBuyer, LayawayEndedBuyer,
 	} {
 		if err := notification.ValidateName(name); err != nil {
 			panic(err)
 		}
 	}
 	registry.MustAdd(instalmentTemplates()...)
+	registry.MustAdd(layawayTemplates()...)
 	registry.MustAdd(
 		notification.New(OrderPlacedBuyer,
 			"Order {{.order_number}} at {{.shop_name}}",
@@ -96,8 +113,11 @@ func init() {
 			"Thank you for your order {{.order_number}} at {{.shop_name}}.\n\n"+
 				"Total: {{.currency}} {{.amount}}\n\n"+
 				"Complete payment to reserve your items: {{.checkout_url}}\n"+
+				"{{if .layaway_progress}}\nLayaway: {{.layaway_progress}}\n{{end}}"+
+				"{{if .schedule_url}}Your payment schedule: {{.schedule_url}}\n{{end}}"+
 				"{{if .invoice_url}}\nYour invoice: {{.invoice_url}}\n{{end}}",
-			VarShopName, VarOrderNumber, VarAmount, VarCurrency, VarCheckoutURL, VarInvoiceURL),
+			VarShopName, VarOrderNumber, VarAmount, VarCurrency, VarCheckoutURL, VarInvoiceURL,
+			VarLayawayProgress, VarScheduleURL),
 		notification.New(OrderPlacedSeller,
 			"New order {{.order_number}}",
 			"{{.shop_name}}: new order {{.order_number}} for {{.currency}} {{.amount}} awaiting payment.",
@@ -111,12 +131,16 @@ func init() {
 				"{{if .receipt_url}} Receipt: {{.receipt_url}}{{end}}",
 			"Order {{.order_number}} at {{.shop_name}} is paid in full ({{.currency}} {{.amount}}). "+
 				"Your order is now being prepared.\n"+
+				"{{if .layaway_progress}}\nLayaway: {{.layaway_progress}}\n{{end}}"+
+				"{{if .schedule_url}}Your payment schedule: {{.schedule_url}}\n{{end}}"+
 				"{{if .receipt_url}}\nYour receipt: {{.receipt_url}}\n{{end}}",
 			VarShopName,
 			VarOrderNumber,
 			VarAmount,
 			VarCurrency,
 			VarReceiptURL,
+			VarLayawayProgress,
+			VarScheduleURL,
 		),
 		notification.New(OrderPaidSeller,
 			"Order {{.order_number}} paid",
@@ -177,12 +201,16 @@ func instalmentTemplates() []notification.Template {
 			InstalmentReceivedBuyer,
 			"Payment received for {{.order_number}}",
 			"{{.shop_name}}: {{.currency}} {{.payment_amount}} received for order {{.order_number}}. "+
-				"Paid {{.amount_paid}} of {{.amount}}, balance {{.balance}}{{if .balance_due}} due {{.balance_due}}{{end}}."+
+				"{{if .layaway_progress}}Layaway: {{.layaway_progress}}.{{else}}"+
+				"Paid {{.amount_paid}} of {{.amount}}, balance {{.balance}}{{if .balance_due}} due {{.balance_due}}{{end}}.{{end}}"+
+				"{{if .schedule_url}} Schedule: {{.schedule_url}}{{end}}"+
 				"{{if .receipt_url}} Receipt: {{.receipt_url}}{{end}}",
 			"We received {{.currency}} {{.payment_amount}} for order {{.order_number}} at {{.shop_name}}.\n\n"+
+				"{{if .layaway_progress}}Layaway: {{.layaway_progress}}\n{{else}}"+
 				"Paid so far: {{.currency}} {{.amount_paid}} of {{.amount}}\n"+
 				"Balance: {{.currency}} {{.balance}}\n"+
-				"{{if .balance_due}}Please pay the balance by {{.balance_due}}.\n{{end}}"+
+				"{{if .balance_due}}Please pay the balance by {{.balance_due}}.\n{{end}}{{end}}"+
+				"{{if .schedule_url}}Your payment schedule: {{.schedule_url}}\n{{end}}"+
 				"{{if .receipt_url}}\nYour receipt: {{.receipt_url}}\n{{end}}",
 			VarShopName,
 			VarOrderNumber,
@@ -193,6 +221,8 @@ func instalmentTemplates() []notification.Template {
 			VarBalance,
 			VarBalanceDue,
 			VarReceiptURL,
+			VarLayawayProgress,
+			VarScheduleURL,
 		),
 		notification.New(
 			InstalmentReceivedSeller,
@@ -243,5 +273,45 @@ func instalmentTemplates() []notification.Template {
 			"Order {{.order_number}} at {{.shop_name}} passed its balance deadline ({{.balance_due}}) "+
 				"with {{.currency}} {{.balance}} unpaid.\n",
 			VarShopName, VarOrderNumber, VarAmount, VarCurrency, VarAmountPaid, VarBalance, VarBalanceDue),
+	}
+}
+
+// layawayTemplates are the buyer's messages about their layaway plan, sent
+// from the plan state commerce reads from billing.
+func layawayTemplates() []notification.Template {
+	return []notification.Template{
+		notification.New(
+			LayawayReminderBuyer,
+			"Layaway payment due soon for {{.order_number}}",
+			"{{.shop_name}}: layaway order {{.order_number}}: {{.layaway_progress}}.{{if .schedule_url}} {{.schedule_url}}{{end}}",
+			"A payment on your layaway plan for order {{.order_number}} at {{.shop_name}} is due soon.\n\n"+
+				"{{.layaway_progress}}\n"+
+				"{{if .schedule_url}}\nYour payment schedule: {{.schedule_url}}\n{{end}}",
+			VarShopName, VarOrderNumber, VarLayawayProgress, VarScheduleURL,
+		),
+		notification.New(
+			LayawayMissedBuyer,
+			"Layaway payment missed on {{.order_number}}",
+			"{{.shop_name}}: a layaway payment on order {{.order_number}} was missed. "+
+				"Pay by {{.grace_ends}} to keep your plan. {{.layaway_progress}}."+
+				"{{if .schedule_url}} {{.schedule_url}}{{end}}",
+			"A payment on your layaway plan for order {{.order_number}} at {{.shop_name}} was not made on time.\n\n"+
+				"Pay by {{.grace_ends}} to keep your plan and your reserved items.\n\n"+
+				"{{.layaway_progress}}\n"+
+				"{{if .schedule_url}}\nYour payment schedule: {{.schedule_url}}\n{{end}}",
+			VarShopName, VarOrderNumber, VarLayawayProgress, VarScheduleURL, VarGraceEnds,
+		),
+		notification.New(
+			LayawayEndedBuyer,
+			"Layaway plan ended for {{.order_number}}",
+			"{{.shop_name}}: your layaway plan for order {{.order_number}} has ended ({{.reason}}). "+
+				"{{.currency}} {{.refund_due}} will be refunded to you{{if .fee}}; a fee of {{.currency}} {{.fee}} was kept{{end}}.",
+			"Your layaway plan for order {{.order_number}} at {{.shop_name}} has ended.\n\n"+
+				"Reason: {{.reason}}\n\n"+
+				"{{.currency}} {{.refund_due}} will be refunded to you."+
+				"{{if .fee}} A cancellation fee of {{.currency}} {{.fee}} was kept.{{end}}\n"+
+				"The reserved items have been released.\n",
+			VarShopName, VarOrderNumber, VarCurrency, VarReason, VarRefundDue, VarFee,
+		),
 	}
 }

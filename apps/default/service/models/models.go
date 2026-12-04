@@ -319,6 +319,35 @@ type Order struct {
 	// BillingCancelNoteID is the credit note cancelling what was never paid.
 	BillingCancelNoteID string `gorm:"type:varchar(40)"`
 
+	// Layaway marks an order sold on layaway: its plan lives on its billing
+	// invoice (BillingInvoiceID), created when the order was placed. The
+	// columns below are billing's plan as commerce last read it.
+	Layaway       bool          `gorm:"not null;default:false;index:idx_order_layaway"`
+	LayawayTerms  *LayawayTerms
+	LayawayStatus int32 `gorm:"not null;default:0;index:idx_order_layaway"`
+	// LayawayNextDueAt is when the next scheduled payment is due.
+	LayawayNextDueAt        *time.Time `gorm:"index:idx_order_layaway_due"`
+	LayawayNextMinimumNanos int64
+	LayawayBalanceNanos     int64
+	LayawayPaidNanos        int64
+	LayawayRefundDueNanos   int64
+	LayawayRefundedNanos    int64
+	LayawayFeeNanos         int64
+	LayawayGraceEndsAt      *time.Time
+	LayawayPlan             *LayawayPlan
+	// LayawayCheckAt is when the reconcile sweep next reads the plan from
+	// billing; LayawayRemindedFor the due date the buyer was last reminded
+	// of.
+	LayawayCheckAt     *time.Time `gorm:"index:idx_order_layaway_check"`
+	LayawayRemindedFor *time.Time
+	// LayawayRecogniseNanos becomes the shop's sales at LayawayRecogniseAt:
+	// the whole order once the plan is paid in full, or the cancellation fee
+	// once it ends early. LayawayLedgerTxn is the end-of-day transaction
+	// that booked it.
+	LayawayRecogniseAt    *time.Time
+	LayawayRecogniseNanos int64
+	LayawayLedgerTxn      string `gorm:"type:varchar(64);index:idx_order_layaway_ledger"`
+
 	Lines    []*OrderLine    `gorm:"foreignKey:OrderID"`
 	Payments []*OrderPayment `gorm:"foreignKey:OrderID"`
 	Refunds  []*OrderRefund  `gorm:"foreignKey:OrderID"`
@@ -376,6 +405,7 @@ func (o *Order) ToAPI() *commercev1.Order {
 		api.AmountRefunded = MoneyFromNanos(o.TotalCurrency, o.AmountRefundedNanos)
 	}
 	api.PaymentReview = o.PaymentReview
+	api.Layaway = o.LayawayToAPI()
 	return api
 }
 
@@ -424,7 +454,15 @@ type OrderPaymentSession struct {
 	// AmountNanos is what the session was created to charge. Sessions made
 	// before instalments existed have 0, meaning the order total.
 	AmountNanos int64
+	// AmountMinNanos and AmountMaxNanos bound a variable-amount session (a
+	// layaway instalment): the buyer chooses what to pay between them, and
+	// AmountNanos is only the amount suggested. Both zero for a fixed one.
+	AmountMinNanos int64
+	AmountMaxNanos int64
 }
+
+// Variable reports whether the buyer chooses the session's amount.
+func (s *OrderPaymentSession) Variable() bool { return s.AmountMaxNanos > 0 }
 
 // StockReceipt records goods received into a variant's stock from outside
 // commerce (a procurement goods receipt line), once per reference, so a
@@ -455,7 +493,11 @@ type LedgerPosting struct {
 	// refunds it paid back itself). Their sum is SalesNanos - RefundNanos.
 	SuspenseNanos   int64
 	ReceivableNanos int64
-	OrderCount      int32
+	// DepositsNanos is the day's movement in layaway deposits held: money
+	// paid towards layaway plans, less what became sales or went back to
+	// buyers. It is a liability in suspense, never a sale.
+	DepositsNanos int64
+	OrderCount    int32
 	Status          int32  `gorm:"default:1"`
 	Error           string `gorm:"type:text"`
 }

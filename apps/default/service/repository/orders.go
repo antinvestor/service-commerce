@@ -72,9 +72,11 @@ func (r *orderRepository) GetByIdempotencyKey(ctx context.Context, key string) (
 type OrderStatusFilter struct {
 	Statuses        []int32
 	PaymentStatuses []int32
+	Layaway         LayawayFilter
 }
 
 func (f OrderStatusFilter) apply(query *gorm.DB) *gorm.DB {
+	query = f.Layaway.apply(query)
 	if len(f.Statuses) > 0 {
 		query = query.Where("status IN ?", f.Statuses)
 	}
@@ -317,6 +319,11 @@ type CancelPlan struct {
 	PaymentStatus int32
 	// MarkOverdue records that the balance deadline passed.
 	MarkOverdue bool
+	// LayawayStatus, when set, is the order's layaway plan status after the
+	// cancellation. LayawayRecogniseNanos, when positive, is what of the
+	// plan's deposits becomes the shop's sales (the cancellation fee).
+	LayawayStatus         int32
+	LayawayRecogniseNanos int64
 	// Refund, when set, is raised in the same transaction: money the buyer
 	// paid towards the order, owed back now that it is cancelled.
 	Refund *models.OrderRefund
@@ -406,6 +413,13 @@ func writeCancel(tx *gorm.DB, order *models.Order, decided *CancelPlan, cancelle
 	if decided.MarkOverdue && order.OverdueAt == nil {
 		updates["overdue_at"] = cancelledAt
 	}
+	if decided.LayawayStatus != 0 {
+		updates[columnLayawayStatus] = decided.LayawayStatus
+	}
+	if decided.LayawayRecogniseNanos > 0 {
+		updates[columnLayawayRecogniseAt] = cancelledAt
+		updates[columnLayawayRecogniseNanos] = decided.LayawayRecogniseNanos
+	}
 	result := tx.Model(&models.Order{}).
 		Where("id = ? AND version = ?", order.GetID(), order.Version).
 		UpdateColumns(updates)
@@ -431,6 +445,9 @@ func writeCancel(tx *gorm.DB, order *models.Order, decided *CancelPlan, cancelle
 	order.CancelledAt = &cancelledAt
 	if decided.PaymentStatus != 0 {
 		order.PaymentStatus = decided.PaymentStatus
+	}
+	if decided.LayawayStatus != 0 {
+		order.LayawayStatus = decided.LayawayStatus
 	}
 	return nil
 }
@@ -467,6 +484,13 @@ func restock(tx *gorm.DB, orderID string) error {
 	return nil
 }
 
+// SessionAmount is what a checkout session charges: Nanos, or, for a
+// variable session, what the buyer chooses between MinNanos and MaxNanos
+// (Nanos is then the amount suggested).
+type SessionAmount struct {
+	Nanos, MinNanos, MaxNanos int64
+}
+
 // AttachPaymentSession records the session in the order's history and makes
 // it the order's current one, but only while the current one is still
 // expectedRef: of two concurrent checkouts, one wins and the other reports
@@ -476,7 +500,7 @@ func restock(tx *gorm.DB, orderID string) error {
 func (r *orderRepository) AttachPaymentSession(
 	ctx context.Context,
 	orderID, expectedRef, ref, checkoutURL string,
-	amountNanos int64,
+	amount SessionAmount,
 	paymentDueAt *time.Time,
 ) (bool, error) {
 	attached := false
@@ -487,7 +511,10 @@ func (r *orderRepository) AttachPaymentSession(
 		}
 		// Every issued session is recorded, the losing one of a race too, so
 		// a payment on it is still found and applied (or refunded).
-		session := &models.OrderPaymentSession{OrderID: orderID, SessionRef: ref, AmountNanos: amountNanos}
+		session := &models.OrderPaymentSession{
+			OrderID: orderID, SessionRef: ref, AmountNanos: amount.Nanos,
+			AmountMinNanos: amount.MinNanos, AmountMaxNanos: amount.MaxNanos,
+		}
 		session.CopyPartitionInfo(&order.BaseModel)
 		if err := tx.Create(session).Error; err != nil {
 			return fmt.Errorf("record payment session: %w", err)

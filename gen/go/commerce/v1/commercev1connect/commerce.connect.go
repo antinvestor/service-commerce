@@ -88,6 +88,9 @@ const (
 	// CommerceServiceCreateOrderProcedure is the procedure name of the CommerceService's CreateOrder
 	// RPC.
 	CommerceServiceCreateOrderProcedure = "/commerce.v1.CommerceService/CreateOrder"
+	// CommerceServiceQuoteOrderLayawayProcedure is the procedure name of the CommerceService's
+	// QuoteOrderLayaway RPC.
+	CommerceServiceQuoteOrderLayawayProcedure = "/commerce.v1.CommerceService/QuoteOrderLayaway"
 	// CommerceServiceGetOrderProcedure is the procedure name of the CommerceService's GetOrder RPC.
 	CommerceServiceGetOrderProcedure = "/commerce.v1.CommerceService/GetOrder"
 	// CommerceServiceListOrdersProcedure is the procedure name of the CommerceService's ListOrders RPC.
@@ -298,6 +301,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_v1_commerce_proto.Services().ByName("CommerceService").Methods().ByName("CreateOrder"),
 			Procedure:  CommerceServiceCreateOrderProcedure,
+		}
+	})
+	commerceServiceQuoteOrderLayawaySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_v1_commerce_proto.Services().ByName("CommerceService").Methods().ByName("QuoteOrderLayaway"),
+			Procedure:  CommerceServiceQuoteOrderLayawayProcedure,
 		}
 	})
 	commerceServiceGetOrderSpec = sync.OnceValue(func() connect.Spec {
@@ -536,6 +546,9 @@ type CommerceServiceClient interface {
 	//The order is created in CONFIRMED state
 	//(since this API does not handle payments).
 	CreateOrder(context.Context, *v1.CreateOrderRequest) (*v1.CreateOrderResponse, error)
+	// Previews the layaway plan an order of these lines would get, under the
+	// shop's offer and the seller's billing layaway policy. Creates nothing.
+	QuoteOrderLayaway(context.Context, *v1.QuoteOrderLayawayRequest) (*v1.QuoteOrderLayawayResponse, error)
 	// Retrieves an order by ID.
 	GetOrder(context.Context, *v1.GetOrderRequest) (*v1.GetOrderResponse, error)
 	// Lists orders for a shop, with optional search and filtering.
@@ -663,6 +676,9 @@ type CommerceServiceHandler interface {
 	//The order is created in CONFIRMED state
 	//(since this API does not handle payments).
 	CreateOrder(context.Context, *v1.CreateOrderRequest) (*v1.CreateOrderResponse, error)
+	// Previews the layaway plan an order of these lines would get, under the
+	// shop's offer and the seller's billing layaway policy. Creates nothing.
+	QuoteOrderLayaway(context.Context, *v1.QuoteOrderLayawayRequest) (*v1.QuoteOrderLayawayResponse, error)
 	// Retrieves an order by ID.
 	GetOrder(context.Context, *v1.GetOrderRequest) (*v1.GetOrderResponse, error)
 	// Lists orders for a shop, with optional search and filtering.
@@ -756,6 +772,7 @@ func RegisterCommerceServiceHandler(server *connect.Server, svc CommerceServiceH
 		connect.Method{Spec: commerceServiceRemoveCartLineSpec(), Handler: adapter.removeCartLine},
 		connect.Method{Spec: commerceServiceCreateOrderFromCartSpec(), Handler: adapter.createOrderFromCart},
 		connect.Method{Spec: commerceServiceCreateOrderSpec(), Handler: adapter.createOrder},
+		connect.Method{Spec: commerceServiceQuoteOrderLayawaySpec(), Handler: adapter.quoteOrderLayaway},
 		connect.Method{Spec: commerceServiceGetOrderSpec(), Handler: adapter.getOrder},
 		connect.Method{Spec: commerceServiceListOrdersSpec(), Handler: adapter.listOrders},
 		connect.Method{Spec: commerceServiceCheckoutOrderSpec(), Handler: adapter.checkoutOrder},
@@ -862,6 +879,10 @@ func (UnimplementedCommerceServiceHandler) CreateOrderFromCart(context.Context, 
 
 func (UnimplementedCommerceServiceHandler) CreateOrder(context.Context, *v1.CreateOrderRequest) (*v1.CreateOrderResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "commerce.v1.CommerceService.CreateOrder is not implemented")
+}
+
+func (UnimplementedCommerceServiceHandler) QuoteOrderLayaway(context.Context, *v1.QuoteOrderLayawayRequest) (*v1.QuoteOrderLayawayResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "commerce.v1.CommerceService.QuoteOrderLayaway is not implemented")
 }
 
 func (UnimplementedCommerceServiceHandler) GetOrder(context.Context, *v1.GetOrderRequest) (*v1.GetOrderResponse, error) {
@@ -1119,6 +1140,14 @@ func (c *commerceServiceClient) CreateOrderFromCart(ctx context.Context, req *v1
 func (c *commerceServiceClient) CreateOrder(ctx context.Context, req *v1.CreateOrderRequest) (*v1.CreateOrderResponse, error) {
 	var res v1.CreateOrderResponse
 	if err := c.client.CallUnary(ctx, commerceServiceCreateOrderSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *commerceServiceClient) QuoteOrderLayaway(ctx context.Context, req *v1.QuoteOrderLayawayRequest) (*v1.QuoteOrderLayawayResponse, error) {
+	var res v1.QuoteOrderLayawayResponse
+	if err := c.client.CallUnary(ctx, commerceServiceQuoteOrderLayawaySpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1556,6 +1585,18 @@ func (h commerceServiceHandler) createOrder(ctx context.Context, _ connect.Spec,
 		return err
 	}
 	res, err := h.svc.CreateOrder(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h commerceServiceHandler) quoteOrderLayaway(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.QuoteOrderLayawayRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.QuoteOrderLayaway(ctx, &req)
 	if err != nil {
 		return err
 	}

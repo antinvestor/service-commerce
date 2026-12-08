@@ -5,6 +5,8 @@ go 1.26.7
 toolchain go1.26.11
 
 require (
+	buf.build/gen/go/antinvestor/billing/connectrpc/go/v2 v2.0.2-20261203203929-5edb8414c3e4.1
+	buf.build/gen/go/antinvestor/billing/protocolbuffers/go v1.36.12-20261203203929-5edb8414c3e4.2
 	buf.build/gen/go/antinvestor/common/protocolbuffers/go v1.36.12-20260509050709-3f270876dbf3.2
 	buf.build/gen/go/antinvestor/device/connectrpc/go/v2 v2.0.2-20261103174907-d09c83fb6854.1
 	buf.build/gen/go/antinvestor/device/protocolbuffers/go v1.36.12-20261103174907-d09c83fb6854.2
@@ -21,7 +23,7 @@ require (
 	buf.build/gen/go/antinvestor/settingz/protocolbuffers/go v1.36.12-20261103174907-2669b35ff1a5.2
 	buf.build/gen/go/antinvestor/workflow/connectrpc/go/v2 v2.0.2-20260511135803-9b0e411394e1.1
 	buf.build/gen/go/antinvestor/workflow/protocolbuffers/go v1.36.12-20260511135803-9b0e411394e1.2
-	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2
+	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2
 	buf.build/gen/go/gnostic/gnostic/protocolbuffers/go v1.36.12-20230414000709-087bc8072ce4.2
 	connectrpc.com/connect/v2 v2.0.2
 	github.com/antinvestor/common/notification v0.2.0
@@ -37,8 +39,6 @@ require (
 )
 
 require (
-	buf.build/gen/go/antinvestor/billing/connectrpc/go/v2 v2.0.2-20261203203929-5edb8414c3e4.1 // indirect
-	buf.build/gen/go/antinvestor/billing/protocolbuffers/go v1.36.12-20261203203929-5edb8414c3e4.2 // indirect
 	buf.build/gen/go/antinvestor/notification/connectrpc/go/v2 v2.0.0-20260831182621-e7d71a2bcc5d.1 // indirect
 	buf.build/go/protovalidate v1.4.1 // indirect
 	cel.dev/cel-go v0.33.2 // indirect

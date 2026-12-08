@@ -5,6 +5,8 @@ go 1.26.7
 toolchain go1.26.11
 
 require (
+	buf.build/gen/go/antinvestor/billing/connectrpc/go/v2 v2.0.2-20261203203929-5edb8414c3e4.1
+	buf.build/gen/go/antinvestor/billing/protocolbuffers/go v1.36.12-20261203203929-5edb8414c3e4.2
 	buf.build/gen/go/antinvestor/common/protocolbuffers/go v1.36.12-20260509050709-3f270876dbf3.2
 	buf.build/gen/go/antinvestor/device/connectrpc/go/v2 v2.0.2-20261103174907-d09c83fb6854.1
 	buf.build/gen/go/antinvestor/device/protocolbuffers/go v1.36.12-20261103174907-d09c83fb6854.2
@@ -24,7 +26,7 @@ require (
 	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2
 	buf.build/gen/go/gnostic/gnostic/protocolbuffers/go v1.36.12-20230414000709-087bc8072ce4.2
 	connectrpc.com/connect/v2 v2.0.2
-	github.com/antinvestor/common/notification v0.2.0
+	github.com/antinvestor/common/notification v0.2.1
 	github.com/antinvestor/common/v3 v3.0.1
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/pitabwire/frame/v3 v3.0.4
@@ -37,8 +39,6 @@ require (
 )
 
 require (
-	buf.build/gen/go/antinvestor/billing/connectrpc/go/v2 v2.0.2-20261203203929-5edb8414c3e4.1 // indirect
-	buf.build/gen/go/antinvestor/billing/protocolbuffers/go v1.36.12-20261203203929-5edb8414c3e4.2 // indirect
 	buf.build/gen/go/antinvestor/notification/connectrpc/go/v2 v2.0.0-20260831182621-e7d71a2bcc5d.1 // indirect
 	buf.build/go/protovalidate v1.4.1 // indirect
 	cel.dev/cel-go v0.33.2 // indirect

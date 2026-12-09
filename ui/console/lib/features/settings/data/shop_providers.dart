@@ -9,6 +9,8 @@ import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart'
         Shop,
         ShopStatus,
         UpdateShopRequest;
+import 'package:antinvestor_ui_catalog/antinvestor_ui_catalog.dart'
+    show describeLayawayOffer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/active_shop_provider.dart';
@@ -358,11 +360,15 @@ List<String> paymentPolicySummary(Shop shop) {
     return const ['Not configured: buyers pay the full amount at checkout.'];
   }
   final PaymentPolicy p = shop.paymentPolicy;
+  final layaway = p.hasLayaway() && p.layaway.enabled
+      ? describeLayawayOffer(p.layaway)
+      : 'Layaway off';
   if (!p.allowInstalments) {
     return [
       'Instalments off: buyers pay the full amount at checkout.',
       if (p.signalThresholds.isNotEmpty)
         'Signal thresholds: ${p.signalThresholds.map((t) => '$t%').join(', ')}',
+      layaway,
     ];
   }
   final fulfilAt = p.fulfilAtPercent == 0 ? 100 : p.fulfilAtPercent;
@@ -379,5 +385,6 @@ List<String> paymentPolicySummary(Shop shop) {
     p.cancelWhenOverdue
         ? 'Overdue orders are cancelled and refunded'
         : 'Overdue orders stay open',
+    layaway,
   ];
 }

@@ -11,6 +11,7 @@ import '../../core/services/commerce_client_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/shop_switcher.dart';
 import 'data/shop_providers.dart';
+import 'layaway_policy_card.dart';
 import 'storefront_settings.dart';
 import 'webhook_settings.dart';
 
@@ -143,6 +144,8 @@ class _ShopDetails extends ConsumerWidget {
         StorefrontSettingsSection(shop: shop),
         const Divider(height: 32),
         _PaymentPolicySummary(shop: shop),
+        const SizedBox(height: 16),
+        const LayawayPolicyCard(),
         const Divider(height: 32),
         WebhookSettingsSection(shop: shop),
       ],
@@ -151,7 +154,8 @@ class _ShopDetails extends ConsumerWidget {
 }
 
 /// Payment policy section: a summary of how buyers may pay, with an editor
-/// for instalments, deposit and balance terms, and payment signals.
+/// for instalments, deposit and balance terms, payment signals and the
+/// shop's layaway offer.
 class _PaymentPolicySummary extends ConsumerWidget {
   const _PaymentPolicySummary({required this.shop});
 
@@ -242,9 +246,13 @@ class _PaymentPolicyDialogState extends State<_PaymentPolicyDialog> {
       return;
     }
     final policy = _policy;
-    Navigator.of(context).pop(
-      _PolicyEdit(policy == null || !policy.allowInstalments ? null : policy),
-    );
+    // A policy that offers neither instalments nor layaway is the same as
+    // none: buyers pay in full.
+    final offersSomething =
+        policy != null &&
+        (policy.allowInstalments ||
+            (policy.hasLayaway() && policy.layaway.enabled));
+    Navigator.of(context).pop(_PolicyEdit(offersSomething ? policy : null));
   }
 
   @override

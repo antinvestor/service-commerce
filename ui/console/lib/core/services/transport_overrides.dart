@@ -45,6 +45,7 @@ import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import 'api_config.dart';
+import 'billing_client_provider.dart';
 import 'commerce_client_provider.dart';
 import 'runtime_transport.dart';
 
@@ -90,6 +91,9 @@ List<Override> runtimeTransportOverrides(AuthRuntime runtime) {
     ),
     paymentTransportProvider.overrideWith(
       (ref) => to(ApiConfig.paymentBaseUrl),
+    ),
+    billingTransportProvider.overrideWith(
+      (ref) => to(ApiConfig.billingBaseUrl),
     ),
     identityTransportProvider.overrideWith(
       (ref) => to(ApiConfig.identityBaseUrl),

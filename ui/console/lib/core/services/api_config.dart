@@ -51,6 +51,10 @@ class ApiConfig {
   static String get paymentBaseUrl =>
       _paymentExplicit.isNotEmpty ? _paymentExplicit : '$_apiBaseUrl/payment';
 
+  static const String _billingExplicit = String.fromEnvironment('BILLING_URL');
+  static String get billingBaseUrl =>
+      _billingExplicit.isNotEmpty ? _billingExplicit : '$_apiBaseUrl/billing';
+
   static const String _tenancyExplicit = String.fromEnvironment('TENANCY_URL');
   static String get tenancyBaseUrl =>
       _tenancyExplicit.isNotEmpty ? _tenancyExplicit : '$_apiBaseUrl/tenancy';
@@ -91,6 +95,7 @@ class ApiConfig {
     'profile': profileBaseUrl,
     'notification': notificationBaseUrl,
     'payment': paymentBaseUrl,
+    'billing': billingBaseUrl,
     'tenancy': tenancyBaseUrl,
     'procurement': procurementBaseUrl,
     'identity': identityBaseUrl,

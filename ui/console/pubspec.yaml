@@ -58,6 +58,10 @@ dependencies:
     path: ../../../service-manufacturing/sdk/dart/manufacturing
   antinvestor_api_procurement:
     path: ../../sdk/dart/procurement
+  # Billing: the seller partition's layaway policy on the shop settings
+  # card (GetLayawayPolicy / UpdateLayawayPolicy).
+  antinvestor_api_billing:
+    path: ../../../service-payment/sdk/dart/billing
 
   # Cross-cutting concerns
   antinvestor_ui_auth:
@@ -111,6 +115,8 @@ dependency_overrides:
     path: ../../../service-manufacturing/sdk/dart/manufacturing
   antinvestor_api_payment:
     path: ../../../service-payment/sdk/dart/payment
+  antinvestor_api_billing:
+    path: ../../../service-payment/sdk/dart/billing
   antinvestor_api_ledger:
     path: ../../../service-payment/sdk/dart/ledger
   antinvestor_api_notification:

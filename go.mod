@@ -5,8 +5,8 @@ go 1.26.7
 toolchain go1.26.11
 
 require (
-	buf.build/gen/go/antinvestor/billing/connectrpc/go/v2 v2.0.2-20261203203929-5edb8414c3e4.1
-	buf.build/gen/go/antinvestor/billing/protocolbuffers/go v1.36.12-20261203203929-5edb8414c3e4.2
+	buf.build/gen/go/antinvestor/billing/connectrpc/go/v2 v2.0.2-20261204102058-8b697b73b447.1
+	buf.build/gen/go/antinvestor/billing/protocolbuffers/go v1.36.12-20261204102058-8b697b73b447.2
 	buf.build/gen/go/antinvestor/common/protocolbuffers/go v1.36.12-20260509050709-3f270876dbf3.2
 	buf.build/gen/go/antinvestor/device/connectrpc/go/v2 v2.0.2-20261103174907-d09c83fb6854.1
 	buf.build/gen/go/antinvestor/device/protocolbuffers/go v1.36.12-20261103174907-d09c83fb6854.2

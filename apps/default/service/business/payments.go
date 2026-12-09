@@ -244,6 +244,13 @@ type paymentBusiness struct {
 type completedSession struct {
 	session       *checkoutv1.CheckoutSession
 	expectedNanos int64
+	// variable sessions charge what the buyer chose; that is applied.
+	variable bool
+}
+
+// amountBounds is what a variable session lets the buyer pay.
+type amountBounds struct {
+	min, max int64
 }
 
 // sessionScan is what the checkout service knows about every session issued
@@ -252,6 +259,9 @@ type sessionScan struct {
 	refs []string
 	// expected is what each session was issued to charge, by ref.
 	expected map[string]int64
+	// bounds is what a variable session lets the buyer choose between, by
+	// ref; absent for a fixed session.
+	bounds map[string]amountBounds
 	// sessions holds each session that could be read, by ref.
 	sessions map[string]*checkoutv1.CheckoutSession
 	// completed lists every paid session, oldest first.
@@ -292,10 +302,14 @@ func (pb *paymentBusiness) issuedSessions(ctx context.Context, order *models.Ord
 	}
 	scan := &sessionScan{
 		expected: make(map[string]int64, len(issued)+1),
+		bounds:   map[string]amountBounds{},
 		sessions: make(map[string]*checkoutv1.CheckoutSession, len(issued)+1),
 	}
 	for _, s := range issued {
 		scan.refs = append(scan.refs, s.SessionRef)
+		if s.Variable() {
+			scan.bounds[s.SessionRef] = amountBounds{min: s.AmountMinNanos, max: s.AmountMaxNanos}
+		}
 		// Sessions issued before instalments existed charged the total.
 		scan.expected[s.SessionRef] = s.AmountNanos
 		if s.AmountNanos == 0 {
@@ -329,9 +343,10 @@ func (pb *paymentBusiness) fetchSessions(ctx context.Context, order *models.Orde
 		scan.sessions[ref] = session
 		switch session.GetStatus() {
 		case checkoutv1.SessionStatus_SESSION_STATUS_COMPLETED:
+			_, variable := scan.bounds[ref]
 			scan.completed = append(
 				scan.completed,
-				completedSession{session: session, expectedNanos: scan.expected[ref]},
+				completedSession{session: session, expectedNanos: scan.expected[ref], variable: variable},
 			)
 		case checkoutv1.SessionStatus_SESSION_STATUS_PROCESSING,
 			checkoutv1.SessionStatus_SESSION_STATUS_EXPIRED,
@@ -367,8 +382,15 @@ func (pb *paymentBusiness) applyCompleted(ctx context.Context, order *models.Ord
 	for _, done := range scan.completed {
 		session := done.session
 		charged := session.GetAmount()
-		if !strings.EqualFold(charged.GetCurrencyCode(), order.TotalCurrency) ||
-			models.MoneyCents(charged.GetUnits(), charged.GetNanos()) != done.expectedNanos/nanosPerCent {
+		chargedNanos := models.MoneyCents(charged.GetUnits(), charged.GetNanos()) * nanosPerCent
+		amountNanos := done.expectedNanos
+		if done.variable {
+			// The buyer chose the amount; money that moved is never refused
+			// (anything past the balance is refunded as excess).
+			amountNanos = chargedNanos
+		}
+		if !strings.EqualFold(charged.GetCurrencyCode(), order.TotalCurrency) || amountNanos <= 0 ||
+			chargedNanos != amountNanos {
 			util.Log(ctx).
 				WithField("order_id", order.GetID()).
 				WithField("session_ref", session.GetRef()).
@@ -385,7 +407,7 @@ func (pb *paymentBusiness) applyCompleted(ctx context.Context, order *models.Ord
 		payment := &models.OrderPayment{
 			Source:      int32(commercev1.OrderPaymentSource_ORDER_PAYMENT_SOURCE_CHECKOUT),
 			Currency:    order.TotalCurrency,
-			AmountNanos: done.expectedNanos,
+			AmountNanos: amountNanos,
 			Reference:   session.GetRef(),
 			PaymentID:   session.GetPaymentId(),
 			PaidAt:      time.Now(),
@@ -421,6 +443,10 @@ func (pb *paymentBusiness) apply(
 		// can link it; if billing is down the message goes without it.
 		receipts := pb.billing.Sync(ctx, orderID).ReceiptURLs
 		payment.ReceiptURL = receipts[payment.Reference]
+		if order.Layaway {
+			// The buyer's message carries the plan as billing now has it.
+			pb.refreshLayaway(ctx, order)
+		}
 	}
 	if applied && pb.events != nil {
 		pb.events.Publish(ctx, shop, order, payment, events)
@@ -465,12 +491,12 @@ func (pb *paymentBusiness) CheckoutOrder(
 		return &CheckoutResult{Order: order.ToAPI()}, nil
 	}
 
-	amount, err := requestedInstalment(order, req.GetAmount())
+	amount, bounds, err := pb.nextCharge(ctx, order, req.GetAmount())
 	if err != nil {
 		return nil, depositRefused(err)
 	}
 
-	reuse, err := currentSessionReusable(ctx, order, scan, amount, time.Now())
+	reuse, err := currentSessionReusable(ctx, order, scan, amount, bounds, time.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -478,20 +504,26 @@ func (pb *paymentBusiness) CheckoutOrder(
 		return &CheckoutResult{Order: order.ToAPI(), Amount: models.MoneyFromNanos(order.TotalCurrency, amount)}, nil
 	}
 
-	session, err := pb.gateway.CreateSession(ctx, pb.buildSessionRequest(shop, order, req, amount))
+	sessionReq := pb.buildSessionRequest(shop, order, req, amount)
+	charge := repository.SessionAmount{Nanos: amount}
+	if bounds != nil {
+		makeVariable(sessionReq, order, amount, *bounds)
+		charge.MinNanos, charge.MaxNanos = bounds.min, bounds.max
+	}
+	session, err := pb.gateway.CreateSession(ctx, sessionReq)
 	if err != nil {
 		util.Log(ctx).WithError(err).WithField("order_id", order.GetID()).Warn("could not create checkout session")
 		return nil, connect.NewError(connect.CodeUnavailable, "payment could not be started just now; please try again")
 	}
 	attached, err := pb.orderRepo.AttachPaymentSession(ctx, order.GetID(), order.PaymentSessionRef,
-		session.GetRef(), session.GetPageUrl(), amount, pb.extendedDueAt(order, session, time.Now()))
+		session.GetRef(), session.GetPageUrl(), charge, pb.extendedDueAt(order, session, time.Now()))
 	if err != nil {
 		return nil, data.ErrorConvertToAPI(err)
 	}
 	if !attached {
 		// Another checkout of this order won the race; offer its session
 		// rather than open a second one the buyer could also pay.
-		return pb.concurrentSession(ctx, order.GetID(), amount)
+		return pb.concurrentSession(ctx, order.GetID(), amount, bounds)
 	}
 	firstSession := order.PaymentSessionRef == ""
 	order.PaymentSessionRef = session.GetRef()
@@ -507,6 +539,21 @@ func (pb *paymentBusiness) CheckoutOrder(
 		pb.notifier.OrderPlaced(ctx, shop, order)
 	}
 	return &CheckoutResult{Order: order.ToAPI(), Amount: models.MoneyFromNanos(order.TotalCurrency, amount)}, nil
+}
+
+// nextCharge is what the next checkout session charges: for a layaway
+// plan, the amount and bounds billing's plan allows; otherwise the amount
+// the order's policy allows.
+func (pb *paymentBusiness) nextCharge(
+	ctx context.Context,
+	order *models.Order,
+	requested *commonv1.Money,
+) (int64, *amountBounds, error) {
+	if order.Layaway {
+		return pb.layawayInstalment(ctx, order, requested)
+	}
+	amount, err := requestedInstalment(order, requested)
+	return amount, nil, err
 }
 
 // extendedDueAt is the payment window an unpaid order needs once session is
@@ -525,10 +572,22 @@ func (pb *paymentBusiness) extendedDueAt(
 	if expires, err := time.Parse(time.RFC3339, session.GetExpiresAt()); err == nil && expires.After(now) {
 		sessionEnds = expires
 	}
+	if order.Layaway && order.LayawayTerms != nil && order.LayawayTerms.DepositWindowHours > 0 {
+		// Never past the plan's deposit window: billing voids the plan then.
+		deadline := order.CreatedAt.Add(time.Duration(order.LayawayTerms.DepositWindowHours) * time.Hour)
+		sessionEnds = minTime(sessionEnds, deadline)
+	}
 	if !sessionEnds.After(pb.dueAt(order)) {
 		return nil
 	}
 	return &sessionEnds
+}
+
+func minTime(a, b time.Time) time.Time {
+	if b.Before(a) {
+		return b
+	}
+	return a
 }
 
 // concurrentSession answers a checkout that lost the race to attach its
@@ -537,6 +596,7 @@ func (pb *paymentBusiness) concurrentSession(
 	ctx context.Context,
 	orderID string,
 	amount int64,
+	bounds *amountBounds,
 ) (*CheckoutResult, error) {
 	order, err := pb.orderRepo.GetWithLines(ctx, orderID)
 	if err != nil {
@@ -546,7 +606,7 @@ func (pb *paymentBusiness) concurrentSession(
 	if err != nil {
 		return nil, err
 	}
-	if order.PaymentSessionRef != "" && issued.expected[order.PaymentSessionRef] == amount {
+	if order.PaymentSessionRef != "" && sameCharge(issued, order.PaymentSessionRef, amount, bounds) {
 		return &CheckoutResult{Order: order.ToAPI(), Amount: models.MoneyFromNanos(order.TotalCurrency, amount)}, nil
 	}
 	return nil, connect.NewError(connect.CodeAborted, "the order changed; reload it and try again")
@@ -580,6 +640,7 @@ func currentSessionReusable(
 	order *models.Order,
 	scan *sessionScan,
 	amount int64,
+	bounds *amountBounds,
 	now time.Time,
 ) (bool, error) {
 	ref := order.PaymentSessionRef
@@ -588,10 +649,14 @@ func currentSessionReusable(
 	}
 	current, ok := scan.sessions[ref]
 	if ok && !sessionApplied(order, ref) && sessionReusable(current) {
-		if scan.expected[ref] == amount {
+		if sameCharge(scan, ref, amount, bounds) {
 			return true, nil
 		}
 		if sessionOpen(current, now) {
+			if _, variable := scan.bounds[ref]; variable {
+				return false, connect.NewError(connect.CodeFailedPrecondition,
+					"a payment is already open for this order; complete it or wait for it to expire")
+			}
 			return false, connect.NewError(connect.CodeFailedPrecondition, fmt.Sprintf(
 				"a payment of %s %s is already open for this order; complete it or wait for it to expire",
 				order.TotalCurrency, formatMoneyNanos(scan.expected[ref])))
@@ -606,6 +671,17 @@ func currentSessionReusable(
 		)
 	}
 	return false, nil
+}
+
+// sameCharge reports whether the session ref charges what is asked now: the
+// same fixed amount, or, for a variable session, the same bounds (the buyer
+// chooses the amount on the page).
+func sameCharge(scan *sessionScan, ref string, amount int64, bounds *amountBounds) bool {
+	issued, variable := scan.bounds[ref]
+	if bounds != nil {
+		return variable && issued == *bounds
+	}
+	return !variable && scan.expected[ref] == amount
 }
 
 // sessionOpen reports whether a buyer could still be paying s: it is
@@ -929,6 +1005,9 @@ func (pb *paymentBusiness) RecordOrderPayment(
 	if order.PaymentStatus == int32(commercev1.PaymentStatus_PAYMENT_STATUS_PAID) {
 		return nil, connect.NewError(connect.CodeFailedPrecondition, "order is already paid")
 	}
+	if order.Layaway && (models.LayawayEnded(order.LayawayStatus) || order.LayawayStatus == models.LayawayLapsed) {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the layaway plan has ended")
+	}
 	amount := recorded.Amount
 	if !strings.EqualFold(amount.GetCurrencyCode(), order.TotalCurrency) {
 		return nil, connect.NewError(
@@ -1043,6 +1122,9 @@ func (pb *paymentBusiness) CancelOrder(
 	}
 	if err = cancellable(order); err != nil {
 		return nil, err
+	}
+	if order.Layaway && order.LayawayStatus != models.LayawayCompleted {
+		return pb.cancelLayawayOrder(ctx, order, reason, staff)
 	}
 	if order.AmountPaidNanos > 0 && !staff {
 		return nil, connect.NewError(connect.CodePermissionDenied,
@@ -1225,6 +1307,10 @@ func (pb *paymentBusiness) ReconcilePayments(
 		}
 	}
 
+	// Layaway plans: billing owns their timing, so commerce reads them to
+	// learn of reminders due, missed instalments and ended plans.
+	summary.Failed += pb.reconcileLayaways(ctx, shopID, now, limit)
+
 	refunds := pb.processRefunds(ctx, shopID, now)
 	summary.RefundsSent, summary.RefundsConfirmed = refunds.sent, refunds.confirmed
 
@@ -1301,8 +1387,14 @@ func (pb *paymentBusiness) expire(ctx context.Context, order *models.Order, now 
 				current.AmountPaidNanos > 0 || salePaid > 0 {
 				return nil, nil //nolint:nilnil // nothing to expire
 			}
+			lapsed := int32(0)
+			if current.Layaway {
+				// Billing voids a plan whose deposit was never paid.
+				lapsed = models.LayawayLapsed
+			}
 			return &repository.CancelPlan{
 				Reason:        cancelReasonExpired,
+				LayawayStatus: lapsed,
 				PaymentStatus: int32(commercev1.PaymentStatus_PAYMENT_STATUS_EXPIRED),
 				Events: []*models.OrderEvent{
 					newOrderEvent(shop, current, commercev1.OrderEventType_ORDER_EVENT_TYPE_EXPIRED, 0),

@@ -127,12 +127,15 @@ func (h *StorefrontHandler) checkout(w http.ResponseWriter, r *http.Request) {
 	}
 
 	order := business.StorefrontOrder{
-		Name:       r.PostForm.Get("name"),
-		Contact:    r.PostForm.Get("contact"),
-		Deposit:    r.PostForm.Get("deposit"),
-		Key:        r.PostForm.Get("key"),
-		Quantities: map[string]int64{},
-		Visitor:    visitorAddress(r),
+		Name:    r.PostForm.Get("name"),
+		Contact: r.PostForm.Get("contact"),
+		Deposit: r.PostForm.Get("deposit"),
+		Key:     r.PostForm.Get("key"),
+
+		LayawayFrequency:   r.PostForm.Get("layaway_frequency"),
+		LayawayInstalments: r.PostForm.Get("layaway_instalments"),
+		Quantities:         map[string]int64{},
+		Visitor:            visitorAddress(r),
 	}
 	for field, values := range r.PostForm {
 		variantID, ok := strings.CutPrefix(field, storefrontQuantityField)
@@ -148,7 +151,8 @@ func (h *StorefrontHandler) checkout(w http.ResponseWriter, r *http.Request) {
 	// Echo what was typed if the page has to be shown again.
 	view := storefrontView{
 		Key: order.Key, Name: order.Name, Contact: order.Contact, Deposit: order.Deposit,
-		Quantities: order.Quantities,
+		Quantities: order.Quantities, LayawayFrequency: order.LayawayFrequency,
+		LayawayInstalments: order.LayawayInstalments,
 	}
 
 	target, err := h.storefront.Checkout(r.Context(), slug, order)
@@ -340,6 +344,14 @@ type storefrontView struct {
 	Instalments bool
 	MinDeposit  int32
 	Currency    string
+	// Layaway offers the shop's layaway plans: the frequencies and numbers
+	// of payments a buyer may choose.
+	Layaway            bool
+	LayawayFrequencies []string
+	LayawayCounts      []int32
+
+	LayawayFrequency   string
+	LayawayInstalments string
 
 	Notice string
 	Error  string
@@ -379,6 +391,26 @@ func (v *storefrontView) fill(front *business.Storefront) {
 	if policy := shop.GetPaymentPolicy(); policy.GetAllowInstalments() {
 		v.Instalments = true
 		v.MinDeposit = policy.GetMinDepositPercent()
+	}
+	if offer := shop.GetPaymentPolicy().GetLayaway(); offer.GetEnabled() {
+		v.Layaway = true
+		v.MinDeposit = shop.GetPaymentPolicy().GetMinDepositPercent()
+		frequencies := offer.GetFrequencies()
+		if len(frequencies) == 0 {
+			frequencies = []commercev1.LayawayFrequency{
+				commercev1.LayawayFrequency_LAYAWAY_FREQUENCY_WEEKLY,
+				commercev1.LayawayFrequency_LAYAWAY_FREQUENCY_FORTNIGHTLY,
+				commercev1.LayawayFrequency_LAYAWAY_FREQUENCY_MONTHLY,
+			}
+		}
+		for _, f := range frequencies {
+			v.LayawayFrequencies = append(v.LayawayFrequencies,
+				strings.ToLower(strings.TrimPrefix(f.String(), "LAYAWAY_FREQUENCY_")))
+		}
+		v.LayawayCounts = offer.GetInstalmentOptions()
+		if len(v.LayawayCounts) == 0 {
+			v.LayawayCounts = []int32{2, 3, 4, 6}
+		}
 	}
 	for _, item := range front.Items {
 		iv := storefrontItemView{Name: item.Product.GetName(), Description: item.Product.GetDescription()}
@@ -528,7 +560,21 @@ button{font:inherit;font-weight:600;color:#fff;background:var(--accent);border:0
 <input id="name" name="name" autocomplete="name" required maxlength="100" value="{{.Name}}">
 <label for="contact">Email or phone <span class="hint">for your receipt and order updates</span></label>
 <input id="contact" name="contact" autocomplete="email" required maxlength="254" value="{{.Contact}}">
-{{if .Instalments}}
+{{if .Layaway}}
+<fieldset>
+<legend>Pay with layaway <span class="hint">optional. Reserve the items with a deposit and pay the rest in instalments; they are yours when paid in full</span></legend>
+<label for="layaway_frequency">Payments</label>
+<select id="layaway_frequency" name="layaway_frequency">
+<option value="">Pay now, no layaway</option>
+{{$chosen := .LayawayFrequency}}{{range .LayawayFrequencies}}<option value="{{.}}"{{if eq . $chosen}} selected{{end}}>{{.}}</option>{{end}}
+</select>
+<label for="layaway_instalments">Number of payments, deposit included</label>
+<select id="layaway_instalments" name="layaway_instalments">
+{{$count := .LayawayInstalments}}{{range .LayawayCounts}}<option value="{{.}}"{{if eq (printf "%d" .) $count}} selected{{end}}>{{.}}</option>{{end}}
+</select>
+</fieldset>
+{{end}}
+{{if or .Instalments .Layaway}}
 <label for="deposit">Pay now ({{.Currency}}) <span class="hint">optional. Leave empty to pay in full{{if .MinDeposit}}; at least {{.MinDeposit}}% of the order{{end}}</span></label>
 <input id="deposit" name="deposit" inputmode="decimal" value="{{.Deposit}}">
 {{end}}

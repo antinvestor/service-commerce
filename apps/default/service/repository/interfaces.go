@@ -148,7 +148,7 @@ type OrderRepository interface {
 	AttachPaymentSession(
 		ctx context.Context,
 		orderID, expectedRef, ref, checkoutURL string,
-		amountNanos int64,
+		amount SessionAmount,
 		paymentDueAt *time.Time,
 	) (bool, error)
 	// ListPaymentSessions returns every checkout session ever issued for the
@@ -192,6 +192,23 @@ type OrderRepository interface {
 	ClaimLedgerItems(ctx context.Context, shopID string, to time.Time, transactionID string) (*LedgerItems, error)
 
 	BillingRepository
+	LayawayRepository
+}
+
+// LayawayRepository keeps commerce's copy of orders' layaway plans.
+type LayawayRepository interface {
+	// ListLayawayDue returns layaway orders whose plan is due a look.
+	ListLayawayDue(ctx context.Context, shopID string, now time.Time, limit int) ([]*models.Order, error)
+	// SaveLayawayPlan stores the plan billing reported while the stored
+	// plan status is still expectedStatus, reporting whether it wrote.
+	SaveLayawayPlan(ctx context.Context, order *models.Order, expectedStatus int32) (bool, error)
+	// DeferLayawayCheck sets when the plan is next read from billing.
+	DeferLayawayCheck(ctx context.Context, orderID string, next time.Time) error
+	// MarkLayawayReminded records a reminder of the payment due at dueAt,
+	// reporting false when it was already sent.
+	MarkLayawayReminded(ctx context.Context, orderID string, dueAt time.Time) (bool, error)
+	// SumLayaway totals the shop's layaway orders the filter matches.
+	SumLayaway(ctx context.Context, shopID string, filter OrderStatusFilter) (*LayawayTotals, error)
 }
 
 // BillingRepository keeps track of the billing documents of orders.

@@ -41,15 +41,15 @@ type PaymentPolicy struct {
 	FulfilAtPercent      int32   `json:"fulfil_at_percent,omitempty"`
 	SignalThresholds     []int32 `json:"signal_thresholds,omitempty"`
 	CancelWhenOverdue    bool    `json:"cancel_when_overdue,omitempty"`
+	// Layaway is the layaway offer. On a product override nil inherits the
+	// shop's offer.
+	Layaway *LayawayOffer `json:"layaway,omitempty"`
 }
 
-func (*PaymentPolicy) GormDataType() string { return "jsonb" }
+func (*PaymentPolicy) GormDataType() string { return gormJSONB }
 
 func (*PaymentPolicy) GormDBDataType(db *gorm.DB, _ *schema.Field) string {
-	if db.Dialector.Name() == "postgres" {
-		return "JSONB"
-	}
-	return "JSON"
+	return jsonColumnType(db)
 }
 
 func (p *PaymentPolicy) Value() (driver.Value, error) {
@@ -97,6 +97,7 @@ func PaymentPolicyFromAPI(p *commercev1.PaymentPolicy) *PaymentPolicy {
 		FulfilAtPercent:      p.GetFulfilAtPercent(),
 		SignalThresholds:     slices.Compact(thresholds),
 		CancelWhenOverdue:    p.GetCancelWhenOverdue(),
+		Layaway:              LayawayOfferFromAPI(p.GetLayaway()),
 	}
 }
 
@@ -113,6 +114,7 @@ func (p *PaymentPolicy) ToAPI() *commercev1.PaymentPolicy {
 		FulfilAtPercent:      p.FulfilAtPercent,
 		SignalThresholds:     slices.Clone(p.SignalThresholds),
 		CancelWhenOverdue:    p.CancelWhenOverdue,
+		Layaway:              p.Layaway.ToAPI(),
 	}
 }
 
@@ -130,6 +132,9 @@ type OrderPayment struct {
 	// went past the total, or all of it on a cancelled order. It is refunded
 	// to the buyer and is never booked as a sale.
 	ExcessNanos int64
+	// HeldDeposit marks a payment towards a layaway plan: the money is the
+	// buyer's deposit, held until the plan completes, not yet a sale.
+	HeldDeposit bool `gorm:"not null;default:false"`
 	// Reference is the checkout session ref or the shop's receipt reference.
 	Reference  string    `gorm:"type:varchar(100);uniqueIndex:idx_order_payment_reference"`
 	PaymentID  string    `gorm:"type:varchar(64)"`
@@ -204,8 +209,12 @@ type OrderRefund struct {
 	// the end-of-day ledger reverses it once the refund is confirmed. An
 	// excess payment was never a sale and is not reversed.
 	ReversesSale bool
-	Status       int32  `gorm:"index:idx_order_refund_status"`
-	PaymentID    string `gorm:"type:varchar(64)"`
+	// HeldDeposit marks the refund of a layaway deposit after the plan was
+	// cancelled or forfeited: never a sale, it gets a billing credit note
+	// like a sale refund but no sales reversal.
+	HeldDeposit bool   `gorm:"not null;default:false"`
+	Status      int32  `gorm:"index:idx_order_refund_status"`
+	PaymentID   string `gorm:"type:varchar(64)"`
 	// SentAt is the claim on sending: set before the payment service is
 	// called, so an attempt that dies mid-call is found by reference rather
 	// than sent again.

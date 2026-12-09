@@ -29,6 +29,7 @@ import (
 	"connectrpc.com/connect/v2"
 	"github.com/pitabwire/frame/v3/security"
 	"github.com/pitabwire/util"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/antinvestor/service-commerce/apps/default/service/business"
 	"github.com/antinvestor/service-commerce/apps/default/service/models"
@@ -51,10 +52,15 @@ type fakeCheckout struct {
 	getErr error
 	// gets counts GetSession calls.
 	gets int
+	// requests keeps what each session was created with, by ref.
+	requests map[string]*checkoutv1.CreateCheckoutSessionRequest
 }
 
 func newFakeCheckout() *fakeCheckout {
-	return &fakeCheckout{sessions: map[string]*checkoutv1.CheckoutSession{}}
+	return &fakeCheckout{
+		sessions: map[string]*checkoutv1.CheckoutSession{},
+		requests: map[string]*checkoutv1.CreateCheckoutSessionRequest{},
+	}
 }
 
 func (f *fakeCheckout) CreateSession(
@@ -81,6 +87,7 @@ func (f *fakeCheckout) CreateSession(
 		PageUrl:   "https://pay.example/c/" + ref,
 	}.Build()
 	f.sessions[ref] = session
+	f.requests[ref] = req
 	f.created++
 	return session, nil
 }
@@ -546,6 +553,12 @@ type fakeBilling struct {
 	calls  map[string]int
 	// partitions records the tenancy of every call.
 	partitions []string
+	// layawayPolicy replaces the default layaway policy when set.
+	layawayPolicy *billingv1.LayawayPolicy
+	// paidAmount, when set, is what checkout payments really took.
+	paidAmount *commonv1.Money
+	// cancelInitiators records who each CancelLayaway was for.
+	cancelInitiators []billingv1.LayawayCancelInitiator
 }
 
 type fakeInvoice struct {
@@ -559,6 +572,8 @@ type fakeInvoice struct {
 	receiptReqs  []*billingv1.RecordPaymentRequest
 	creditNotes  []*billingv1.CreditNote
 	creditNoteRq []*billingv1.IssueCreditNoteRequest
+	// plan is the invoice's layaway plan, when it is sold on layaway.
+	plan *fakePlan
 }
 
 func newFakeBilling(checkout *fakeCheckout) *fakeBilling {
@@ -595,6 +610,9 @@ func (f *fakeBilling) CreateInvoice(
 	for _, inv := range f.invoices {
 		if inv.partition == partition && inv.req.GetSourceType() == req.GetSourceType() &&
 			inv.req.GetSourceRef() == req.GetSourceRef() {
+			if req.HasLayaway() && !proto.Equal(req.GetLayaway(), inv.req.GetLayaway()) {
+				return nil, connect.NewError(connect.CodeAlreadyExists, "the invoice has other layaway terms")
+			}
 			return inv.proto(), nil
 		}
 	}
@@ -603,15 +621,26 @@ func (f *fakeBilling) CreateInvoice(
 		qty, _ := strconv.ParseInt(line.GetQuantity(), 10, 64)
 		inv.totalNanos += qty*nanosOf(line.GetUnitPrice()) - nanosOf(line.GetDiscountAmount())
 	}
+	if req.HasLayaway() {
+		plan, planErr := f.buildPlan(inv.totalNanos, req.GetLayaway())
+		if planErr != nil {
+			return nil, planErr
+		}
+		inv.plan = plan
+	}
 	f.invoices[inv.id] = inv
 	return inv.proto(), nil
 }
 
 func (inv *fakeInvoice) proto() *billingv1.Invoice {
-	return billingv1.Invoice_builder{
+	invoice := billingv1.Invoice_builder{
 		Id: inv.id, SourceType: inv.req.GetSourceType(), SourceRef: inv.req.GetSourceRef(),
 		HostedUrl: "https://pay.example/d/" + inv.id,
 	}.Build()
+	if inv.plan != nil {
+		invoice.SetLayaway(inv.planProto())
+	}
+	return invoice
 }
 
 func (f *fakeBilling) invoiceFor(partition, id string) (*fakeInvoice, error) {
@@ -666,12 +695,13 @@ func (f *fakeBilling) RecordPayment(
 		return nil, connect.NewError(connect.CodeInvalidArgument, "kind is required")
 	}
 	id := "rct_" + strings.ToLower(util.RandomAlphaNumericString(10))
+	amount, receiptAmount := f.receiptedAmount(inv, req, amount)
 	receipt := billingv1.Receipt_builder{
-		Id: id, InvoiceId: inv.id, Kind: req.GetKind(), Amount: req.GetAmount(),
+		Id: id, InvoiceId: inv.id, Kind: req.GetKind(), Amount: receiptAmount,
 		CheckoutSessionRef: req.GetCheckoutSessionRef(), Reference: req.GetReference(), PromptId: promptID,
 		HostedUrl: "https://pay.example/d/" + id,
 	}.Build()
-	inv.paidNanos += amount
+	inv.receive(amount)
 	inv.receipts = append(inv.receipts, receipt)
 	inv.receiptReqs = append(inv.receiptReqs, req)
 	return receipt, nil

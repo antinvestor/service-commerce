@@ -300,6 +300,7 @@ func (lb *ledgerBusiness) postShopDay(
 	}
 	posting.Currency, posting.SalesNanos, posting.RefundNanos = totals.currency, totals.sales, totals.refunds
 	posting.SuspenseNanos, posting.ReceivableNanos = totals.suspense, totals.receivable
+	posting.DepositsNanos = totals.deposits
 	posting.OrderCount = int32(distinctOrders(items)) //nolint:gosec // bounded by a day's orders
 	posting.Error = ""
 	if posting.Currency == "" {
@@ -358,6 +359,9 @@ func distinctOrders(items *repository.LedgerItems) int {
 	for _, r := range items.Refunds {
 		seen[r.OrderID] = struct{}{}
 	}
+	for _, o := range items.Recognitions {
+		seen[o.GetID()] = struct{}{}
+	}
 	return len(seen)
 }
 
@@ -380,6 +384,9 @@ type dayTotals struct {
 	// receivable: money the shop took itself, less refunds it paid back
 	// itself. suspense + receivable == sales - refunds.
 	suspense, receivable int64
+	// deposits is the day's movement in layaway deposits held: paid towards
+	// plans, less what became sales or went back to buyers.
+	deposits int64
 }
 
 // sumDay totals the sales (the sale part of each payment, plus orders paid
@@ -389,6 +396,15 @@ type dayTotals struct {
 // in the shop's receivable. Mixed currencies are rejected, which would make
 // a single balanced transaction meaningless. Excess payments, and their
 // refunds, are owed to the buyer and never booked.
+//
+// Layaway orders (decision D3: only they defer) are not sales until the
+// plan completes. A checkout instalment posts nothing here (the payment
+// core's deposit already credits suspense); cash the shop recorded is moved
+// into suspense (DR receivable / CR suspense). The day the plan completes
+// the whole order is matched (DR suspense / CR sales); a plan that ends
+// early has only its fee matched, and the deposits paid back post nothing
+// when the payment service paid them out (the core's payout relieves
+// suspense) or DR suspense / CR receivable when staff paid them back.
 func sumDay(items *repository.LedgerItems) (dayTotals, error) {
 	var t dayTotals
 	for _, o := range items.Orders {
@@ -406,17 +422,54 @@ func sumDay(items *repository.LedgerItems) (dayTotals, error) {
 		if err := t.sameCurrency(p.Currency, "payment "+p.Reference); err != nil {
 			return dayTotals{}, err
 		}
+		if p.HeldDeposit {
+			t.addDeposit(p.SaleNanos(), p.Source == int32(commercev1.OrderPaymentSource_ORDER_PAYMENT_SOURCE_CHECKOUT))
+			continue
+		}
 		t.addSale(p.SaleNanos(), p.Source == int32(commercev1.OrderPaymentSource_ORDER_PAYMENT_SOURCE_CHECKOUT))
 	}
 	for _, r := range items.Refunds {
 		if err := t.sameCurrency(r.Currency, "refund "+r.Reference); err != nil {
 			return dayTotals{}, err
 		}
+		if r.HeldDeposit {
+			t.returnDeposit(r.AmountNanos, r.ResolvedBy == "")
+			continue
+		}
 		// A refund staff paid back themselves left the shop's own money; one
 		// the payment service paid out left the money checkout holds.
 		t.addRefund(r.AmountNanos, r.ResolvedBy == "")
 	}
+	for _, o := range items.Recognitions {
+		if err := t.sameCurrency(o.TotalCurrency, "layaway order "+o.OrderNumber); err != nil {
+			return dayTotals{}, err
+		}
+		t.sales += o.LayawayRecogniseNanos
+		t.suspense += o.LayawayRecogniseNanos
+		t.deposits -= o.LayawayRecogniseNanos
+	}
 	return t, nil
+}
+
+// addDeposit holds a layaway instalment: cash the shop took moves from its
+// receivable into suspense, beside the checkout money the core put there.
+func (t *dayTotals) addDeposit(nanos int64, checkout bool) {
+	t.deposits += nanos
+	if !checkout {
+		t.receivable += nanos
+		t.suspense -= nanos
+	}
+}
+
+// returnDeposit pays a layaway deposit back. Paid out through the payment
+// service, the core's payout posting relieves suspense; paid back by staff
+// in cash, commerce relieves suspense against the shop's receivable.
+func (t *dayTotals) returnDeposit(nanos int64, throughPayments bool) {
+	t.deposits -= nanos
+	if !throughPayments {
+		t.suspense += nanos
+		t.receivable -= nanos
+	}
 }
 
 func (t *dayTotals) sameCurrency(c, what string) error {
@@ -475,6 +528,7 @@ func buildDayTransaction(
 		"refunds":          posting.RefundNanos,
 		"suspense":         posting.SuspenseNanos,
 		"receivable":       posting.ReceivableNanos,
+		"deposits":         posting.DepositsNanos,
 	})
 
 	var entries []*ledgerv1.TransactionEntry
@@ -540,7 +594,7 @@ func (lb *ledgerBusiness) save(ctx context.Context, posting *models.LedgerPostin
 	if update {
 		_, err = lb.postingRepo.Update(ctx, posting,
 			"transaction_id", "currency", "sales_nanos", "refund_nanos", "suspense_nanos", "receivable_nanos",
-			"order_count", "status", "error")
+			"deposits_nanos", "order_count", "status", "error")
 	} else {
 		err = lb.postingRepo.Create(ctx, posting)
 	}

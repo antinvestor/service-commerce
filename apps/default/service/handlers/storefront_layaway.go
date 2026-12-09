@@ -32,7 +32,6 @@ import (
 
 	"github.com/antinvestor/service-commerce/apps/default/service/business"
 	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/apps/default/service/notifications"
 )
 
 const (
@@ -44,6 +43,9 @@ const (
 	// A visitor may ask for this many layaway quotes a minute from one
 	// instance. Each one asks billing, so the limit is below the pages'.
 	storefrontQuotesPerMinute = 30
+	// One shop may be quoted this many times a minute from one instance,
+	// whoever asks.
+	storefrontShopQuotesPerMinute = 600
 
 	// confirmCancel asks the order page to show the cancel confirmation.
 	confirmCancel = "cancel"
@@ -52,7 +54,7 @@ const (
 
 	layawayDateLayout = "2 Jan 2006"
 	titleNoOrder      = "Order not found"
-	nanosPerCent      = 10_000_000
+	titlePleaseWait   = "Please wait"
 
 	// Tones a status is shown in.
 	toneGood  = "good"
@@ -64,6 +66,12 @@ const (
 // quoteAllowed reports whether r's visitor may ask for another quote now.
 func (h *StorefrontHandler) quoteAllowed(r *http.Request) bool {
 	return h.quotes.Allow(r.Context(), business.VisitorGroup(visitorAddress(r)))
+}
+
+// shopQuoteAllowed reports whether r's shop may be quoted for again now:
+// a cap across visitors, so many addresses cannot multiply billing's load.
+func (h *StorefrontHandler) shopQuoteAllowed(r *http.Request) bool {
+	return h.shopQuotes.Allow(r.Context(), r.PathValue("slug"))
 }
 
 // formQuantities reads the qty.<variant> fields of a form or query.
@@ -91,7 +99,7 @@ func (h *StorefrontHandler) quote(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
-	if !h.pageAllowed(r) || !h.quoteAllowed(r) {
+	if !h.pageAllowed(r) || !h.quoteAllowed(r) || !h.shopQuoteAllowed(r) {
 		writeJSON(w, http.StatusTooManyRequests,
 			map[string]string{jsonError: "Too many requests. Please try again in a minute."})
 		return
@@ -166,7 +174,7 @@ func quoteJSONOf(resp *commercev1.QuoteOrderLayawayResponse) quoteJSON {
 	out.GraceDays = plan.GetGraceDays()
 	out.CancellationFeePercent = plan.GetCancellationFeePercent()
 	out.CustomerCanCancel = plan.GetCustomerCanCancel()
-	out.ReservedUntil = layawayDate(plan.GetReservedUntil())
+	out.ReservedUntil = layawayDate(lastDue(plan.GetSchedule(), plan.GetReservedUntil()))
 	for _, entry := range plan.GetSchedule() {
 		out.Schedule = append(out.Schedule, quoteEntry{
 			Number: entry.GetNumber(), Due: layawayDate(entry.GetDueAt()), Amount: humanMoney(entry.GetAmount()),
@@ -197,9 +205,9 @@ func planSummary(plan *commercev1.LayawayQuote) string {
 		high = max(high, moneyNanosOf(entry.GetAmount()))
 	}
 	currency := plan.GetTotal().GetCurrencyCode()
-	amount := currency + " " + notifications.HumanAmount(low)
-	if high != low {
-		amount = fmt.Sprintf("%s %s–%s", currency, notifications.HumanAmount(low), notifications.HumanAmount(high))
+	amount := currency + " " + humanAmount(low, currency)
+	if humanAmount(high, currency) != humanAmount(low, currency) {
+		amount = fmt.Sprintf("%s %s–%s", currency, humanAmount(low, currency), humanAmount(high, currency))
 	}
 	return fmt.Sprintf("%s, then %d × %s %s", deposit, len(rest), amount, frequency)
 }
@@ -211,7 +219,7 @@ func humanMoney(m *commonv1.Money) string {
 	if m == nil {
 		return ""
 	}
-	return m.GetCurrencyCode() + " " + notifications.HumanAmount(moneyNanosOf(m))
+	return m.GetCurrencyCode() + " " + humanAmount(moneyNanosOf(m), m.GetCurrencyCode())
 }
 
 func layawayDate(ts *timestamppb.Timestamp) string {
@@ -233,7 +241,7 @@ func frequencyWord(f commercev1.LayawayFrequency) string {
 // instalment to pay and, when the shop allows it, a way to cancel.
 func (h *StorefrontHandler) orderPage(w http.ResponseWriter, r *http.Request) {
 	if !h.pageAllowed(r) {
-		renderReturnPage(w, http.StatusTooManyRequests, returnPage{Title: "Please wait",
+		renderReturnPage(w, http.StatusTooManyRequests, returnPage{Title: titlePleaseWait,
 			Message: "Too many pages have been loaded from your connection. Please wait a minute and try again."})
 		return
 	}
@@ -246,6 +254,11 @@ func (h *StorefrontHandler) orderPage(w http.ResponseWriter, r *http.Request) {
 // payNext sends the buyer to pay the next instalment of their plan.
 func (h *StorefrontHandler) payNext(w http.ResponseWriter, r *http.Request) {
 	slug, orderID := r.PathValue("slug"), r.PathValue("order")
+	if !h.pageAllowed(r) {
+		renderReturnPage(w, http.StatusTooManyRequests, returnPage{Title: titlePleaseWait,
+			Message: "Too many requests have come from your connection. Please wait a minute and try again."})
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, storefrontFormLimit)
 	if err := r.ParseForm(); err != nil {
 		renderReturnPage(w, http.StatusBadRequest, returnPage{Title: titleNoOrder,
@@ -268,6 +281,11 @@ func (h *StorefrontHandler) payNext(w http.ResponseWriter, r *http.Request) {
 // cancelPlan cancels the buyer's plan once they have confirmed it.
 func (h *StorefrontHandler) cancelPlan(w http.ResponseWriter, r *http.Request) {
 	slug, orderID := r.PathValue("slug"), r.PathValue("order")
+	if !h.pageAllowed(r) {
+		renderReturnPage(w, http.StatusTooManyRequests, returnPage{Title: titlePleaseWait,
+			Message: "Too many requests have come from your connection. Please wait a minute and try again."})
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, storefrontFormLimit)
 	if err := r.ParseForm(); err != nil {
 		renderReturnPage(w, http.StatusBadRequest, returnPage{Title: titleNoOrder,
@@ -279,16 +297,19 @@ func (h *StorefrontHandler) cancelPlan(w http.ResponseWriter, r *http.Request) {
 		h.renderOrder(r.Context(), w, slug, orderID, http.StatusOK, orderView{Session: session, ConfirmCancel: true})
 		return
 	}
-	if _, err := h.storefront.CancelLayaway(r.Context(), slug, orderID, session, visitorAddress(r)); err != nil {
+	cancelled, err := h.storefront.CancelLayaway(r.Context(), slug, orderID, session, visitorAddress(r))
+	if err != nil {
 		failure := storefrontFailure(r.Context(), slug, err)
 		h.renderOrder(r.Context(), w, slug, orderID, statusOf(failure.Code),
 			orderView{Session: session, Error: failure.Message})
 		return
 	}
-	h.renderOrder(r.Context(), w, slug, orderID, http.StatusOK, orderView{
-		Session: session,
-		Notice:  "Your plan is cancelled. What you are owed is on its way back to you; you will hear from the shop.",
-	})
+	notice := "Your plan is cancelled. Nothing was paid, so nothing is owed to you."
+	if due := cancelled.GetLayaway().GetRefundDue(); moneyNanosOf(due) > 0 {
+		notice = "Your plan is cancelled. " + humanMoney(due) +
+			" is on its way back to you; you will hear from the shop."
+	}
+	h.renderOrder(r.Context(), w, slug, orderID, http.StatusOK, orderView{Session: session, Notice: notice})
 }
 
 func (h *StorefrontHandler) renderOrder(
@@ -388,7 +409,9 @@ type planView struct {
 	PayLabel   string
 	CanCancel  bool
 	CancelNote string
-	InvoiceURL string
+	// ContactToCancel: the plan runs but buyers may not cancel it here.
+	ContactToCancel bool
+	InvoiceURL      string
 }
 
 type planEntryView struct {
@@ -427,10 +450,7 @@ func planViewOf(order *commercev1.Order) *planView {
 	switch {
 	case plan.GetStatus() == commercev1.LayawayStatus_LAYAWAY_STATUS_OVERDUE:
 		view.Overdue = true
-		view.Next = "Overdue — pay by " + layawayDate(plan.GetGraceEndsAt()) + " to keep your plan"
-		if layawayDate(plan.GetGraceEndsAt()) == "" {
-			view.Next = "Overdue — pay now to keep your plan"
-		}
+		view.Next = overdueLine(plan)
 	case running && plan.GetNextDueAt() != nil:
 		view.Next = "Next payment " + humanMoney(plan.GetNextMinimum()) + " due " + layawayDate(plan.GetNextDueAt())
 	}
@@ -443,7 +463,7 @@ func planViewOf(order *commercev1.Order) *planView {
 		})
 	}
 
-	if until := layawayDate(plan.GetReservedUntil()); until != "" && running {
+	if until := layawayDate(lastDue(plan.GetSchedule(), plan.GetReservedUntil())); until != "" && running {
 		view.Reserved = "Reserved for you until " + until
 	}
 	view.Outcome = planOutcome(plan)
@@ -455,11 +475,44 @@ func planViewOf(order *commercev1.Order) *planView {
 			view.PayLabel += " (" + humanMoney(next) + ")"
 		}
 	}
+	view.ContactToCancel = running && !plan.GetCustomerCanCancel()
 	if running && plan.GetCustomerCanCancel() {
 		view.CanCancel = true
 		view.CancelNote = cancelNote(plan)
 	}
 	return view
+}
+
+// overdueLine is "Overdue since 18 Dec 2026, pay by 25 Dec 2026 to keep
+// your plan", from the first payment still due and the end of grace.
+func overdueLine(plan *commercev1.OrderLayaway) string {
+	var line strings.Builder
+	line.WriteString("Overdue")
+	for _, entry := range plan.GetSchedule() {
+		status := entry.GetStatus()
+		if status == commercev1.LayawayEntryStatus_LAYAWAY_ENTRY_STATUS_DUE ||
+			status == commercev1.LayawayEntryStatus_LAYAWAY_ENTRY_STATUS_MISSED {
+			if since := layawayDate(entry.GetDueAt()); since != "" {
+				line.WriteString(" since " + since)
+			}
+			break
+		}
+	}
+	if end := layawayDate(plan.GetGraceEndsAt()); end != "" {
+		line.WriteString(", pay by " + end + " to keep your plan")
+	} else {
+		line.WriteString(", pay now to keep your plan")
+	}
+	return line.String()
+}
+
+// lastDue is the due date of a plan's last payment, which the goods are
+// reserved until; fallback when the plan has no schedule.
+func lastDue(schedule []*commercev1.OrderLayawayEntry, fallback *timestamppb.Timestamp) *timestamppb.Timestamp {
+	if len(schedule) == 0 {
+		return fallback
+	}
+	return schedule[len(schedule)-1].GetDueAt()
 }
 
 func planRunning(status commercev1.LayawayStatus) bool {
@@ -482,15 +535,15 @@ func cancelNote(plan *commercev1.OrderLayaway) string {
 	currency := plan.GetPaid().GetCurrencyCode()
 	fee := paid * int64(plan.GetCancellationFeePercent()) / 100 //nolint:mnd // percent
 	// The fee is rounded down to the cent, as billing does.
-	fee -= fee % nanosPerCent
+	fee -= fee % minorNanos(currency)
 	back := paid - fee
-	note := fmt.Sprintf("You have paid %s %s.", currency, notifications.HumanAmount(paid))
+	human := func(n int64) string { return humanAmount(n, currency) }
+	note := fmt.Sprintf("You have paid %s %s.", currency, human(paid))
 	if fee > 0 {
 		note += fmt.Sprintf(" The shop keeps a cancellation fee of %d%% (%s %s), and %s %s is paid back to you.",
-			plan.GetCancellationFeePercent(), currency, notifications.HumanAmount(fee),
-			currency, notifications.HumanAmount(back))
+			plan.GetCancellationFeePercent(), currency, human(fee), currency, human(back))
 	} else {
-		note += fmt.Sprintf(" All of it, %s %s, is paid back to you.", currency, notifications.HumanAmount(back))
+		note += fmt.Sprintf(" All of it, %s %s, is paid back to you.", currency, human(back))
 	}
 	return note + " The items go back on sale."
 }
@@ -622,6 +675,7 @@ var orderTemplate = template.Must(template.New("order").Parse(`<!doctype html>
 </details>
 {{end}}
 {{if .Reserved}}<p class="reserved">{{.Reserved}}</p>{{end}}
+{{if .ContactToCancel}}<p class="muted small">To cancel this plan, contact {{$.Shop}}.</p>{{end}}
 {{if .InvoiceURL}}<p class="muted small"><a href="{{.InvoiceURL}}" rel="noopener noreferrer">View the plan invoice and receipts</a></p>{{end}}
 </section>
 {{end}}

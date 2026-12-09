@@ -161,7 +161,7 @@ func TestLayawayQuote_AnswersWithThePlanInOneLine(t *testing.T) {
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &got))
 	require.Equal(t, true, got["available"])
 	require.Equal(t, "Deposit KES 3,000 today, then 3 × KES 3,000 weekly", got["summary"])
-	require.Equal(t, "1 Jan 2027", got["reserved_until"])
+	require.Equal(t, "25 Dec 2026", got["reserved_until"], "the last due date")
 	require.Equal(t, "KES 3,000", got["schedule"].([]any)[1].(map[string]any)["amount"])
 	require.Equal(t, "11 Dec 2026", got["schedule"].([]any)[1].(map[string]any)["due"])
 	offer := got["offer"].(map[string]any)
@@ -242,7 +242,7 @@ func TestStorefrontPage_PreviewsALayawayPlanWithoutScripts(t *testing.T) {
 	require.Empty(t, stub.gotOrders, "a preview places nothing")
 	body := rec.Body.String()
 	require.Contains(t, body, "Deposit KES 3,000 today, then 3 × KES 3,000 weekly")
-	require.Contains(t, body, "Reserved for you until 1 Jan 2027")
+	require.Contains(t, body, "Reserved for you until 25 Dec 2026")
 	require.Contains(t, body, `value="k-12345678"`, "the form keeps its key")
 	require.Contains(t, body, `<option value="weekly" selected>`)
 	require.Equal(t, "weekly", stub.gotQuotes[0].LayawayFrequency)
@@ -271,7 +271,7 @@ func TestOrderPage_ShowsTheSixFacts(t *testing.T) {
 		"Next payment KES 3,000 due 18 Dec 2026",
 		"Instalment 3 &middot; 18 Dec 2026",
 		"Paid ✓",
-		"Reserved for you until 1 Jan 2027",
+		"Reserved for you until 25 Dec 2026",
 		"Pay next instalment (KES 3,000)",
 		"Cancel plan",
 		"Payment received",
@@ -293,7 +293,7 @@ func TestOrderPage_OverdueAndEndedPlans(t *testing.T) {
 	h := handlers.NewStorefrontHandler(stub)
 	body := serveStorefront(t, h, httptest.NewRequest(http.MethodGet,
 		"/shop/corner/orders/order-7?session=Ref12345678", nil)).Body.String()
-	require.Contains(t, body, "Overdue — pay by 25 Dec 2026 to keep your plan")
+	require.Contains(t, body, "Overdue since 18 Dec 2026, pay by 25 Dec 2026 to keep your plan")
 	require.Contains(t, body, "pill-bad\">Overdue")
 
 	order.Layaway.Status = commercev1.LayawayStatus_LAYAWAY_STATUS_CANCELLED
@@ -369,10 +369,16 @@ func TestOrderPage_CancelAsksFirstAndSaysWhatIsRefunded(t *testing.T) {
 	require.Contains(t, body, "cancellation fee of 10% (KES 600), and KES 5,400 is paid back to you")
 	require.Contains(t, body, `name="confirm" value="yes"`)
 
+	stub.order.Layaway.RefundDue = kes(5400)
 	rec = post(url.Values{"session": {"Ref12345678"}, "confirm": {"yes"}})
 	require.Equal(t, http.StatusOK, rec.Code)
 	require.Equal(t, 1, stub.cancelled)
-	require.Contains(t, rec.Body.String(), "Your plan is cancelled.")
+	require.Contains(t, rec.Body.String(), "Your plan is cancelled. KES 5,400 is on its way back to you")
+
+	stub.order.Layaway.RefundDue = nil
+	rec = post(url.Values{"session": {"Ref12345678"}, "confirm": {"yes"}})
+	require.Contains(t, rec.Body.String(), "Nothing was paid, so nothing is owed to you.")
+	stub.order = workedOrder()
 
 	stub.cancelErr = &business.StorefrontError{Code: connect.CodePermissionDenied,
 		Message: "This shop does not let buyers cancel layaway plans. Please contact the shop."}
@@ -390,13 +396,14 @@ func TestOrderPage_NoCancelWhenTheShopDoesNotAllowIt(t *testing.T) {
 	require.NotContains(t, body, "Cancel plan")
 	require.NotContains(t, body, "Cancel this plan?")
 	require.Contains(t, body, "Pay next instalment")
+	require.Contains(t, body, "To cancel this plan, contact Corner &lt;Shop&gt;.")
 }
 
 func TestPaymentReturn_LayawayBuyerGoesToTheirPlan(t *testing.T) {
 	order := paidOrder()
 	order.Layaway = &commercev1.OrderLayaway{Status: commercev1.LayawayStatus_LAYAWAY_STATUS_ACTIVE}
 	stub := &stubPayments{result: &business.PaymentReturn{
-		Order: order, RedirectURL: "https://api.example/commerce/shop/corner",
+		Order: order, RedirectURL: "https://api.example/commerce/shop/corner", StorefrontPage: true,
 	}}
 	rec := serveReturn(t, stub, http.MethodGet, "/payments/return?order=order-1&session=Ab12Cd34Ef56")
 	require.Equal(t, http.StatusSeeOther, rec.Code)
@@ -406,7 +413,16 @@ func TestPaymentReturn_LayawayBuyerGoesToTheirPlan(t *testing.T) {
 	require.Equal(t, "Ab12Cd34Ef56", location.Query().Get("session"))
 	require.Equal(t, "paid", location.Query().Get("payment"))
 
-	// A shop's own site has no order page: the usual redirect.
+	// A shop's own site has no order page, even at a /shop/ path: the
+	// usual redirect.
+	stub.result.RedirectURL = "https://store.example/en/shop/sofas"
+	stub.result.StorefrontPage = false
+	rec = serveReturn(t, stub, http.MethodGet, "/payments/return?order=order-1&session=Ab12Cd34Ef56")
+	location, err = url.Parse(rec.Header().Get("Location"))
+	require.NoError(t, err)
+	require.Equal(t, "/en/shop/sofas", location.Path)
+	require.Empty(t, location.Query().Get("session"))
+
 	stub.result.RedirectURL = "https://store.example/thanks"
 	rec = serveReturn(t, stub, http.MethodGet, "/payments/return?order=order-1&session=Ab12Cd34Ef56")
 	location, err = url.Parse(rec.Header().Get("Location"))
@@ -439,5 +455,91 @@ func TestCatalogue_SaysWhereToQuoteLayaway(t *testing.T) {
 	front.Shop.PaymentPolicy.Layaway = nil
 	rec = serveStorefront(t, handlers.NewStorefrontHandler(&stubStorefront{front: front}),
 		httptest.NewRequest(http.MethodGet, "/shop/corner/catalogue", nil))
-	require.NotContains(t, rec.Body.String(), "layaway")
+	require.NotContains(t, rec.Body.String(), "quote_url")
+}
+
+func TestCatalogue_MarksEachItemThatOffersLayaway(t *testing.T) {
+	front := cornerShop()
+	front.Items = append(front.Items, business.StorefrontItem{
+		Product: &commercev1.Product{Name: "Sofa", PaymentPolicy: &commercev1.PaymentPolicy{
+			Layaway: &commercev1.LayawayOffer{Enabled: true, InstalmentOptions: []int32{4}},
+		}},
+		Variants: []*commercev1.ProductVariant{{Id: "v-sofa", StockQuantity: 1, Price: kes(12000)}},
+	})
+	// The shop offers none: only the product's own offer brings layaway.
+	rec := serveStorefront(t, handlers.NewStorefrontHandler(&stubStorefront{front: front}),
+		httptest.NewRequest(http.MethodGet, "/shop/corner/catalogue", nil))
+	var got struct {
+		Shop struct {
+			Layaway *struct {
+				Instalments []int32 `json:"instalments"`
+			} `json:"layaway"`
+		} `json:"shop"`
+		Items []struct {
+			Name    string `json:"name"`
+			Layaway bool   `json:"layaway"`
+		} `json:"items"`
+	}
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &got))
+	require.NotNil(t, got.Shop.Layaway, "a product offers it")
+	require.Equal(t, []int32{4}, got.Shop.Layaway.Instalments)
+	require.False(t, got.Items[0].Layaway, "tea follows the shop, which is off")
+	require.True(t, got.Items[1].Layaway)
+
+	// The shop offers it and a product turns it off for itself.
+	front.Shop.PaymentPolicy.Layaway = &commercev1.LayawayOffer{Enabled: true}
+	front.Items[1].Product.PaymentPolicy.Layaway = &commercev1.LayawayOffer{Enabled: false}
+	rec = serveStorefront(t, handlers.NewStorefrontHandler(&stubStorefront{front: front}),
+		httptest.NewRequest(http.MethodGet, "/shop/corner/catalogue", nil))
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &got))
+	require.True(t, got.Items[0].Layaway)
+	require.False(t, got.Items[1].Layaway)
+}
+
+func TestLayawayMoney_UsesTheCurrencyExponent(t *testing.T) {
+	quote := workedQuote()
+	bhd := func(units int64, nanos int32) *commonv1.Money {
+		return &commonv1.Money{CurrencyCode: "BHD", Units: units, Nanos: nanos}
+	}
+	quote.Plan.Total = bhd(100, 0)
+	quote.Plan.Deposit = bhd(20, 0)
+	quote.Plan.Schedule = []*commercev1.OrderLayawayEntry{
+		{Number: 1, DueAt: day(4), Amount: bhd(20, 0)},
+		{Number: 2, DueAt: day(11), Amount: bhd(26, 667_000_000)},
+		{Number: 3, DueAt: day(18), Amount: bhd(26, 667_000_000)},
+		{Number: 4, DueAt: day(25), Amount: bhd(26, 666_000_000)},
+	}
+	rec := serveStorefront(t, handlers.NewStorefrontHandler(&stubStorefront{quote: quote}),
+		httptest.NewRequest(http.MethodGet, "/shop/corner/layaway-quote?qty.v-small=1", nil))
+	require.Contains(t, rec.Body.String(), "then 3 × BHD 26.666–26.667 weekly")
+
+	order := workedOrder()
+	ugx := func(units int64) *commonv1.Money { return &commonv1.Money{CurrencyCode: "UGX", Units: units} }
+	order.Total, order.Layaway.Total, order.Layaway.Paid = ugx(100000), ugx(100000), ugx(3333)
+	order.Layaway.Balance, order.Layaway.CancellationFeePercent = ugx(96667), 5
+	stub := &stubStorefront{front: cornerShop(), order: order}
+	body := serveStorefront(t, handlers.NewStorefrontHandler(stub), httptest.NewRequest(http.MethodGet,
+		"/shop/corner/orders/order-7?session=Ref12345678&confirm=cancel", nil)).Body.String()
+	require.Contains(t, body, "cancellation fee of 5% (UGX 166), and UGX 3,167 is paid back",
+		"no fraction of a shilling is kept")
+}
+
+func TestOrderPage_PayAndCancelAreRateLimited(t *testing.T) {
+	stub := &stubStorefront{front: cornerShop(), order: workedOrder(), payTarget: "https://pay.example/c/next"}
+	h := handlers.NewStorefrontHandler(stub)
+	post := func(path string) int {
+		req := httptest.NewRequest(http.MethodPost, path,
+			strings.NewReader(url.Values{"session": {"Ref12345678"}}.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.RemoteAddr = "203.0.113.9:4000"
+		return serveStorefront(t, h, req).Code
+	}
+	for range 60 {
+		require.NotEqual(t, http.StatusTooManyRequests, post("/shop/corner/orders/order-7/pay"))
+		require.NotEqual(t, http.StatusTooManyRequests, post("/shop/corner/orders/order-7/cancel"))
+	}
+	calls := len(stub.gotRefs)
+	require.Equal(t, http.StatusTooManyRequests, post("/shop/corner/orders/order-7/pay"))
+	require.Equal(t, http.StatusTooManyRequests, post("/shop/corner/orders/order-7/cancel"))
+	require.Len(t, stub.gotRefs, calls, "a refused request opens no order")
 }

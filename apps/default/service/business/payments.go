@@ -94,6 +94,9 @@ type PaymentReturn struct {
 	// RedirectURL is the storefront page to forward the buyer to; empty when
 	// commerce should render the status itself.
 	RedirectURL string
+	// StorefrontPage means RedirectURL is the shop's own public storefront
+	// page at commerce, which has a buyer order page under it.
+	StorefrontPage bool
 	// Unpaid means the session the buyer came back from ended without taking
 	// payment: they cancelled, it failed, or it expired with nothing pending.
 	Unpaid bool
@@ -855,6 +858,19 @@ func (pb *paymentBusiness) returnAllowed(shop *models.Shop, raw string) bool {
 	return false
 }
 
+// storefrontPage reports whether target is shop's public storefront page,
+// /shop/{slug} at commerce, rather than a page of the shop's own site.
+func storefrontPage(shop *models.Shop, target string) bool {
+	if shop == nil || shop.Slug == "" {
+		return false
+	}
+	u, err := url.Parse(target)
+	if err != nil {
+		return false
+	}
+	return strings.HasSuffix(strings.TrimRight(u.Path, "/"), StorefrontPath+shop.Slug) && u.RawQuery == ""
+}
+
 // hostOf is the host of an absolute URL, or "".
 func hostOf(raw string) string {
 	u, err := url.Parse(strings.TrimSpace(raw))
@@ -1088,6 +1104,7 @@ func (pb *paymentBusiness) HandlePaymentReturn(
 		// page.
 		if target := session.GetMetadata()[metadataReturnTo]; pb.returnAllowed(order.Shop, target) {
 			result.RedirectURL = target
+			result.StorefrontPage = storefrontPage(order.Shop, target)
 		}
 		switch session.GetStatus() {
 		case checkoutv1.SessionStatus_SESSION_STATUS_FAILED:

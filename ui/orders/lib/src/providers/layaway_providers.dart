@@ -140,6 +140,8 @@ class LayawayPlansController extends AsyncNotifier<LayawayPlansState> {
   Future<void> loadMore() async {
     final current = state.value;
     if (current == null || !current.hasMore || current.loadingMore) return;
+    // A tab chosen meanwhile wins over this page.
+    final generation = _generation;
     state = AsyncData(
       LayawayPlansState(
         tab: current.tab,
@@ -151,6 +153,7 @@ class LayawayPlansController extends AsyncNotifier<LayawayPlansState> {
     );
     try {
       final page = await _fetch(current.tab, current.nextPage);
+      if (generation != _generation) return;
       state = AsyncData(
         LayawayPlansState(
           tab: current.tab,
@@ -160,6 +163,7 @@ class LayawayPlansController extends AsyncNotifier<LayawayPlansState> {
         ),
       );
     } catch (e) {
+      if (generation != _generation) return;
       state = AsyncData(
         LayawayPlansState(
           tab: current.tab,

@@ -68,6 +68,7 @@ type StorefrontHandler struct {
 	storefront business.StorefrontBusiness
 	pages      *ratelimiter.WindowLimiter
 	quotes     *ratelimiter.WindowLimiter
+	shopQuotes *ratelimiter.WindowLimiter
 }
 
 // NewStorefrontHandler builds the storefront pages over storefront.
@@ -84,7 +85,12 @@ func NewStorefrontHandler(storefront business.StorefrontBusiness) *StorefrontHan
 		MaxPerWindow:   storefrontQuotesPerMinute,
 		KeyPrefix:      "storefront-quote",
 	})
-	return &StorefrontHandler{storefront: storefront, pages: pages, quotes: quotes}
+	shopQuotes, _ := ratelimiter.NewWindowLimiter(cache.NewInMemoryCache(), &ratelimiter.WindowConfig{
+		WindowDuration: time.Minute,
+		MaxPerWindow:   storefrontShopQuotesPerMinute,
+		KeyPrefix:      "storefront-shop-quote",
+	})
+	return &StorefrontHandler{storefront: storefront, pages: pages, quotes: quotes, shopQuotes: shopQuotes}
 }
 
 // Mount registers the storefront routes on mux.
@@ -105,7 +111,7 @@ func (h *StorefrontHandler) pageAllowed(r *http.Request) bool {
 
 func (h *StorefrontHandler) page(w http.ResponseWriter, r *http.Request) {
 	if !h.pageAllowed(r) {
-		renderReturnPage(w, http.StatusTooManyRequests, returnPage{Title: "Please wait",
+		renderReturnPage(w, http.StatusTooManyRequests, returnPage{Title: titlePleaseWait,
 			Message: "Too many pages have been loaded from your connection. Please wait a minute and try again."})
 		return
 	}
@@ -190,7 +196,7 @@ func (h *StorefrontHandler) preview(
 	order business.StorefrontOrder,
 	view storefrontView,
 ) {
-	if !h.quoteAllowed(r) {
+	if !h.pageAllowed(r) || !h.quoteAllowed(r) || !h.shopQuoteAllowed(r) {
 		view.Error = "Too many plan previews just now. Please wait a minute and try again."
 		h.render(r.Context(), w, slug, http.StatusTooManyRequests, view)
 		return
@@ -335,6 +341,8 @@ type catalogueItem struct {
 	Description string             `json:"description,omitempty"`
 	MediaIDs    []string           `json:"media_ids,omitempty"`
 	Variants    []catalogueVariant `json:"variants"`
+	// Layaway is set when this item may be bought on layaway.
+	Layaway bool `json:"layaway"`
 }
 
 type catalogueVariant struct {
@@ -367,7 +375,7 @@ func catalogueOf(front *business.Storefront, view storefrontView) catalogueJSON 
 	for _, item := range front.Items {
 		ci := catalogueItem{
 			Name: item.Product.GetName(), Description: item.Product.GetDescription(),
-			MediaIDs: item.Product.GetMediaIds(),
+			MediaIDs: item.Product.GetMediaIds(), Layaway: itemLayaway(front.Shop, item.Product) != nil,
 		}
 		for _, variant := range item.Variants {
 			v := variantView(variant, len(item.Variants), nil)
@@ -454,7 +462,19 @@ func (v *storefrontView) fill(front *business.Storefront) {
 		v.Instalments = true
 		v.MinDeposit = policy.GetMinDepositPercent()
 	}
-	if offer := shop.GetPaymentPolicy().GetLayaway(); offer.GetEnabled() {
+	// Layaway is offered when any item offers it: the shop's offer, or a
+	// product's own. The choices shown are the shop's, else the first
+	// product's; the quote narrows them to what the order really gets.
+	var offer *commercev1.LayawayOffer
+	if shopOffer := shop.GetPaymentPolicy().GetLayaway(); shopOffer.GetEnabled() {
+		offer = shopOffer
+	}
+	for _, item := range front.Items {
+		if itemOffer := itemLayaway(shop, item.Product); itemOffer != nil && offer == nil {
+			offer = itemOffer
+		}
+	}
+	if offer != nil {
 		v.Layaway = true
 		v.MinDeposit = shop.GetPaymentPolicy().GetMinDepositPercent()
 		frequencies := offer.GetFrequencies()
@@ -482,6 +502,20 @@ func (v *storefrontView) fill(front *business.Storefront) {
 		}
 		v.Items = append(v.Items, iv)
 	}
+}
+
+// itemLayaway is the layaway offer a product is sold with, as orders work
+// it out: a product's own policy decides, and one without a layaway offer
+// follows the shop's. Nil when it is not offered.
+func itemLayaway(shop *commercev1.Shop, product *commercev1.Product) *commercev1.LayawayOffer {
+	offer := shop.GetPaymentPolicy().GetLayaway()
+	if own := product.GetPaymentPolicy(); own != nil && own.GetLayaway() != nil {
+		offer = own.GetLayaway()
+	}
+	if !offer.GetEnabled() {
+		return nil
+	}
+	return offer
 }
 
 func variantView(variant *commercev1.ProductVariant, siblings int, typed map[string]int64) storefrontVariantView {

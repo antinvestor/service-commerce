@@ -23,25 +23,63 @@ const _months = [
   'Dec',
 ];
 
-/// `KES 6,000`, with cents only when there are any (`KES 2,666.67`).
-String layawayMoney(Money? money) {
-  if (money == null) return '';
-  return humanMinor(moneyToMinor(money), money.currencyCode);
+/// ISO 4217 minor-unit exponents that are not 2, for the currencies
+/// billing issues plans in (as billing's `roundToCurrency` has them).
+const _exponents = {
+  'BIF': 0, 'CLP': 0, 'DJF': 0, 'GNF': 0, 'ISK': 0, 'JPY': 0, 'KMF': 0,
+  'KRW': 0, 'PYG': 0, 'RWF': 0, 'UGX': 0, 'VND': 0, 'VUV': 0, 'XAF': 0,
+  'XOF': 0, 'XPF': 0, //
+  'BHD': 3, 'IQD': 3, 'JOD': 3, 'KWD': 3, 'LYD': 3, 'OMR': 3, 'TND': 3,
+};
+
+const _nanosPerUnit = 1000000000;
+
+/// Digits after the decimal point in [currencyCode].
+int currencyExponent(String currencyCode) =>
+    _exponents[currencyCode.toUpperCase()] ?? 2;
+
+/// One minor unit of [currencyCode] in nanos.
+int minorUnitNanos(String currencyCode) {
+  var n = _nanosPerUnit;
+  for (var i = 0; i < currencyExponent(currencyCode); i++) {
+    n ~/= 10;
+  }
+  return n;
 }
 
-/// Minor units as `KES 6,000` or `KES 2,666.67`.
-String humanMinor(int minor, String currencyCode) {
-  final sign = minor < 0 ? '-' : '';
-  final abs = minor.abs();
-  final whole = (abs ~/ 100).toString();
+/// A money value in nanos, exactly.
+int moneyNanos(Money? money) {
+  if (money == null) return 0;
+  return money.units.toInt() * _nanosPerUnit + money.nanos;
+}
+
+/// `KES 6,000`, with the fraction only when there is one, in the
+/// currency's own minor units: `KES 2,666.67`, `BHD 26.667`, `UGX 26,667`.
+String layawayMoney(Money? money) {
+  if (money == null) return '';
+  return humanNanos(moneyNanos(money), money.currencyCode);
+}
+
+/// Nanos of [currencyCode] as `KES 6,000`, rounded half up to its minor
+/// unit.
+String humanNanos(int nanos, String currencyCode) {
+  final sign = nanos < 0 ? '-' : '';
+  final unit = minorUnitNanos(currencyCode);
+  final minor = (nanos.abs() + unit ~/ 2) ~/ unit;
+  final exp = currencyExponent(currencyCode);
+  var scale = 1;
+  for (var i = 0; i < exp; i++) {
+    scale *= 10;
+  }
+  final whole = (minor ~/ scale).toString();
   final grouped = StringBuffer();
   for (var i = 0; i < whole.length; i++) {
     if (i > 0 && (whole.length - i) % 3 == 0) grouped.write(',');
     grouped.write(whole[i]);
   }
-  final cents = abs % 100;
+  final frac = minor % scale;
   final amount =
-      '$sign$grouped${cents == 0 ? '' : '.${cents.toString().padLeft(2, '0')}'}';
+      '$sign$grouped${frac == 0 ? '' : '.${frac.toString().padLeft(exp, '0')}'}';
   return currencyCode.isEmpty ? amount : '$currencyCode $amount';
 }
 
@@ -118,14 +156,26 @@ String layawayNextLine(OrderLayaway plan, {bool buyer = false}) {
   if (plan.status == LayawayStatus.LAYAWAY_STATUS_OVERDUE) {
     final graceEnd = layawayDate(plan.graceEndsAt);
     final whose = buyer ? 'your' : 'the';
+    final missed = plan.schedule.where(
+      (e) =>
+          e.status == LayawayEntryStatus.LAYAWAY_ENTRY_STATUS_DUE ||
+          e.status == LayawayEntryStatus.LAYAWAY_ENTRY_STATUS_MISSED,
+    );
+    final since = missed.isEmpty ? '' : layawayDate(missed.first.dueAt);
+    final head = since.isEmpty ? 'Overdue' : 'Overdue since $since';
     return graceEnd.isEmpty
-        ? 'Overdue — pay now to keep $whose plan'
-        : 'Overdue — pay by $graceEnd to keep $whose plan';
+        ? '$head, pay now to keep $whose plan'
+        : '$head, pay by $graceEnd to keep $whose plan';
   }
   if (!layawayRunning(plan.status) || !plan.hasNextDueAt()) return '';
   return 'Next payment ${layawayMoney(plan.nextMinimum)} '
       'due ${layawayDate(plan.nextDueAt)}';
 }
+
+/// The date the goods are reserved until: the plan's last due date.
+String layawayReservedUntil(OrderLayaway plan) => plan.schedule.isNotEmpty
+    ? layawayDate(plan.schedule.last.dueAt)
+    : layawayDate(plan.reservedUntil);
 
 /// How an ended plan ended and what happens to the money; empty while it
 /// runs.
@@ -149,10 +199,10 @@ List<String> layawayOutcome(OrderLayaway plan) {
         ? 'The plan ended because an instalment was not paid in time.'
         : 'The plan was cancelled.',
   ];
-  final fee = plan.hasFee() ? moneyToMinor(plan.fee) : 0;
+  final fee = moneyNanos(plan.hasFee() ? plan.fee : null);
   if (fee > 0) lines.add('Fee kept: ${layawayMoney(plan.fee)}');
-  final due = plan.hasRefundDue() ? moneyToMinor(plan.refundDue) : 0;
-  final refunded = plan.hasRefunded() ? moneyToMinor(plan.refunded) : 0;
+  final due = moneyNanos(plan.hasRefundDue() ? plan.refundDue : null);
+  final refunded = moneyNanos(plan.hasRefunded() ? plan.refunded : null);
   if (due > 0 && refunded >= due) {
     lines.add('Refunded: ${layawayMoney(plan.refunded)}');
   } else if (due > 0) {
@@ -169,24 +219,27 @@ String layawayCancelNote(OrderLayaway plan) {
   final currency = plan.paid.currencyCode.isNotEmpty
       ? plan.paid.currencyCode
       : plan.total.currencyCode;
-  final paid = plan.hasPaid() ? moneyToMinor(plan.paid) : 0;
-  final balance = plan.hasBalance() ? moneyToMinor(plan.balance) : 0;
+  final paid = moneyNanos(plan.hasPaid() ? plan.paid : null);
+  final balance = moneyNanos(plan.hasBalance() ? plan.balance : null);
+  String human(int nanos) => humanNanos(nanos, currency);
   final unpaid = balance > 0
-      ? ' The unpaid ${humanMinor(balance, currency)} is written off.'
+      ? ' The unpaid ${human(balance)} is written off.'
       : '';
   if (paid <= 0) {
     return 'Nothing has been paid, so nothing is refunded.$unpaid '
         'The reserved items go back into stock.';
   }
-  // The fee is a share of what was paid, rounded down, as billing does.
-  final fee = paid * plan.cancellationFeePercent ~/ 100;
+  // The fee is a share of what was paid, rounded down to the currency's
+  // minor unit, as billing does.
+  final unit = minorUnitNanos(currency);
+  final fee = (paid * plan.cancellationFeePercent ~/ 100) ~/ unit * unit;
   final back = paid - fee;
   final money = fee > 0
-      ? 'The buyer has paid ${humanMinor(paid, currency)}. The '
+      ? 'The buyer has paid ${human(paid)}. The '
             '${plan.cancellationFeePercent}% cancellation fee '
-            '(${humanMinor(fee, currency)}) is kept and '
-            '${humanMinor(back, currency)} is refunded to them automatically.'
-      : 'The buyer has paid ${humanMinor(paid, currency)}; all of it is '
+            '(${human(fee)}) is kept and '
+            '${human(back)} is refunded to them automatically.'
+      : 'The buyer has paid ${human(paid)}; all of it is '
             'refunded to them automatically.';
   return '$money$unpaid The reserved items go back into stock.';
 }

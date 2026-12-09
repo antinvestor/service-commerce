@@ -1,5 +1,7 @@
 import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart';
+import 'package:antinvestor_ui_orders/src/utils/instalments.dart' show Money;
 import 'package:antinvestor_ui_orders/src/utils/layaway.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
@@ -7,13 +9,22 @@ import 'fixtures.dart';
 void main() {
   group('money and dates', () {
     test('amounts read as the spec writes them', () {
-      expect(humanMinor(1200000, 'KES'), 'KES 12,000');
-      expect(humanMinor(266667, 'KES'), 'KES 2,666.67');
-      expect(humanMinor(5, 'KES'), 'KES 0.05');
-      expect(humanMinor(100000000, ''), '1,000,000');
-      expect(humanMinor(-60000, 'KES'), 'KES -600');
+      expect(humanNanos(12000 * 1000000000, 'KES'), 'KES 12,000');
+      expect(humanNanos(2666670000000, 'KES'), 'KES 2,666.67');
+      expect(humanNanos(50000000, 'KES'), 'KES 0.05');
+      expect(humanNanos(1000000 * 1000000000, ''), '1,000,000');
+      expect(humanNanos(-600 * 1000000000, 'KES'), 'KES -600');
       expect(layawayMoney(kes(6000)), 'KES 6,000');
       expect(layawayMoney(null), '');
+    });
+
+    test('each currency keeps its own minor units', () {
+      Money m(String c, int units, int nanos) =>
+          Money(currencyCode: c, units: Int64(units), nanos: nanos);
+      expect(layawayMoney(m('BHD', 26, 667000000)), 'BHD 26.667');
+      expect(layawayMoney(m('UGX', 26667, 0)), 'UGX 26,667');
+      expect(layawayMoney(m('KES', 2666, 670000000)), 'KES 2,666.67');
+      expect(currencyExponent('ugx'), 0);
     });
 
     test('dates are day month year, and unset is empty', () {
@@ -59,14 +70,17 @@ void main() {
     test('an overdue plan says how to keep it', () {
       expect(
         layawayNextLine(overdueOrder().layaway),
-        'Overdue — pay by 25 Dec 2026 to keep the plan',
+        'Overdue since 18 Dec 2026, pay by 25 Dec 2026 to keep the plan',
       );
       expect(
         layawayNextLine(overdueOrder().layaway, buyer: true),
-        'Overdue — pay by 25 Dec 2026 to keep your plan',
+        'Overdue since 18 Dec 2026, pay by 25 Dec 2026 to keep your plan',
       );
       final noGrace = overdueOrder().layaway..clearGraceEndsAt();
-      expect(layawayNextLine(noGrace), 'Overdue — pay now to keep the plan');
+      expect(
+        layawayNextLine(noGrace),
+        'Overdue since 18 Dec 2026, pay now to keep the plan',
+      );
     });
 
     test('an ended plan has none', () {
@@ -151,6 +165,26 @@ void main() {
         startsWith('Nothing has been paid, so nothing is refunded.'),
       );
     });
+  });
+
+  test('the fee is rounded down to the currency minor unit', () {
+    final plan = workedOrder().layaway
+      ..cancellationFeePercent = 5
+      ..paid = Money(currencyCode: 'UGX', units: Int64(3333))
+      ..balance = Money(currencyCode: 'UGX', units: Int64(0));
+    expect(
+      layawayCancelNote(plan),
+      startsWith(
+        'The buyer has paid UGX 3,333. The 5% cancellation fee (UGX 166) is '
+        'kept and UGX 3,167 is refunded',
+      ),
+    );
+  });
+
+  test('goods are reserved until the last due date', () {
+    expect(layawayReservedUntil(workedOrder().layaway), '25 Dec 2026');
+    final none = workedOrder().layaway..schedule.clear();
+    expect(layawayReservedUntil(none), '1 Jan 2027');
   });
 
   test('items read as one line', () {

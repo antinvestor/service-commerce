@@ -58,7 +58,7 @@ void main() {
       expect(find.byIcon(Icons.check), findsNWidgets(2), reason: 'paid ✓');
       expect(find.text('Upcoming'), findsNWidgets(2));
       // 6. Reserved until.
-      expect(_text(tester, 'layaway-reserved'), 'Reserved until 1 Jan 2027');
+      expect(_text(tester, 'layaway-reserved'), 'Reserved until 25 Dec 2026');
       expect(find.text('Active'), findsOneWidget);
     });
 
@@ -66,7 +66,7 @@ void main() {
       await _pump(tester, LayawayPlanCard(order: overdueOrder()));
       expect(
         _text(tester, 'layaway-next'),
-        'Overdue — pay by 25 Dec 2026 to keep the plan',
+        'Overdue since 18 Dec 2026, pay by 25 Dec 2026 to keep the plan',
       );
       expect(find.text('Overdue'), findsOneWidget);
       expect(find.text('Due'), findsOneWidget);

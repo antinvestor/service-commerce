@@ -35,7 +35,7 @@ class LayawayPlanCard extends StatelessWidget {
     final overdue = plan.status == LayawayStatus.LAYAWAY_STATUS_OVERDUE;
     final items = layawayItems(order);
     final next = layawayNextLine(plan);
-    final reserved = layawayDate(plan.reservedUntil);
+    final reserved = layawayReservedUntil(plan);
     final outcome = layawayOutcome(plan);
     final total = plan.hasTotal() ? plan.total : order.total;
     final fraction = (plan.paidPercent.clamp(0, 100)) / 100;

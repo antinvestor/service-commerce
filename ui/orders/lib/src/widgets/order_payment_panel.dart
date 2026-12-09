@@ -373,7 +373,7 @@ class _OrderPaymentPanelState extends ConsumerState<OrderPaymentPanel> {
   Widget? _layawayActions(bool busy, bool canCheckStatus) {
     final plan = order.layaway;
     final running = layawayRunning(plan.status);
-    final balance = plan.hasBalance() ? moneyToMinor(plan.balance) : 0;
+    final balance = moneyNanos(plan.hasBalance() ? plan.balance : null);
     final buttons = <Widget>[
       if (running && balance > 0)
         FilledButton.icon(
@@ -381,7 +381,7 @@ class _OrderPaymentPanelState extends ConsumerState<OrderPaymentPanel> {
           onPressed: busy ? null : _payNextInstalment,
           icon: const Icon(Icons.payments_outlined, size: 18),
           label: Text(
-            plan.hasNextMinimum() && moneyToMinor(plan.nextMinimum) > 0
+            plan.hasNextMinimum() && moneyNanos(plan.nextMinimum) > 0
                 ? 'Pay next instalment (${layawayMoney(plan.nextMinimum)})'
                 : 'Pay the balance',
           ),
@@ -425,8 +425,8 @@ class _OrderPaymentPanelState extends ConsumerState<OrderPaymentPanel> {
   /// there, up to the balance.
   Future<void> _payNextInstalment() async {
     final plan = order.layaway;
-    final next = plan.hasNextMinimum() ? moneyToMinor(plan.nextMinimum) : 0;
-    final balance = plan.hasBalance() ? moneyToMinor(plan.balance) : 0;
+    final next = moneyNanos(plan.hasNextMinimum() ? plan.nextMinimum : null);
+    final balance = moneyNanos(plan.hasBalance() ? plan.balance : null);
     await _pay(amount: next > 0 && next < balance ? plan.nextMinimum : null);
   }
 

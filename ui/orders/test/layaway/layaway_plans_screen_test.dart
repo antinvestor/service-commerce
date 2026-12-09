@@ -25,6 +25,9 @@ class _Backend {
   Object? error;
   Completer<void>? gate;
 
+  /// Holds only requests for a later page.
+  Completer<void>? pageGate;
+
   CommerceServiceClient client() => CommerceServiceClient(
     FakeTransportBuilder().unary(CommerceService.listOrders, (req, _) async {
       requests.add(req);
@@ -112,7 +115,9 @@ void main() {
     expect(find.text('Next payment KES 3,000 due 18 Dec 2026'), findsOneWidget);
     expect(find.text('Layaway · overdue'), findsOneWidget);
     expect(
-      find.text('Overdue — pay by 25 Dec 2026 to keep the plan'),
+      find.text(
+        'Overdue since 18 Dec 2026, pay by 25 Dec 2026 to keep the plan',
+      ),
       findsOneWidget,
     );
     expect(find.text('KES 6,000'), findsNWidgets(2), reason: 'each balance');
@@ -208,6 +213,33 @@ void main() {
     expect(backend.requests.last.search.cursor.page, 'p2');
     expect(find.byKey(const ValueKey('layaway-row-ord-9')), findsOneWidget);
     expect(find.byKey(const ValueKey('layaway-load-more')), findsNothing);
+  });
+
+  testWidgets('a tab chosen while more loads is not overwritten', (
+    tester,
+  ) async {
+    final backend = _Backend()
+      ..nextPage = 'p2'
+      ..pageGate = Completer<void>()
+      ..orders = (req) => req.layawayStatuses.length == 1
+          ? [overdueOrder(id: 'ord-over')]
+          : [workedOrder(id: 'ord-${req.search.cursor.page}')];
+    await _pump(tester, backend);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('layaway-load-more')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('layaway-tab-overdue')));
+    await tester.pumpAndSettle();
+    backend.pageGate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('layaway-row-ord-over')), findsOneWidget);
+    expect(find.byKey(const ValueKey('layaway-row-ord-p2')), findsNothing);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.byKey(const ValueKey('layaway-tab-overdue')))
+          .selected,
+      isTrue,
+    );
   });
 
   testWidgets('a row opens its order', (tester) async {

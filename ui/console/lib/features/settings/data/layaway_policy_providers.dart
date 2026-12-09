@@ -2,13 +2,16 @@ import 'package:antinvestor_api_billing/antinvestor_api_billing.dart'
     as billing;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/tenant_context_provider.dart';
 import '../../../core/services/billing_client_provider.dart';
 
 /// The seller partition's billing layaway policy, with billing's defaults
-/// for what the partition has not set.
+/// for what the partition has not set. Read again when the partition the
+/// console works in changes.
 final layawayPolicyProvider = FutureProvider<billing.LayawayPolicy>((
   ref,
 ) async {
+  ref.watch(tenantScopeProvider.select((scope) => scope.partitionId));
   final response = await ref
       .watch(billingServiceClientProvider)
       .getLayawayPolicy(billing.GetLayawayPolicyRequest());

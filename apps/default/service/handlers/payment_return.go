@@ -92,7 +92,7 @@ func NewPaymentReturnHandler(payments business.PaymentBusiness) http.Handler {
 
 		state := returnState(result, sessionRef)
 		target := storefrontRedirect(result.RedirectURL, result.Order.GetId(), state)
-		if target != "" && result.Order.GetLayaway() != nil {
+		if target != "" && result.StorefrontPage && result.Order.GetLayaway() != nil {
 			// A layaway buyer goes to their plan, where the next instalment
 			// is paid from.
 			if page := layawayOrderPage(result.RedirectURL, result.Order.GetId(), sessionRef, state); page != "" {

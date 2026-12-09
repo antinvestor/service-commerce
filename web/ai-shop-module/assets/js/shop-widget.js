@@ -118,7 +118,7 @@
     ]);
   }
 
-  var FREQUENCY_LABELS = { weekly: "Weekly", fortnightly: "Every two weeks", monthly: "Monthly" };
+  var FREQUENCY_LABELS = { weekly: "Weekly", fortnightly: "Fortnightly", monthly: "Monthly" };
   var QUOTE_DELAY_MS = 350;
 
   function options(select, values, label, chosen) {
@@ -333,7 +333,7 @@
     }, [
       key,
       el("div", { class: "ai-shop-grid" }, items.map(function (item) {
-        return renderItem(item, config, !!shop.layaway);
+        return renderItem(item, config, !!item.layaway);
       })),
     ]);
     var plan = shop.layaway ? layawayChoice(form, uid, config.apiUrl, shop.layaway) : null;

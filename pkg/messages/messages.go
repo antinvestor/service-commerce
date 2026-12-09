@@ -287,7 +287,10 @@ func layawayTemplates() []notification.Template {
 			"A payment on your layaway plan for order {{.order_number}} at {{.shop_name}} is due soon.\n\n"+
 				"{{.layaway_progress}}\n"+
 				"{{if .schedule_url}}\nYour payment schedule: {{.schedule_url}}\n{{end}}",
-			VarShopName, VarOrderNumber, VarLayawayProgress, VarScheduleURL,
+			VarShopName,
+			VarOrderNumber,
+			VarLayawayProgress,
+			VarScheduleURL,
 		),
 		notification.New(
 			LayawayMissedBuyer,

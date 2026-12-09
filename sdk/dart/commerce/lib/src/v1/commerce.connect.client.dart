@@ -359,6 +359,25 @@ extension type CommerceServiceClient (connect.Transport _transport) {
     );
   }
 
+  /// Previews the layaway plan an order of these lines would get, under the
+  /// shop's offer and the seller's billing layaway policy. Creates nothing.
+  Future<v1commerce.QuoteOrderLayawayResponse> quoteOrderLayaway(
+    v1commerce.QuoteOrderLayawayRequest input, {
+    connect.Headers? headers,
+    connect.AbortSignal? signal,
+    Function(connect.Headers)? onHeader,
+    Function(connect.Headers)? onTrailer,
+  }) {
+    return connect.Client(_transport).unary(
+      specs.CommerceService.quoteOrderLayaway,
+      input,
+      signal: signal,
+      headers: headers,
+      onHeader: onHeader,
+      onTrailer: onTrailer,
+    );
+  }
+
   /// Retrieves an order by ID.
   Future<v1commerce.GetOrderResponse> getOrder(
     v1commerce.GetOrderRequest input, {

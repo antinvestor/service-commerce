@@ -59,6 +59,8 @@ abstract class CommerceServiceBase extends $pb.GeneratedService {
       $pb.ServerContext ctx, $5.CreateOrderFromCartRequest request);
   $async.Future<$5.CreateOrderResponse> createOrder(
       $pb.ServerContext ctx, $5.CreateOrderRequest request);
+  $async.Future<$5.QuoteOrderLayawayResponse> quoteOrderLayaway(
+      $pb.ServerContext ctx, $5.QuoteOrderLayawayRequest request);
   $async.Future<$5.GetOrderResponse> getOrder(
       $pb.ServerContext ctx, $5.GetOrderRequest request);
   $async.Future<$5.ListOrdersResponse> listOrders(
@@ -155,6 +157,8 @@ abstract class CommerceServiceBase extends $pb.GeneratedService {
         return $5.CreateOrderFromCartRequest();
       case 'CreateOrder':
         return $5.CreateOrderRequest();
+      case 'QuoteOrderLayaway':
+        return $5.QuoteOrderLayawayRequest();
       case 'GetOrder':
         return $5.GetOrderRequest();
       case 'ListOrders':
@@ -258,6 +262,8 @@ abstract class CommerceServiceBase extends $pb.GeneratedService {
             ctx, request as $5.CreateOrderFromCartRequest);
       case 'CreateOrder':
         return createOrder(ctx, request as $5.CreateOrderRequest);
+      case 'QuoteOrderLayaway':
+        return quoteOrderLayaway(ctx, request as $5.QuoteOrderLayawayRequest);
       case 'GetOrder':
         return getOrder(ctx, request as $5.GetOrderRequest);
       case 'ListOrders':

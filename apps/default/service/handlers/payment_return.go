@@ -91,7 +91,15 @@ func NewPaymentReturnHandler(payments business.PaymentBusiness) http.Handler {
 		}
 
 		state := returnState(result, sessionRef)
-		if target := storefrontRedirect(result.RedirectURL, result.Order.GetId(), state); target != "" {
+		target := storefrontRedirect(result.RedirectURL, result.Order.GetId(), state)
+		if target != "" && result.StorefrontPage && result.Order.GetLayaway() != nil {
+			// A layaway buyer goes to their plan, where the next instalment
+			// is paid from.
+			if page := layawayOrderPage(result.RedirectURL, result.Order.GetId(), sessionRef, state); page != "" {
+				target = page
+			}
+		}
+		if target != "" {
 			// The target is the storefront URL commerce itself stored on the
 			// session, on a host commerce trusts.
 			w.Header().Set("Location", target)

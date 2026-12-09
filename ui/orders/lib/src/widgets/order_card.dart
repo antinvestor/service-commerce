@@ -3,6 +3,7 @@ import 'package:antinvestor_ui_core/widgets/amount_display.dart';
 import 'package:antinvestor_ui_core/widgets/status_badge.dart';
 import 'package:flutter/material.dart';
 
+import 'layaway_chip.dart';
 import 'order_status_badge.dart';
 import 'payment_status_badge.dart';
 
@@ -78,6 +79,8 @@ class OrderCard extends StatelessWidget {
                       children: [
                         OrderStatusBadge(status: order.status),
                         PaymentStatusBadge(status: order.paymentStatus),
+                        if (order.hasLayaway())
+                          LayawayChip(plan: order.layaway),
                         if (order.paymentReview.isNotEmpty)
                           const StatusBadge(
                             label: 'Needs review',

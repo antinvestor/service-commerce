@@ -915,3 +915,193 @@
   color: var(--ai-shop-color-text-muted);
   padding: var(--ai-shop-spacing);
 }
+
+/* --- Dark theme ---
+   Follows the visitor's preference unless the host pins a theme with
+   data-theme="light" or data-theme="dark" on the widget. */
+@media (prefers-color-scheme: dark) {
+  .ai-shop-widget:not([data-theme="light"]) {
+    --ai-shop-color-bg: #15181d;
+    --ai-shop-color-surface: #1d2127;
+    --ai-shop-color-border: #313740;
+    --ai-shop-color-text: #e6e8eb;
+    --ai-shop-color-text-muted: #9aa3ad;
+    --ai-shop-color-primary: #5b9bff;
+    --ai-shop-color-primary-hover: #7aaeff;
+    --ai-shop-color-primary-text: #0b1220;
+    --ai-shop-color-danger: #f97066;
+    --ai-shop-color-success: #47cd89;
+    background-color: var(--ai-shop-color-bg);
+  }
+}
+
+.ai-shop-widget[data-theme="dark"] {
+  --ai-shop-color-bg: #15181d;
+  --ai-shop-color-surface: #1d2127;
+  --ai-shop-color-border: #313740;
+  --ai-shop-color-text: #e6e8eb;
+  --ai-shop-color-text-muted: #9aa3ad;
+  --ai-shop-color-primary: #5b9bff;
+  --ai-shop-color-primary-hover: #7aaeff;
+  --ai-shop-color-primary-text: #0b1220;
+  --ai-shop-color-danger: #f97066;
+  --ai-shop-color-success: #47cd89;
+  background-color: var(--ai-shop-color-bg);
+}
+
+/* --- Layaway --- */
+.ai-shop-layaway-tag {
+  display: inline-block;
+  margin: 2px 0 var(--ai-shop-spacing-sm);
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ai-shop-color-success);
+  background: color-mix(in srgb, var(--ai-shop-color-success) 14%, transparent);
+}
+
+.ai-shop-layaway {
+  border: 1px solid var(--ai-shop-color-border);
+  border-radius: var(--ai-shop-radius);
+  margin: var(--ai-shop-spacing) 0 0;
+  padding: var(--ai-shop-spacing-sm) var(--ai-shop-spacing) var(--ai-shop-spacing);
+  background: var(--ai-shop-color-bg);
+}
+
+.ai-shop-layaway legend {
+  padding: 0 6px;
+}
+
+.ai-shop-layaway-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-top: var(--ai-shop-spacing-sm);
+  min-height: 44px;
+  border: 1px solid var(--ai-shop-color-border);
+  border-radius: var(--ai-shop-radius);
+  cursor: pointer;
+}
+
+.ai-shop-layaway-option:has(input:checked) {
+  border-color: var(--ai-shop-color-primary);
+  box-shadow: 0 0 0 1px var(--ai-shop-color-primary);
+}
+
+.ai-shop-layaway-option input {
+  margin-top: 4px;
+  accent-color: var(--ai-shop-color-primary);
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.ai-shop-layaway-option input:focus-visible {
+  outline: 3px solid var(--ai-shop-color-primary);
+  outline-offset: 2px;
+}
+
+.ai-shop-layaway-title {
+  display: block;
+  font-weight: 600;
+}
+
+.ai-shop-layaway-teaser {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--ai-shop-color-text-muted);
+}
+
+.ai-shop-layaway-options {
+  margin-top: var(--ai-shop-spacing);
+}
+
+.ai-shop-layaway-pickers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ai-shop-spacing-sm) var(--ai-shop-spacing);
+}
+
+.ai-shop-layaway-pickers select {
+  min-height: 44px;
+}
+
+.ai-shop-layaway-quote {
+  margin-top: var(--ai-shop-spacing);
+  padding: 12px 14px;
+  border-left: 4px solid var(--ai-shop-color-primary);
+  border-radius: var(--ai-shop-radius-sm);
+  background: var(--ai-shop-color-surface);
+}
+
+.ai-shop-layaway-quote[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.ai-shop-layaway-quote p {
+  margin: 0 0 6px;
+}
+
+.ai-shop-layaway-summary {
+  font-weight: 600;
+}
+
+.ai-shop-layaway-note {
+  font-size: 0.88rem;
+  color: var(--ai-shop-color-text-muted);
+}
+
+.ai-shop-layaway-unavailable {
+  color: var(--ai-shop-color-danger);
+}
+
+.ai-shop-layaway-details summary {
+  cursor: pointer;
+  color: var(--ai-shop-color-primary);
+  font-size: 0.9rem;
+  margin: 4px 0;
+}
+
+.ai-shop-layaway-schedule {
+  list-style: none;
+  margin: 4px 0 8px;
+  padding: 0;
+}
+
+.ai-shop-layaway-schedule li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ai-shop-spacing-sm);
+  padding: 6px 0;
+  border-top: 1px solid var(--ai-shop-color-border);
+  font-size: 0.92rem;
+}
+
+.ai-shop-layaway-when {
+  color: var(--ai-shop-color-text-muted);
+}
+
+.ai-shop-layaway-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .ai-shop-layaway-pickers {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The order form puts the items beside the buyer's details on a wide
+   screen: the items fit their column rather than the page's three. */
+.ai-shop-form > .ai-shop-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  align-content: start;
+}
+
+.ai-shop-variant-row {
+  flex-wrap: wrap;
+}

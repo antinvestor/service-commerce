@@ -14,6 +14,148 @@ import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
 
+/// LayawayFrequency is how often a layaway plan's instalments fall due.
+class LayawayFrequency extends $pb.ProtobufEnum {
+  static const LayawayFrequency LAYAWAY_FREQUENCY_UNSPECIFIED =
+      LayawayFrequency._(
+          0, _omitEnumNames ? '' : 'LAYAWAY_FREQUENCY_UNSPECIFIED');
+  static const LayawayFrequency LAYAWAY_FREQUENCY_WEEKLY =
+      LayawayFrequency._(1, _omitEnumNames ? '' : 'LAYAWAY_FREQUENCY_WEEKLY');
+  static const LayawayFrequency LAYAWAY_FREQUENCY_FORTNIGHTLY =
+      LayawayFrequency._(
+          2, _omitEnumNames ? '' : 'LAYAWAY_FREQUENCY_FORTNIGHTLY');
+  static const LayawayFrequency LAYAWAY_FREQUENCY_MONTHLY =
+      LayawayFrequency._(3, _omitEnumNames ? '' : 'LAYAWAY_FREQUENCY_MONTHLY');
+
+  static const $core.List<LayawayFrequency> values = <LayawayFrequency>[
+    LAYAWAY_FREQUENCY_UNSPECIFIED,
+    LAYAWAY_FREQUENCY_WEEKLY,
+    LAYAWAY_FREQUENCY_FORTNIGHTLY,
+    LAYAWAY_FREQUENCY_MONTHLY,
+  ];
+
+  static final $core.List<LayawayFrequency?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 3);
+  static LayawayFrequency? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const LayawayFrequency._(super.value, super.name);
+}
+
+/// LayawayStatus is where an order's layaway plan is.
+class LayawayStatus extends $pb.ProtobufEnum {
+  static const LayawayStatus LAYAWAY_STATUS_UNSPECIFIED =
+      LayawayStatus._(0, _omitEnumNames ? '' : 'LAYAWAY_STATUS_UNSPECIFIED');
+  static const LayawayStatus LAYAWAY_STATUS_AWAITING_DEPOSIT = LayawayStatus._(
+      1, _omitEnumNames ? '' : 'LAYAWAY_STATUS_AWAITING_DEPOSIT');
+  static const LayawayStatus LAYAWAY_STATUS_ACTIVE =
+      LayawayStatus._(2, _omitEnumNames ? '' : 'LAYAWAY_STATUS_ACTIVE');
+  static const LayawayStatus LAYAWAY_STATUS_OVERDUE =
+      LayawayStatus._(3, _omitEnumNames ? '' : 'LAYAWAY_STATUS_OVERDUE');
+  static const LayawayStatus LAYAWAY_STATUS_COMPLETED =
+      LayawayStatus._(4, _omitEnumNames ? '' : 'LAYAWAY_STATUS_COMPLETED');
+  static const LayawayStatus LAYAWAY_STATUS_LAPSED =
+      LayawayStatus._(5, _omitEnumNames ? '' : 'LAYAWAY_STATUS_LAPSED');
+  static const LayawayStatus LAYAWAY_STATUS_CANCELLED =
+      LayawayStatus._(6, _omitEnumNames ? '' : 'LAYAWAY_STATUS_CANCELLED');
+  static const LayawayStatus LAYAWAY_STATUS_FORFEITED =
+      LayawayStatus._(7, _omitEnumNames ? '' : 'LAYAWAY_STATUS_FORFEITED');
+
+  static const $core.List<LayawayStatus> values = <LayawayStatus>[
+    LAYAWAY_STATUS_UNSPECIFIED,
+    LAYAWAY_STATUS_AWAITING_DEPOSIT,
+    LAYAWAY_STATUS_ACTIVE,
+    LAYAWAY_STATUS_OVERDUE,
+    LAYAWAY_STATUS_COMPLETED,
+    LAYAWAY_STATUS_LAPSED,
+    LAYAWAY_STATUS_CANCELLED,
+    LAYAWAY_STATUS_FORFEITED,
+  ];
+
+  static final $core.List<LayawayStatus?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 7);
+  static LayawayStatus? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const LayawayStatus._(super.value, super.name);
+}
+
+/// LayawayEntryStatus is the state of one scheduled payment of a plan.
+class LayawayEntryStatus extends $pb.ProtobufEnum {
+  static const LayawayEntryStatus LAYAWAY_ENTRY_STATUS_UNSPECIFIED =
+      LayawayEntryStatus._(
+          0, _omitEnumNames ? '' : 'LAYAWAY_ENTRY_STATUS_UNSPECIFIED');
+  static const LayawayEntryStatus LAYAWAY_ENTRY_STATUS_UPCOMING =
+      LayawayEntryStatus._(
+          1, _omitEnumNames ? '' : 'LAYAWAY_ENTRY_STATUS_UPCOMING');
+  static const LayawayEntryStatus LAYAWAY_ENTRY_STATUS_DUE =
+      LayawayEntryStatus._(2, _omitEnumNames ? '' : 'LAYAWAY_ENTRY_STATUS_DUE');
+  static const LayawayEntryStatus LAYAWAY_ENTRY_STATUS_PART_PAID =
+      LayawayEntryStatus._(
+          3, _omitEnumNames ? '' : 'LAYAWAY_ENTRY_STATUS_PART_PAID');
+  static const LayawayEntryStatus LAYAWAY_ENTRY_STATUS_PAID =
+      LayawayEntryStatus._(
+          4, _omitEnumNames ? '' : 'LAYAWAY_ENTRY_STATUS_PAID');
+  static const LayawayEntryStatus LAYAWAY_ENTRY_STATUS_MISSED =
+      LayawayEntryStatus._(
+          5, _omitEnumNames ? '' : 'LAYAWAY_ENTRY_STATUS_MISSED');
+
+  static const $core.List<LayawayEntryStatus> values = <LayawayEntryStatus>[
+    LAYAWAY_ENTRY_STATUS_UNSPECIFIED,
+    LAYAWAY_ENTRY_STATUS_UPCOMING,
+    LAYAWAY_ENTRY_STATUS_DUE,
+    LAYAWAY_ENTRY_STATUS_PART_PAID,
+    LAYAWAY_ENTRY_STATUS_PAID,
+    LAYAWAY_ENTRY_STATUS_MISSED,
+  ];
+
+  static final $core.List<LayawayEntryStatus?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 5);
+  static LayawayEntryStatus? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const LayawayEntryStatus._(super.value, super.name);
+}
+
+/// LayawayQuoteUnavailable says why a quote offers no layaway.
+class LayawayQuoteUnavailable extends $pb.ProtobufEnum {
+  static const LayawayQuoteUnavailable LAYAWAY_QUOTE_UNAVAILABLE_UNSPECIFIED =
+      LayawayQuoteUnavailable._(
+          0, _omitEnumNames ? '' : 'LAYAWAY_QUOTE_UNAVAILABLE_UNSPECIFIED');
+  static const LayawayQuoteUnavailable LAYAWAY_QUOTE_UNAVAILABLE_NOT_OFFERED =
+      LayawayQuoteUnavailable._(
+          1, _omitEnumNames ? '' : 'LAYAWAY_QUOTE_UNAVAILABLE_NOT_OFFERED');
+  static const LayawayQuoteUnavailable
+      LAYAWAY_QUOTE_UNAVAILABLE_SELLER_DISABLED = LayawayQuoteUnavailable._(
+          2, _omitEnumNames ? '' : 'LAYAWAY_QUOTE_UNAVAILABLE_SELLER_DISABLED');
+  static const LayawayQuoteUnavailable
+      LAYAWAY_QUOTE_UNAVAILABLE_CHOICE_NOT_ALLOWED = LayawayQuoteUnavailable._(
+          3,
+          _omitEnumNames ? '' : 'LAYAWAY_QUOTE_UNAVAILABLE_CHOICE_NOT_ALLOWED');
+  static const LayawayQuoteUnavailable
+      LAYAWAY_QUOTE_UNAVAILABLE_BILLING_UNAVAILABLE = LayawayQuoteUnavailable._(
+          4,
+          _omitEnumNames
+              ? ''
+              : 'LAYAWAY_QUOTE_UNAVAILABLE_BILLING_UNAVAILABLE');
+
+  static const $core.List<LayawayQuoteUnavailable> values =
+      <LayawayQuoteUnavailable>[
+    LAYAWAY_QUOTE_UNAVAILABLE_UNSPECIFIED,
+    LAYAWAY_QUOTE_UNAVAILABLE_NOT_OFFERED,
+    LAYAWAY_QUOTE_UNAVAILABLE_SELLER_DISABLED,
+    LAYAWAY_QUOTE_UNAVAILABLE_CHOICE_NOT_ALLOWED,
+    LAYAWAY_QUOTE_UNAVAILABLE_BILLING_UNAVAILABLE,
+  ];
+
+  static final $core.List<LayawayQuoteUnavailable?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static LayawayQuoteUnavailable? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const LayawayQuoteUnavailable._(super.value, super.name);
+}
+
 class ShopStatus extends $pb.ProtobufEnum {
   static const ShopStatus SHOP_STATUS_UNSPECIFIED =
       ShopStatus._(0, _omitEnumNames ? '' : 'SHOP_STATUS_UNSPECIFIED');

@@ -171,6 +171,15 @@ abstract final class CommerceService {
     v1commerce.CreateOrderResponse.new,
   );
 
+  /// Previews the layaway plan an order of these lines would get, under the
+  /// shop's offer and the seller's billing layaway policy. Creates nothing.
+  static const quoteOrderLayaway = connect.Spec(
+    '/$name/QuoteOrderLayaway',
+    connect.StreamType.unary,
+    v1commerce.QuoteOrderLayawayRequest.new,
+    v1commerce.QuoteOrderLayawayResponse.new,
+  );
+
   /// Retrieves an order by ID.
   static const getOrder = connect.Spec(
     '/$name/GetOrder',

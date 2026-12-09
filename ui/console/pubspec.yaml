@@ -58,6 +58,10 @@ dependencies:
     path: ../../../service-manufacturing/sdk/dart/manufacturing
   antinvestor_api_procurement:
     path: ../../sdk/dart/procurement
+  # Billing: the seller partition's layaway policy on the shop settings
+  # card (GetLayawayPolicy / UpdateLayawayPolicy).
+  antinvestor_api_billing:
+    path: ../../../service-payment/sdk/dart/billing
 
   # Cross-cutting concerns
   antinvestor_ui_auth:
@@ -92,6 +96,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # For the layaway screenshots (screenshots/).
+  antinvestor_api_profile: ^2.0.0
+  fixnum: ^1.1.1
 
 # Force every transitive antinvestor_ui_* and antinvestor_api_* dep to
 # its path version so the console builds against the local source tree
@@ -111,6 +118,8 @@ dependency_overrides:
     path: ../../../service-manufacturing/sdk/dart/manufacturing
   antinvestor_api_payment:
     path: ../../../service-payment/sdk/dart/payment
+  antinvestor_api_billing:
+    path: ../../../service-payment/sdk/dart/billing
   antinvestor_api_ledger:
     path: ../../../service-payment/sdk/dart/ledger
   antinvestor_api_notification:

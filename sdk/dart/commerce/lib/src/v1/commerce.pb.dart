@@ -16,13 +16,13 @@ import 'dart:core' as $core;
 import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 import 'package:protobuf/well_known_types/google/protobuf/field_mask.pb.dart'
-    as $2;
+    as $3;
 import 'package:protobuf/well_known_types/google/protobuf/struct.pb.dart' as $1;
 import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart'
     as $0;
 
-import '../common/v1/common.pb.dart' as $3;
-import '../common/v1/money.pb.dart' as $4;
+import '../common/v1/common.pb.dart' as $4;
+import '../common/v1/money.pb.dart' as $2;
 import 'commerce.pbenum.dart';
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
@@ -295,6 +295,7 @@ class PaymentPolicy extends $pb.GeneratedMessage {
     $core.int? fulfilAtPercent,
     $core.Iterable<$core.int>? signalThresholds,
     $core.bool? cancelWhenOverdue,
+    LayawayOffer? layaway,
   }) {
     final result = PaymentPolicy._();
     if (allowInstalments != null) result.allowInstalments = allowInstalments;
@@ -306,6 +307,7 @@ class PaymentPolicy extends $pb.GeneratedMessage {
     if (signalThresholds != null)
       result.signalThresholds.addAll(signalThresholds);
     if (cancelWhenOverdue != null) result.cancelWhenOverdue = cancelWhenOverdue;
+    if (layaway != null) result.layaway = layaway;
     return result;
   }
 
@@ -330,6 +332,8 @@ class PaymentPolicy extends $pb.GeneratedMessage {
     ..p<$core.int>(
         6, _omitFieldNames ? '' : 'signalThresholds', $pb.PbFieldType.K3)
     ..aOB(7, _omitFieldNames ? '' : 'cancelWhenOverdue')
+    ..aOM<LayawayOffer>(8, _omitFieldNames ? '' : 'layaway',
+        subBuilder: LayawayOffer.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -423,6 +427,882 @@ class PaymentPolicy extends $pb.GeneratedMessage {
   $core.bool hasCancelWhenOverdue() => $_has(6);
   @$pb.TagNumber(7)
   void clearCancelWhenOverdue() => $_clearField(7);
+
+  /// Layaway: the buyer reserves the goods with a deposit, pays the rest in
+  /// scheduled instalments and receives them when paid in full. The seller
+  /// partition's billing layaway policy must also be on, and its limits
+  /// apply. A layaway order is never fulfilled before it is paid in full.
+  /// On a product override, an absent layaway inherits the shop's offer; a
+  /// present one (even disabled) replaces it.
+  @$pb.TagNumber(8)
+  LayawayOffer get layaway => $_getN(7);
+  @$pb.TagNumber(8)
+  set layaway(LayawayOffer value) => $_setField(8, value);
+  @$pb.TagNumber(8)
+  $core.bool hasLayaway() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearLayaway() => $_clearField(8);
+  @$pb.TagNumber(8)
+  LayawayOffer ensureLayaway() => $_ensure(7);
+}
+
+/// LayawayOffer is what a shop or product offers buyers on layaway.
+class LayawayOffer extends $pb.GeneratedMessage {
+  factory LayawayOffer({
+    $core.bool? enabled,
+    $core.Iterable<LayawayFrequency>? frequencies,
+    $core.Iterable<$core.int>? instalmentOptions,
+    $core.bool? allowFlexible,
+  }) {
+    final result = LayawayOffer._();
+    if (enabled != null) result.enabled = enabled;
+    if (frequencies != null) result.frequencies.addAll(frequencies);
+    if (instalmentOptions != null)
+      result.instalmentOptions.addAll(instalmentOptions);
+    if (allowFlexible != null) result.allowFlexible = allowFlexible;
+    return result;
+  }
+
+  LayawayOffer._();
+
+  factory LayawayOffer.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LayawayOffer()..mergeFromBuffer(data, registry);
+  factory LayawayOffer.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LayawayOffer()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'LayawayOffer',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
+      createEmptyInstance: LayawayOffer.$_createMessage)
+    ..aOB(1, _omitFieldNames ? '' : 'enabled')
+    ..pc<LayawayFrequency>(
+        2, _omitFieldNames ? '' : 'frequencies', $pb.PbFieldType.KE,
+        valueOf: LayawayFrequency.valueOf,
+        enumValues: LayawayFrequency.values,
+        defaultEnumValue: LayawayFrequency.LAYAWAY_FREQUENCY_UNSPECIFIED)
+    ..p<$core.int>(
+        3, _omitFieldNames ? '' : 'instalmentOptions', $pb.PbFieldType.K3)
+    ..aOB(4, _omitFieldNames ? '' : 'allowFlexible')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LayawayOffer clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LayawayOffer copyWith(void Function(LayawayOffer) updates) =>
+      super.copyWith((message) => updates(message as LayawayOffer))
+          as LayawayOffer;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use LayawayOffer() / LayawayOffer.new instead')
+  static LayawayOffer create() => LayawayOffer._();
+  static $pb.GeneratedMessage $_createMessage() => LayawayOffer._();
+  @$core.override
+  LayawayOffer createEmptyInstance() => LayawayOffer._();
+  @$core.pragma('dart2js:noInline')
+  static LayawayOffer getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<LayawayOffer>(
+          LayawayOffer.$_createMessage);
+  static LayawayOffer? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.bool get enabled => $_getBF(0);
+  @$pb.TagNumber(1)
+  set enabled($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasEnabled() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearEnabled() => $_clearField(1);
+
+  /// Frequencies buyers may choose; empty offers every frequency the
+  /// partition's billing policy allows. An order's lines are merged
+  /// strictly: when two non-empty lists share nothing, layaway is not
+  /// offered for that order.
+  @$pb.TagNumber(2)
+  $pb.PbList<LayawayFrequency> get frequencies => $_getList(1);
+
+  /// Numbers of scheduled payments (deposit included) buyers may choose,
+  /// e.g. [3, 4, 6]; empty offers 2 to the policy maximum. Merged like
+  /// frequencies.
+  @$pb.TagNumber(3)
+  $pb.PbList<$core.int> get instalmentOptions => $_getList(2);
+
+  /// Buyers may choose a flexible plan (any amount, cumulative targets by
+  /// each due date) when the billing policy allows it.
+  @$pb.TagNumber(4)
+  $core.bool get allowFlexible => $_getBF(3);
+  @$pb.TagNumber(4)
+  set allowFlexible($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasAllowFlexible() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearAllowFlexible() => $_clearField(4);
+}
+
+/// LayawayChoice is the plan a buyer picks when ordering on layaway.
+class LayawayChoice extends $pb.GeneratedMessage {
+  factory LayawayChoice({
+    LayawayFrequency? frequency,
+    $core.int? instalments,
+    $2.Money? deposit,
+    $core.bool? flexible,
+  }) {
+    final result = LayawayChoice._();
+    if (frequency != null) result.frequency = frequency;
+    if (instalments != null) result.instalments = instalments;
+    if (deposit != null) result.deposit = deposit;
+    if (flexible != null) result.flexible = flexible;
+    return result;
+  }
+
+  LayawayChoice._();
+
+  factory LayawayChoice.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LayawayChoice()..mergeFromBuffer(data, registry);
+  factory LayawayChoice.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LayawayChoice()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'LayawayChoice',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
+      createEmptyInstance: LayawayChoice.$_createMessage)
+    ..aE<LayawayFrequency>(1, _omitFieldNames ? '' : 'frequency',
+        enumValues: LayawayFrequency.values)
+    ..aI(2, _omitFieldNames ? '' : 'instalments')
+    ..aOM<$2.Money>(3, _omitFieldNames ? '' : 'deposit',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOB(4, _omitFieldNames ? '' : 'flexible')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LayawayChoice clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LayawayChoice copyWith(void Function(LayawayChoice) updates) =>
+      super.copyWith((message) => updates(message as LayawayChoice))
+          as LayawayChoice;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use LayawayChoice() / LayawayChoice.new instead')
+  static LayawayChoice create() => LayawayChoice._();
+  static $pb.GeneratedMessage $_createMessage() => LayawayChoice._();
+  @$core.override
+  LayawayChoice createEmptyInstance() => LayawayChoice._();
+  @$core.pragma('dart2js:noInline')
+  static LayawayChoice getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<LayawayChoice>(
+          LayawayChoice.$_createMessage);
+  static LayawayChoice? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  LayawayFrequency get frequency => $_getN(0);
+  @$pb.TagNumber(1)
+  set frequency(LayawayFrequency value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasFrequency() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearFrequency() => $_clearField(1);
+
+  /// Scheduled payments, the deposit included.
+  @$pb.TagNumber(2)
+  $core.int get instalments => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set instalments($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasInstalments() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearInstalments() => $_clearField(2);
+
+  /// Deposit to pay now, in the order's currency. Unset or zero means the
+  /// minimum; a lower amount is raised to the minimum.
+  @$pb.TagNumber(3)
+  $2.Money get deposit => $_getN(2);
+  @$pb.TagNumber(3)
+  set deposit($2.Money value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasDeposit() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearDeposit() => $_clearField(3);
+  @$pb.TagNumber(3)
+  $2.Money ensureDeposit() => $_ensure(2);
+
+  @$pb.TagNumber(4)
+  $core.bool get flexible => $_getBF(3);
+  @$pb.TagNumber(4)
+  set flexible($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasFlexible() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearFlexible() => $_clearField(4);
+}
+
+/// OrderLayawayEntry is one scheduled payment of an order's plan.
+class OrderLayawayEntry extends $pb.GeneratedMessage {
+  factory OrderLayawayEntry({
+    $core.int? number,
+    $0.Timestamp? dueAt,
+    $2.Money? amount,
+    LayawayEntryStatus? status,
+    $2.Money? cumulative,
+  }) {
+    final result = OrderLayawayEntry._();
+    if (number != null) result.number = number;
+    if (dueAt != null) result.dueAt = dueAt;
+    if (amount != null) result.amount = amount;
+    if (status != null) result.status = status;
+    if (cumulative != null) result.cumulative = cumulative;
+    return result;
+  }
+
+  OrderLayawayEntry._();
+
+  factory OrderLayawayEntry.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      OrderLayawayEntry()..mergeFromBuffer(data, registry);
+  factory OrderLayawayEntry.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      OrderLayawayEntry()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'OrderLayawayEntry',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
+      createEmptyInstance: OrderLayawayEntry.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'number')
+    ..aOM<$0.Timestamp>(2, _omitFieldNames ? '' : 'dueAt',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOM<$2.Money>(3, _omitFieldNames ? '' : 'amount',
+        subBuilder: $2.Money.$_createMessage)
+    ..aE<LayawayEntryStatus>(4, _omitFieldNames ? '' : 'status',
+        enumValues: LayawayEntryStatus.values)
+    ..aOM<$2.Money>(5, _omitFieldNames ? '' : 'cumulative',
+        subBuilder: $2.Money.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  OrderLayawayEntry clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  OrderLayawayEntry copyWith(void Function(OrderLayawayEntry) updates) =>
+      super.copyWith((message) => updates(message as OrderLayawayEntry))
+          as OrderLayawayEntry;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use OrderLayawayEntry() / OrderLayawayEntry.new instead')
+  static OrderLayawayEntry create() => OrderLayawayEntry._();
+  static $pb.GeneratedMessage $_createMessage() => OrderLayawayEntry._();
+  @$core.override
+  OrderLayawayEntry createEmptyInstance() => OrderLayawayEntry._();
+  @$core.pragma('dart2js:noInline')
+  static OrderLayawayEntry getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<OrderLayawayEntry>(
+          OrderLayawayEntry.$_createMessage);
+  static OrderLayawayEntry? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get number => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set number($core.int value) => $_setSignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasNumber() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearNumber() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $0.Timestamp get dueAt => $_getN(1);
+  @$pb.TagNumber(2)
+  set dueAt($0.Timestamp value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDueAt() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDueAt() => $_clearField(2);
+  @$pb.TagNumber(2)
+  $0.Timestamp ensureDueAt() => $_ensure(1);
+
+  @$pb.TagNumber(3)
+  $2.Money get amount => $_getN(2);
+  @$pb.TagNumber(3)
+  set amount($2.Money value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasAmount() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearAmount() => $_clearField(3);
+  @$pb.TagNumber(3)
+  $2.Money ensureAmount() => $_ensure(2);
+
+  @$pb.TagNumber(4)
+  LayawayEntryStatus get status => $_getN(3);
+  @$pb.TagNumber(4)
+  set status(LayawayEntryStatus value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasStatus() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearStatus() => $_clearField(4);
+
+  /// Paid to date needed to cover this entry (flexible plans show these
+  /// targets).
+  @$pb.TagNumber(5)
+  $2.Money get cumulative => $_getN(4);
+  @$pb.TagNumber(5)
+  set cumulative($2.Money value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasCumulative() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearCumulative() => $_clearField(5);
+  @$pb.TagNumber(5)
+  $2.Money ensureCumulative() => $_ensure(4);
+}
+
+/// OrderLayaway is an order's layaway plan and progress, as billing keeps it.
+class OrderLayaway extends $pb.GeneratedMessage {
+  factory OrderLayaway({
+    LayawayStatus? status,
+    LayawayFrequency? frequency,
+    $core.int? instalments,
+    $core.int? instalmentsPaid,
+    $2.Money? paid,
+    $2.Money? balance,
+    $2.Money? nextMinimum,
+    $0.Timestamp? nextDueAt,
+    $0.Timestamp? graceEndsAt,
+    $core.Iterable<OrderLayawayEntry>? schedule,
+    $0.Timestamp? reservedUntil,
+    $2.Money? refundDue,
+    $2.Money? fee,
+    $core.String? invoiceId,
+    $core.String? invoiceUrl,
+    $core.bool? flexible,
+    $core.int? paidPercent,
+    $core.bool? customerCanCancel,
+    $2.Money? refunded,
+    $2.Money? total,
+    $2.Money? deposit,
+    $core.int? graceDays,
+    $core.int? cancellationFeePercent,
+  }) {
+    final result = OrderLayaway._();
+    if (status != null) result.status = status;
+    if (frequency != null) result.frequency = frequency;
+    if (instalments != null) result.instalments = instalments;
+    if (instalmentsPaid != null) result.instalmentsPaid = instalmentsPaid;
+    if (paid != null) result.paid = paid;
+    if (balance != null) result.balance = balance;
+    if (nextMinimum != null) result.nextMinimum = nextMinimum;
+    if (nextDueAt != null) result.nextDueAt = nextDueAt;
+    if (graceEndsAt != null) result.graceEndsAt = graceEndsAt;
+    if (schedule != null) result.schedule.addAll(schedule);
+    if (reservedUntil != null) result.reservedUntil = reservedUntil;
+    if (refundDue != null) result.refundDue = refundDue;
+    if (fee != null) result.fee = fee;
+    if (invoiceId != null) result.invoiceId = invoiceId;
+    if (invoiceUrl != null) result.invoiceUrl = invoiceUrl;
+    if (flexible != null) result.flexible = flexible;
+    if (paidPercent != null) result.paidPercent = paidPercent;
+    if (customerCanCancel != null) result.customerCanCancel = customerCanCancel;
+    if (refunded != null) result.refunded = refunded;
+    if (total != null) result.total = total;
+    if (deposit != null) result.deposit = deposit;
+    if (graceDays != null) result.graceDays = graceDays;
+    if (cancellationFeePercent != null)
+      result.cancellationFeePercent = cancellationFeePercent;
+    return result;
+  }
+
+  OrderLayaway._();
+
+  factory OrderLayaway.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      OrderLayaway()..mergeFromBuffer(data, registry);
+  factory OrderLayaway.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      OrderLayaway()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'OrderLayaway',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
+      createEmptyInstance: OrderLayaway.$_createMessage)
+    ..aE<LayawayStatus>(1, _omitFieldNames ? '' : 'status',
+        enumValues: LayawayStatus.values)
+    ..aE<LayawayFrequency>(2, _omitFieldNames ? '' : 'frequency',
+        enumValues: LayawayFrequency.values)
+    ..aI(3, _omitFieldNames ? '' : 'instalments')
+    ..aI(4, _omitFieldNames ? '' : 'instalmentsPaid')
+    ..aOM<$2.Money>(5, _omitFieldNames ? '' : 'paid',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(6, _omitFieldNames ? '' : 'balance',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(7, _omitFieldNames ? '' : 'nextMinimum',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$0.Timestamp>(8, _omitFieldNames ? '' : 'nextDueAt',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOM<$0.Timestamp>(9, _omitFieldNames ? '' : 'graceEndsAt',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..pPM<OrderLayawayEntry>(10, _omitFieldNames ? '' : 'schedule',
+        subBuilder: OrderLayawayEntry.$_createMessage)
+    ..aOM<$0.Timestamp>(11, _omitFieldNames ? '' : 'reservedUntil',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOM<$2.Money>(12, _omitFieldNames ? '' : 'refundDue',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(13, _omitFieldNames ? '' : 'fee',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOS(14, _omitFieldNames ? '' : 'invoiceId')
+    ..aOS(15, _omitFieldNames ? '' : 'invoiceUrl')
+    ..aOB(16, _omitFieldNames ? '' : 'flexible')
+    ..aI(17, _omitFieldNames ? '' : 'paidPercent')
+    ..aOB(18, _omitFieldNames ? '' : 'customerCanCancel')
+    ..aOM<$2.Money>(19, _omitFieldNames ? '' : 'refunded',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(20, _omitFieldNames ? '' : 'total',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(21, _omitFieldNames ? '' : 'deposit',
+        subBuilder: $2.Money.$_createMessage)
+    ..aI(22, _omitFieldNames ? '' : 'graceDays')
+    ..aI(23, _omitFieldNames ? '' : 'cancellationFeePercent')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  OrderLayaway clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  OrderLayaway copyWith(void Function(OrderLayaway) updates) =>
+      super.copyWith((message) => updates(message as OrderLayaway))
+          as OrderLayaway;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use OrderLayaway() / OrderLayaway.new instead')
+  static OrderLayaway create() => OrderLayaway._();
+  static $pb.GeneratedMessage $_createMessage() => OrderLayaway._();
+  @$core.override
+  OrderLayaway createEmptyInstance() => OrderLayaway._();
+  @$core.pragma('dart2js:noInline')
+  static OrderLayaway getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<OrderLayaway>(
+          OrderLayaway.$_createMessage);
+  static OrderLayaway? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  LayawayStatus get status => $_getN(0);
+  @$pb.TagNumber(1)
+  set status(LayawayStatus value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasStatus() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearStatus() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  LayawayFrequency get frequency => $_getN(1);
+  @$pb.TagNumber(2)
+  set frequency(LayawayFrequency value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasFrequency() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearFrequency() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get instalments => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set instalments($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasInstalments() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearInstalments() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get instalmentsPaid => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set instalmentsPaid($core.int value) => $_setSignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasInstalmentsPaid() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearInstalmentsPaid() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $2.Money get paid => $_getN(4);
+  @$pb.TagNumber(5)
+  set paid($2.Money value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasPaid() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearPaid() => $_clearField(5);
+  @$pb.TagNumber(5)
+  $2.Money ensurePaid() => $_ensure(4);
+
+  @$pb.TagNumber(6)
+  $2.Money get balance => $_getN(5);
+  @$pb.TagNumber(6)
+  set balance($2.Money value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasBalance() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearBalance() => $_clearField(6);
+  @$pb.TagNumber(6)
+  $2.Money ensureBalance() => $_ensure(5);
+
+  @$pb.TagNumber(7)
+  $2.Money get nextMinimum => $_getN(6);
+  @$pb.TagNumber(7)
+  set nextMinimum($2.Money value) => $_setField(7, value);
+  @$pb.TagNumber(7)
+  $core.bool hasNextMinimum() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearNextMinimum() => $_clearField(7);
+  @$pb.TagNumber(7)
+  $2.Money ensureNextMinimum() => $_ensure(6);
+
+  @$pb.TagNumber(8)
+  $0.Timestamp get nextDueAt => $_getN(7);
+  @$pb.TagNumber(8)
+  set nextDueAt($0.Timestamp value) => $_setField(8, value);
+  @$pb.TagNumber(8)
+  $core.bool hasNextDueAt() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearNextDueAt() => $_clearField(8);
+  @$pb.TagNumber(8)
+  $0.Timestamp ensureNextDueAt() => $_ensure(7);
+
+  @$pb.TagNumber(9)
+  $0.Timestamp get graceEndsAt => $_getN(8);
+  @$pb.TagNumber(9)
+  set graceEndsAt($0.Timestamp value) => $_setField(9, value);
+  @$pb.TagNumber(9)
+  $core.bool hasGraceEndsAt() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearGraceEndsAt() => $_clearField(9);
+  @$pb.TagNumber(9)
+  $0.Timestamp ensureGraceEndsAt() => $_ensure(8);
+
+  @$pb.TagNumber(10)
+  $pb.PbList<OrderLayawayEntry> get schedule => $_getList(9);
+
+  /// Stock is held for the buyer until this time.
+  @$pb.TagNumber(11)
+  $0.Timestamp get reservedUntil => $_getN(10);
+  @$pb.TagNumber(11)
+  set reservedUntil($0.Timestamp value) => $_setField(11, value);
+  @$pb.TagNumber(11)
+  $core.bool hasReservedUntil() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearReservedUntil() => $_clearField(11);
+  @$pb.TagNumber(11)
+  $0.Timestamp ensureReservedUntil() => $_ensure(10);
+
+  @$pb.TagNumber(12)
+  $2.Money get refundDue => $_getN(11);
+  @$pb.TagNumber(12)
+  set refundDue($2.Money value) => $_setField(12, value);
+  @$pb.TagNumber(12)
+  $core.bool hasRefundDue() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearRefundDue() => $_clearField(12);
+  @$pb.TagNumber(12)
+  $2.Money ensureRefundDue() => $_ensure(11);
+
+  @$pb.TagNumber(13)
+  $2.Money get fee => $_getN(12);
+  @$pb.TagNumber(13)
+  set fee($2.Money value) => $_setField(13, value);
+  @$pb.TagNumber(13)
+  $core.bool hasFee() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearFee() => $_clearField(13);
+  @$pb.TagNumber(13)
+  $2.Money ensureFee() => $_ensure(12);
+
+  @$pb.TagNumber(14)
+  $core.String get invoiceId => $_getSZ(13);
+  @$pb.TagNumber(14)
+  set invoiceId($core.String value) => $_setString(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasInvoiceId() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearInvoiceId() => $_clearField(14);
+
+  @$pb.TagNumber(15)
+  $core.String get invoiceUrl => $_getSZ(14);
+  @$pb.TagNumber(15)
+  set invoiceUrl($core.String value) => $_setString(14, value);
+  @$pb.TagNumber(15)
+  $core.bool hasInvoiceUrl() => $_has(14);
+  @$pb.TagNumber(15)
+  void clearInvoiceUrl() => $_clearField(15);
+
+  @$pb.TagNumber(16)
+  $core.bool get flexible => $_getBF(15);
+  @$pb.TagNumber(16)
+  set flexible($core.bool value) => $_setBool(15, value);
+  @$pb.TagNumber(16)
+  $core.bool hasFlexible() => $_has(15);
+  @$pb.TagNumber(16)
+  void clearFlexible() => $_clearField(16);
+
+  /// Paid share, 0 to 100, rounded down (100 only when paid in full).
+  @$pb.TagNumber(17)
+  $core.int get paidPercent => $_getIZ(16);
+  @$pb.TagNumber(17)
+  set paidPercent($core.int value) => $_setSignedInt32(16, value);
+  @$pb.TagNumber(17)
+  $core.bool hasPaidPercent() => $_has(16);
+  @$pb.TagNumber(17)
+  void clearPaidPercent() => $_clearField(17);
+
+  @$pb.TagNumber(18)
+  $core.bool get customerCanCancel => $_getBF(17);
+  @$pb.TagNumber(18)
+  set customerCanCancel($core.bool value) => $_setBool(17, value);
+  @$pb.TagNumber(18)
+  $core.bool hasCustomerCanCancel() => $_has(17);
+  @$pb.TagNumber(18)
+  void clearCustomerCanCancel() => $_clearField(18);
+
+  @$pb.TagNumber(19)
+  $2.Money get refunded => $_getN(18);
+  @$pb.TagNumber(19)
+  set refunded($2.Money value) => $_setField(19, value);
+  @$pb.TagNumber(19)
+  $core.bool hasRefunded() => $_has(18);
+  @$pb.TagNumber(19)
+  void clearRefunded() => $_clearField(19);
+  @$pb.TagNumber(19)
+  $2.Money ensureRefunded() => $_ensure(18);
+
+  @$pb.TagNumber(20)
+  $2.Money get total => $_getN(19);
+  @$pb.TagNumber(20)
+  set total($2.Money value) => $_setField(20, value);
+  @$pb.TagNumber(20)
+  $core.bool hasTotal() => $_has(19);
+  @$pb.TagNumber(20)
+  void clearTotal() => $_clearField(20);
+  @$pb.TagNumber(20)
+  $2.Money ensureTotal() => $_ensure(19);
+
+  @$pb.TagNumber(21)
+  $2.Money get deposit => $_getN(20);
+  @$pb.TagNumber(21)
+  set deposit($2.Money value) => $_setField(21, value);
+  @$pb.TagNumber(21)
+  $core.bool hasDeposit() => $_has(20);
+  @$pb.TagNumber(21)
+  void clearDeposit() => $_clearField(21);
+  @$pb.TagNumber(21)
+  $2.Money ensureDeposit() => $_ensure(20);
+
+  @$pb.TagNumber(22)
+  $core.int get graceDays => $_getIZ(21);
+  @$pb.TagNumber(22)
+  set graceDays($core.int value) => $_setSignedInt32(21, value);
+  @$pb.TagNumber(22)
+  $core.bool hasGraceDays() => $_has(21);
+  @$pb.TagNumber(22)
+  void clearGraceDays() => $_clearField(22);
+
+  @$pb.TagNumber(23)
+  $core.int get cancellationFeePercent => $_getIZ(22);
+  @$pb.TagNumber(23)
+  set cancellationFeePercent($core.int value) => $_setSignedInt32(22, value);
+  @$pb.TagNumber(23)
+  $core.bool hasCancellationFeePercent() => $_has(22);
+  @$pb.TagNumber(23)
+  void clearCancellationFeePercent() => $_clearField(23);
+}
+
+/// LayawayQuote is the plan an order would get, before anything is created.
+class LayawayQuote extends $pb.GeneratedMessage {
+  factory LayawayQuote({
+    LayawayFrequency? frequency,
+    $core.int? instalments,
+    $core.bool? flexible,
+    $2.Money? total,
+    $2.Money? deposit,
+    $core.Iterable<OrderLayawayEntry>? schedule,
+    $2.Money? minPayment,
+    $core.int? graceDays,
+    $core.int? cancellationFeePercent,
+    $core.bool? customerCanCancel,
+    $0.Timestamp? reservedUntil,
+  }) {
+    final result = LayawayQuote._();
+    if (frequency != null) result.frequency = frequency;
+    if (instalments != null) result.instalments = instalments;
+    if (flexible != null) result.flexible = flexible;
+    if (total != null) result.total = total;
+    if (deposit != null) result.deposit = deposit;
+    if (schedule != null) result.schedule.addAll(schedule);
+    if (minPayment != null) result.minPayment = minPayment;
+    if (graceDays != null) result.graceDays = graceDays;
+    if (cancellationFeePercent != null)
+      result.cancellationFeePercent = cancellationFeePercent;
+    if (customerCanCancel != null) result.customerCanCancel = customerCanCancel;
+    if (reservedUntil != null) result.reservedUntil = reservedUntil;
+    return result;
+  }
+
+  LayawayQuote._();
+
+  factory LayawayQuote.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LayawayQuote()..mergeFromBuffer(data, registry);
+  factory LayawayQuote.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LayawayQuote()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'LayawayQuote',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
+      createEmptyInstance: LayawayQuote.$_createMessage)
+    ..aE<LayawayFrequency>(1, _omitFieldNames ? '' : 'frequency',
+        enumValues: LayawayFrequency.values)
+    ..aI(2, _omitFieldNames ? '' : 'instalments')
+    ..aOB(3, _omitFieldNames ? '' : 'flexible')
+    ..aOM<$2.Money>(4, _omitFieldNames ? '' : 'total',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(5, _omitFieldNames ? '' : 'deposit',
+        subBuilder: $2.Money.$_createMessage)
+    ..pPM<OrderLayawayEntry>(6, _omitFieldNames ? '' : 'schedule',
+        subBuilder: OrderLayawayEntry.$_createMessage)
+    ..aOM<$2.Money>(7, _omitFieldNames ? '' : 'minPayment',
+        subBuilder: $2.Money.$_createMessage)
+    ..aI(8, _omitFieldNames ? '' : 'graceDays')
+    ..aI(9, _omitFieldNames ? '' : 'cancellationFeePercent')
+    ..aOB(10, _omitFieldNames ? '' : 'customerCanCancel')
+    ..aOM<$0.Timestamp>(11, _omitFieldNames ? '' : 'reservedUntil',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LayawayQuote clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LayawayQuote copyWith(void Function(LayawayQuote) updates) =>
+      super.copyWith((message) => updates(message as LayawayQuote))
+          as LayawayQuote;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use LayawayQuote() / LayawayQuote.new instead')
+  static LayawayQuote create() => LayawayQuote._();
+  static $pb.GeneratedMessage $_createMessage() => LayawayQuote._();
+  @$core.override
+  LayawayQuote createEmptyInstance() => LayawayQuote._();
+  @$core.pragma('dart2js:noInline')
+  static LayawayQuote getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<LayawayQuote>(
+          LayawayQuote.$_createMessage);
+  static LayawayQuote? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  LayawayFrequency get frequency => $_getN(0);
+  @$pb.TagNumber(1)
+  set frequency(LayawayFrequency value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasFrequency() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearFrequency() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get instalments => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set instalments($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasInstalments() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearInstalments() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get flexible => $_getBF(2);
+  @$pb.TagNumber(3)
+  set flexible($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasFlexible() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearFlexible() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $2.Money get total => $_getN(3);
+  @$pb.TagNumber(4)
+  set total($2.Money value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasTotal() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearTotal() => $_clearField(4);
+  @$pb.TagNumber(4)
+  $2.Money ensureTotal() => $_ensure(3);
+
+  @$pb.TagNumber(5)
+  $2.Money get deposit => $_getN(4);
+  @$pb.TagNumber(5)
+  set deposit($2.Money value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasDeposit() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearDeposit() => $_clearField(5);
+  @$pb.TagNumber(5)
+  $2.Money ensureDeposit() => $_ensure(4);
+
+  @$pb.TagNumber(6)
+  $pb.PbList<OrderLayawayEntry> get schedule => $_getList(5);
+
+  @$pb.TagNumber(7)
+  $2.Money get minPayment => $_getN(6);
+  @$pb.TagNumber(7)
+  set minPayment($2.Money value) => $_setField(7, value);
+  @$pb.TagNumber(7)
+  $core.bool hasMinPayment() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearMinPayment() => $_clearField(7);
+  @$pb.TagNumber(7)
+  $2.Money ensureMinPayment() => $_ensure(6);
+
+  @$pb.TagNumber(8)
+  $core.int get graceDays => $_getIZ(7);
+  @$pb.TagNumber(8)
+  set graceDays($core.int value) => $_setSignedInt32(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasGraceDays() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearGraceDays() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.int get cancellationFeePercent => $_getIZ(8);
+  @$pb.TagNumber(9)
+  set cancellationFeePercent($core.int value) => $_setSignedInt32(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasCancellationFeePercent() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearCancellationFeePercent() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $core.bool get customerCanCancel => $_getBF(9);
+  @$pb.TagNumber(10)
+  set customerCanCancel($core.bool value) => $_setBool(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasCustomerCanCancel() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearCustomerCanCancel() => $_clearField(10);
+
+  /// Stock would be held until this time.
+  @$pb.TagNumber(11)
+  $0.Timestamp get reservedUntil => $_getN(10);
+  @$pb.TagNumber(11)
+  set reservedUntil($0.Timestamp value) => $_setField(11, value);
+  @$pb.TagNumber(11)
+  $core.bool hasReservedUntil() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearReservedUntil() => $_clearField(11);
+  @$pb.TagNumber(11)
+  $0.Timestamp ensureReservedUntil() => $_ensure(10);
 }
 
 class CreateShopRequest extends $pb.GeneratedMessage {
@@ -663,7 +1543,7 @@ class CreateShopResponse extends $pb.GeneratedMessage {
 class UpdateShopRequest extends $pb.GeneratedMessage {
   factory UpdateShopRequest({
     $core.String? id,
-    $2.FieldMask? updateMask,
+    $3.FieldMask? updateMask,
     $core.String? name,
     $core.String? description,
     $core.Iterable<$core.String>? mediaIds,
@@ -709,8 +1589,8 @@ class UpdateShopRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: UpdateShopRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'id')
-    ..aOM<$2.FieldMask>(2, _omitFieldNames ? '' : 'updateMask',
-        subBuilder: $2.FieldMask.$_createMessage)
+    ..aOM<$3.FieldMask>(2, _omitFieldNames ? '' : 'updateMask',
+        subBuilder: $3.FieldMask.$_createMessage)
     ..aOS(3, _omitFieldNames ? '' : 'name')
     ..aOS(4, _omitFieldNames ? '' : 'description')
     ..pPS(5, _omitFieldNames ? '' : 'mediaIds')
@@ -760,15 +1640,15 @@ class UpdateShopRequest extends $pb.GeneratedMessage {
   void clearId() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $2.FieldMask get updateMask => $_getN(1);
+  $3.FieldMask get updateMask => $_getN(1);
   @$pb.TagNumber(2)
-  set updateMask($2.FieldMask value) => $_setField(2, value);
+  set updateMask($3.FieldMask value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasUpdateMask() => $_has(1);
   @$pb.TagNumber(2)
   void clearUpdateMask() => $_clearField(2);
   @$pb.TagNumber(2)
-  $2.FieldMask ensureUpdateMask() => $_ensure(1);
+  $3.FieldMask ensureUpdateMask() => $_ensure(1);
 
   @$pb.TagNumber(3)
   $core.String get name => $_getSZ(2);
@@ -997,7 +1877,7 @@ class GetShopRequest extends $pb.GeneratedMessage {
 
 class ListShopsRequest extends $pb.GeneratedMessage {
   factory ListShopsRequest({
-    $3.SearchRequest? search,
+    $4.SearchRequest? search,
   }) {
     final result = ListShopsRequest._();
     if (search != null) result.search = search;
@@ -1017,8 +1897,8 @@ class ListShopsRequest extends $pb.GeneratedMessage {
       _omitMessageNames ? '' : 'ListShopsRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: ListShopsRequest.$_createMessage)
-    ..aOM<$3.SearchRequest>(1, _omitFieldNames ? '' : 'search',
-        subBuilder: $3.SearchRequest.$_createMessage)
+    ..aOM<$4.SearchRequest>(1, _omitFieldNames ? '' : 'search',
+        subBuilder: $4.SearchRequest.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1044,15 +1924,15 @@ class ListShopsRequest extends $pb.GeneratedMessage {
   static ListShopsRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $3.SearchRequest get search => $_getN(0);
+  $4.SearchRequest get search => $_getN(0);
   @$pb.TagNumber(1)
-  set search($3.SearchRequest value) => $_setField(1, value);
+  set search($4.SearchRequest value) => $_setField(1, value);
   @$pb.TagNumber(1)
   $core.bool hasSearch() => $_has(0);
   @$pb.TagNumber(1)
   void clearSearch() => $_clearField(1);
   @$pb.TagNumber(1)
-  $3.SearchRequest ensureSearch() => $_ensure(0);
+  $4.SearchRequest ensureSearch() => $_ensure(0);
 }
 
 class ListShopsResponse extends $pb.GeneratedMessage {
@@ -1477,7 +2357,7 @@ class ProductVariant extends $pb.GeneratedMessage {
     $core.String? productId,
     $core.String? sku,
     $core.String? name,
-    $4.Money? price,
+    $2.Money? price,
     $core.Iterable<$core.MapEntry<$core.String, $core.String>>? attributes,
     $fixnum.Int64? stockQuantity,
     ProductVariantStatus? status,
@@ -1515,8 +2395,8 @@ class ProductVariant extends $pb.GeneratedMessage {
     ..aOS(2, _omitFieldNames ? '' : 'productId')
     ..aOS(3, _omitFieldNames ? '' : 'sku')
     ..aOS(4, _omitFieldNames ? '' : 'name')
-    ..aOM<$4.Money>(5, _omitFieldNames ? '' : 'price',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(5, _omitFieldNames ? '' : 'price',
+        subBuilder: $2.Money.$_createMessage)
     ..m<$core.String, $core.String>(6, _omitFieldNames ? '' : 'attributes',
         entryClassName: 'ProductVariant.AttributesEntry',
         keyFieldType: $pb.PbFieldType.OS,
@@ -1591,15 +2471,15 @@ class ProductVariant extends $pb.GeneratedMessage {
   ///
   /// Price in minor units (for example cents).
   @$pb.TagNumber(5)
-  $4.Money get price => $_getN(4);
+  $2.Money get price => $_getN(4);
   @$pb.TagNumber(5)
-  set price($4.Money value) => $_setField(5, value);
+  set price($2.Money value) => $_setField(5, value);
   @$pb.TagNumber(5)
   $core.bool hasPrice() => $_has(4);
   @$pb.TagNumber(5)
   void clearPrice() => $_clearField(5);
   @$pb.TagNumber(5)
-  $4.Money ensurePrice() => $_ensure(4);
+  $2.Money ensurePrice() => $_ensure(4);
 
   @$pb.TagNumber(6)
   $pb.PbMap<$core.String, $core.String> get attributes => $_getMap(5);
@@ -1945,7 +2825,7 @@ class GetProductResponse extends $pb.GeneratedMessage {
 class ListProductsRequest extends $pb.GeneratedMessage {
   factory ListProductsRequest({
     $core.String? shopId,
-    $3.SearchRequest? search,
+    $4.SearchRequest? search,
   }) {
     final result = ListProductsRequest._();
     if (shopId != null) result.shopId = shopId;
@@ -1967,8 +2847,8 @@ class ListProductsRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: ListProductsRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'shopId')
-    ..aOM<$3.SearchRequest>(2, _omitFieldNames ? '' : 'search',
-        subBuilder: $3.SearchRequest.$_createMessage)
+    ..aOM<$4.SearchRequest>(2, _omitFieldNames ? '' : 'search',
+        subBuilder: $4.SearchRequest.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2005,15 +2885,15 @@ class ListProductsRequest extends $pb.GeneratedMessage {
 
   /// Optional search parameters (query, cursor, etc.)
   @$pb.TagNumber(2)
-  $3.SearchRequest get search => $_getN(1);
+  $4.SearchRequest get search => $_getN(1);
   @$pb.TagNumber(2)
-  set search($3.SearchRequest value) => $_setField(2, value);
+  set search($4.SearchRequest value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasSearch() => $_has(1);
   @$pb.TagNumber(2)
   void clearSearch() => $_clearField(2);
   @$pb.TagNumber(2)
-  $3.SearchRequest ensureSearch() => $_ensure(1);
+  $4.SearchRequest ensureSearch() => $_ensure(1);
 }
 
 class ListProductsResponse extends $pb.GeneratedMessage {
@@ -2098,7 +2978,7 @@ class CreateProductVariantRequest extends $pb.GeneratedMessage {
     $core.String? productId,
     $core.String? sku,
     $core.String? name,
-    $4.Money? price,
+    $2.Money? price,
     $core.Iterable<$core.MapEntry<$core.String, $core.String>>? attributes,
     $fixnum.Int64? stockQuantity,
     $core.Iterable<$core.String>? mediaIds,
@@ -2130,8 +3010,8 @@ class CreateProductVariantRequest extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'productId')
     ..aOS(2, _omitFieldNames ? '' : 'sku')
     ..aOS(3, _omitFieldNames ? '' : 'name')
-    ..aOM<$4.Money>(4, _omitFieldNames ? '' : 'price',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(4, _omitFieldNames ? '' : 'price',
+        subBuilder: $2.Money.$_createMessage)
     ..m<$core.String, $core.String>(5, _omitFieldNames ? '' : 'attributes',
         entryClassName: 'CreateProductVariantRequest.AttributesEntry',
         keyFieldType: $pb.PbFieldType.OS,
@@ -2197,15 +3077,15 @@ class CreateProductVariantRequest extends $pb.GeneratedMessage {
   void clearName() => $_clearField(3);
 
   @$pb.TagNumber(4)
-  $4.Money get price => $_getN(3);
+  $2.Money get price => $_getN(3);
   @$pb.TagNumber(4)
-  set price($4.Money value) => $_setField(4, value);
+  set price($2.Money value) => $_setField(4, value);
   @$pb.TagNumber(4)
   $core.bool hasPrice() => $_has(3);
   @$pb.TagNumber(4)
   void clearPrice() => $_clearField(4);
   @$pb.TagNumber(4)
-  $4.Money ensurePrice() => $_ensure(3);
+  $2.Money ensurePrice() => $_ensure(3);
 
   @$pb.TagNumber(5)
   $pb.PbMap<$core.String, $core.String> get attributes => $_getMap(4);
@@ -2292,10 +3172,10 @@ class CreateProductVariantResponse extends $pb.GeneratedMessage {
 class UpdateProductVariantRequest extends $pb.GeneratedMessage {
   factory UpdateProductVariantRequest({
     $core.String? variantId,
-    $2.FieldMask? updateMask,
+    $3.FieldMask? updateMask,
     $core.String? sku,
     $core.String? name,
-    $4.Money? price,
+    $2.Money? price,
     $core.Iterable<$core.MapEntry<$core.String, $core.String>>? attributes,
     $fixnum.Int64? stockQuantity,
     ProductVariantStatus? status,
@@ -2328,12 +3208,12 @@ class UpdateProductVariantRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: UpdateProductVariantRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'variantId')
-    ..aOM<$2.FieldMask>(2, _omitFieldNames ? '' : 'updateMask',
-        subBuilder: $2.FieldMask.$_createMessage)
+    ..aOM<$3.FieldMask>(2, _omitFieldNames ? '' : 'updateMask',
+        subBuilder: $3.FieldMask.$_createMessage)
     ..aOS(3, _omitFieldNames ? '' : 'sku')
     ..aOS(4, _omitFieldNames ? '' : 'name')
-    ..aOM<$4.Money>(5, _omitFieldNames ? '' : 'price',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(5, _omitFieldNames ? '' : 'price',
+        subBuilder: $2.Money.$_createMessage)
     ..m<$core.String, $core.String>(6, _omitFieldNames ? '' : 'attributes',
         entryClassName: 'UpdateProductVariantRequest.AttributesEntry',
         keyFieldType: $pb.PbFieldType.OS,
@@ -2383,15 +3263,15 @@ class UpdateProductVariantRequest extends $pb.GeneratedMessage {
   void clearVariantId() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $2.FieldMask get updateMask => $_getN(1);
+  $3.FieldMask get updateMask => $_getN(1);
   @$pb.TagNumber(2)
-  set updateMask($2.FieldMask value) => $_setField(2, value);
+  set updateMask($3.FieldMask value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasUpdateMask() => $_has(1);
   @$pb.TagNumber(2)
   void clearUpdateMask() => $_clearField(2);
   @$pb.TagNumber(2)
-  $2.FieldMask ensureUpdateMask() => $_ensure(1);
+  $3.FieldMask ensureUpdateMask() => $_ensure(1);
 
   @$pb.TagNumber(3)
   $core.String get sku => $_getSZ(2);
@@ -2412,15 +3292,15 @@ class UpdateProductVariantRequest extends $pb.GeneratedMessage {
   void clearName() => $_clearField(4);
 
   @$pb.TagNumber(5)
-  $4.Money get price => $_getN(4);
+  $2.Money get price => $_getN(4);
   @$pb.TagNumber(5)
-  set price($4.Money value) => $_setField(5, value);
+  set price($2.Money value) => $_setField(5, value);
   @$pb.TagNumber(5)
   $core.bool hasPrice() => $_has(4);
   @$pb.TagNumber(5)
   void clearPrice() => $_clearField(5);
   @$pb.TagNumber(5)
-  $4.Money ensurePrice() => $_ensure(4);
+  $2.Money ensurePrice() => $_ensure(4);
 
   @$pb.TagNumber(6)
   $pb.PbMap<$core.String, $core.String> get attributes => $_getMap(5);
@@ -2450,7 +3330,7 @@ class UpdateProductVariantRequest extends $pb.GeneratedMessage {
 class UpdateProductRequest extends $pb.GeneratedMessage {
   factory UpdateProductRequest({
     $core.String? id,
-    $2.FieldMask? updateMask,
+    $3.FieldMask? updateMask,
     $core.String? name,
     $core.String? description,
     $core.Iterable<$core.MapEntry<$core.String, $core.String>>? attributes,
@@ -2486,8 +3366,8 @@ class UpdateProductRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: UpdateProductRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'id')
-    ..aOM<$2.FieldMask>(2, _omitFieldNames ? '' : 'updateMask',
-        subBuilder: $2.FieldMask.$_createMessage)
+    ..aOM<$3.FieldMask>(2, _omitFieldNames ? '' : 'updateMask',
+        subBuilder: $3.FieldMask.$_createMessage)
     ..aOS(3, _omitFieldNames ? '' : 'name')
     ..aOS(4, _omitFieldNames ? '' : 'description')
     ..m<$core.String, $core.String>(5, _omitFieldNames ? '' : 'attributes',
@@ -2538,15 +3418,15 @@ class UpdateProductRequest extends $pb.GeneratedMessage {
 
   /// Fields to apply. Without a mask only fields carrying a value are applied.
   @$pb.TagNumber(2)
-  $2.FieldMask get updateMask => $_getN(1);
+  $3.FieldMask get updateMask => $_getN(1);
   @$pb.TagNumber(2)
-  set updateMask($2.FieldMask value) => $_setField(2, value);
+  set updateMask($3.FieldMask value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasUpdateMask() => $_has(1);
   @$pb.TagNumber(2)
   void clearUpdateMask() => $_clearField(2);
   @$pb.TagNumber(2)
-  $2.FieldMask ensureUpdateMask() => $_ensure(1);
+  $3.FieldMask ensureUpdateMask() => $_ensure(1);
 
   @$pb.TagNumber(3)
   $core.String get name => $_getSZ(2);
@@ -3811,12 +4691,14 @@ class CreateOrderFromCartRequest extends $pb.GeneratedMessage {
     $core.String? profileId,
     $core.String? contactId,
     $core.String? addressId,
+    LayawayChoice? layaway,
   }) {
     final result = CreateOrderFromCartRequest._();
     if (cartId != null) result.cartId = cartId;
     if (profileId != null) result.profileId = profileId;
     if (contactId != null) result.contactId = contactId;
     if (addressId != null) result.addressId = addressId;
+    if (layaway != null) result.layaway = layaway;
     return result;
   }
 
@@ -3837,6 +4719,8 @@ class CreateOrderFromCartRequest extends $pb.GeneratedMessage {
     ..aOS(5, _omitFieldNames ? '' : 'profileId')
     ..aOS(6, _omitFieldNames ? '' : 'contactId')
     ..aOS(7, _omitFieldNames ? '' : 'addressId')
+    ..aOM<LayawayChoice>(8, _omitFieldNames ? '' : 'layaway',
+        subBuilder: LayawayChoice.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3901,6 +4785,18 @@ class CreateOrderFromCartRequest extends $pb.GeneratedMessage {
   $core.bool hasAddressId() => $_has(3);
   @$pb.TagNumber(7)
   void clearAddressId() => $_clearField(7);
+
+  /// Order on layaway with this plan; every line must offer layaway.
+  @$pb.TagNumber(8)
+  LayawayChoice get layaway => $_getN(4);
+  @$pb.TagNumber(8)
+  set layaway(LayawayChoice value) => $_setField(8, value);
+  @$pb.TagNumber(8)
+  $core.bool hasLayaway() => $_has(4);
+  @$pb.TagNumber(8)
+  void clearLayaway() => $_clearField(8);
+  @$pb.TagNumber(8)
+  LayawayChoice ensureLayaway() => $_ensure(4);
 }
 
 class CreateOrderFromCartResponse extends $pb.GeneratedMessage {
@@ -3978,8 +4874,8 @@ class Order extends $pb.GeneratedMessage {
     $core.String? profileId,
     $core.String? contactId,
     $core.String? addressId,
-    $4.Money? subtotal,
-    $4.Money? total,
+    $2.Money? subtotal,
+    $2.Money? total,
     $core.Iterable<OrderLine>? lines,
     $0.Timestamp? createdAt,
     $core.String? paymentSessionRef,
@@ -3991,15 +4887,16 @@ class Order extends $pb.GeneratedMessage {
     $0.Timestamp? cancelledAt,
     $core.String? cancelReason,
     $core.String? ledgerTransactionId,
-    $4.Money? amountPaid,
-    $4.Money? balance,
+    $2.Money? amountPaid,
+    $2.Money? balance,
     $0.Timestamp? balanceDueAt,
     PaymentPolicy? paymentPolicy,
     $core.Iterable<OrderPayment>? payments,
     $0.Timestamp? paymentDueAt,
-    $4.Money? amountRefunded,
+    $2.Money? amountRefunded,
     $core.String? paymentReview,
     $core.Iterable<OrderRefund>? refunds,
+    OrderLayaway? layaway,
   }) {
     final result = Order._();
     if (id != null) result.id = id;
@@ -4032,6 +4929,7 @@ class Order extends $pb.GeneratedMessage {
     if (amountRefunded != null) result.amountRefunded = amountRefunded;
     if (paymentReview != null) result.paymentReview = paymentReview;
     if (refunds != null) result.refunds.addAll(refunds);
+    if (layaway != null) result.layaway = layaway;
     return result;
   }
 
@@ -4056,10 +4954,10 @@ class Order extends $pb.GeneratedMessage {
     ..aOS(5, _omitFieldNames ? '' : 'profileId')
     ..aOS(6, _omitFieldNames ? '' : 'contactId')
     ..aOS(7, _omitFieldNames ? '' : 'addressId')
-    ..aOM<$4.Money>(8, _omitFieldNames ? '' : 'subtotal',
-        subBuilder: $4.Money.$_createMessage)
-    ..aOM<$4.Money>(9, _omitFieldNames ? '' : 'total',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(8, _omitFieldNames ? '' : 'subtotal',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(9, _omitFieldNames ? '' : 'total',
+        subBuilder: $2.Money.$_createMessage)
     ..pPM<OrderLine>(10, _omitFieldNames ? '' : 'lines',
         subBuilder: OrderLine.$_createMessage)
     ..aOM<$0.Timestamp>(11, _omitFieldNames ? '' : 'createdAt',
@@ -4077,10 +4975,10 @@ class Order extends $pb.GeneratedMessage {
         subBuilder: $0.Timestamp.$_createMessage)
     ..aOS(19, _omitFieldNames ? '' : 'cancelReason')
     ..aOS(20, _omitFieldNames ? '' : 'ledgerTransactionId')
-    ..aOM<$4.Money>(21, _omitFieldNames ? '' : 'amountPaid',
-        subBuilder: $4.Money.$_createMessage)
-    ..aOM<$4.Money>(22, _omitFieldNames ? '' : 'balance',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(21, _omitFieldNames ? '' : 'amountPaid',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(22, _omitFieldNames ? '' : 'balance',
+        subBuilder: $2.Money.$_createMessage)
     ..aOM<$0.Timestamp>(23, _omitFieldNames ? '' : 'balanceDueAt',
         subBuilder: $0.Timestamp.$_createMessage)
     ..aOM<PaymentPolicy>(24, _omitFieldNames ? '' : 'paymentPolicy',
@@ -4089,11 +4987,13 @@ class Order extends $pb.GeneratedMessage {
         subBuilder: OrderPayment.$_createMessage)
     ..aOM<$0.Timestamp>(26, _omitFieldNames ? '' : 'paymentDueAt',
         subBuilder: $0.Timestamp.$_createMessage)
-    ..aOM<$4.Money>(27, _omitFieldNames ? '' : 'amountRefunded',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(27, _omitFieldNames ? '' : 'amountRefunded',
+        subBuilder: $2.Money.$_createMessage)
     ..aOS(28, _omitFieldNames ? '' : 'paymentReview')
     ..pPM<OrderRefund>(29, _omitFieldNames ? '' : 'refunds',
         subBuilder: OrderRefund.$_createMessage)
+    ..aOM<OrderLayaway>(30, _omitFieldNames ? '' : 'layaway',
+        subBuilder: OrderLayaway.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4180,26 +5080,26 @@ class Order extends $pb.GeneratedMessage {
   void clearAddressId() => $_clearField(7);
 
   @$pb.TagNumber(8)
-  $4.Money get subtotal => $_getN(7);
+  $2.Money get subtotal => $_getN(7);
   @$pb.TagNumber(8)
-  set subtotal($4.Money value) => $_setField(8, value);
+  set subtotal($2.Money value) => $_setField(8, value);
   @$pb.TagNumber(8)
   $core.bool hasSubtotal() => $_has(7);
   @$pb.TagNumber(8)
   void clearSubtotal() => $_clearField(8);
   @$pb.TagNumber(8)
-  $4.Money ensureSubtotal() => $_ensure(7);
+  $2.Money ensureSubtotal() => $_ensure(7);
 
   @$pb.TagNumber(9)
-  $4.Money get total => $_getN(8);
+  $2.Money get total => $_getN(8);
   @$pb.TagNumber(9)
-  set total($4.Money value) => $_setField(9, value);
+  set total($2.Money value) => $_setField(9, value);
   @$pb.TagNumber(9)
   $core.bool hasTotal() => $_has(8);
   @$pb.TagNumber(9)
   void clearTotal() => $_clearField(9);
   @$pb.TagNumber(9)
-  $4.Money ensureTotal() => $_ensure(8);
+  $2.Money ensureTotal() => $_ensure(8);
 
   @$pb.TagNumber(10)
   $pb.PbList<OrderLine> get lines => $_getList(9);
@@ -4306,27 +5206,27 @@ class Order extends $pb.GeneratedMessage {
 
   /// What has been paid so far across every instalment.
   @$pb.TagNumber(21)
-  $4.Money get amountPaid => $_getN(20);
+  $2.Money get amountPaid => $_getN(20);
   @$pb.TagNumber(21)
-  set amountPaid($4.Money value) => $_setField(21, value);
+  set amountPaid($2.Money value) => $_setField(21, value);
   @$pb.TagNumber(21)
   $core.bool hasAmountPaid() => $_has(20);
   @$pb.TagNumber(21)
   void clearAmountPaid() => $_clearField(21);
   @$pb.TagNumber(21)
-  $4.Money ensureAmountPaid() => $_ensure(20);
+  $2.Money ensureAmountPaid() => $_ensure(20);
 
   /// What remains to be paid.
   @$pb.TagNumber(22)
-  $4.Money get balance => $_getN(21);
+  $2.Money get balance => $_getN(21);
   @$pb.TagNumber(22)
-  set balance($4.Money value) => $_setField(22, value);
+  set balance($2.Money value) => $_setField(22, value);
   @$pb.TagNumber(22)
   $core.bool hasBalance() => $_has(21);
   @$pb.TagNumber(22)
   void clearBalance() => $_clearField(22);
   @$pb.TagNumber(22)
-  $4.Money ensureBalance() => $_ensure(21);
+  $2.Money ensureBalance() => $_ensure(21);
 
   /// Deadline for the balance once a first instalment has been paid.
   @$pb.TagNumber(23)
@@ -4371,15 +5271,15 @@ class Order extends $pb.GeneratedMessage {
   /// What has been paid back to the buyer: refunds the payment service
   /// confirmed.
   @$pb.TagNumber(27)
-  $4.Money get amountRefunded => $_getN(26);
+  $2.Money get amountRefunded => $_getN(26);
   @$pb.TagNumber(27)
-  set amountRefunded($4.Money value) => $_setField(27, value);
+  set amountRefunded($2.Money value) => $_setField(27, value);
   @$pb.TagNumber(27)
   $core.bool hasAmountRefunded() => $_has(26);
   @$pb.TagNumber(27)
   void clearAmountRefunded() => $_clearField(27);
   @$pb.TagNumber(27)
-  $4.Money ensureAmountRefunded() => $_ensure(26);
+  $2.Money ensureAmountRefunded() => $_ensure(26);
 
   /// Set when a payment on this order needs staff attention, such as a
   /// checkout session that charged a different amount from the one issued;
@@ -4397,6 +5297,18 @@ class Order extends $pb.GeneratedMessage {
   /// stands.
   @$pb.TagNumber(29)
   $pb.PbList<OrderRefund> get refunds => $_getList(28);
+
+  /// Set when the order is sold on layaway.
+  @$pb.TagNumber(30)
+  OrderLayaway get layaway => $_getN(29);
+  @$pb.TagNumber(30)
+  set layaway(OrderLayaway value) => $_setField(30, value);
+  @$pb.TagNumber(30)
+  $core.bool hasLayaway() => $_has(29);
+  @$pb.TagNumber(30)
+  void clearLayaway() => $_clearField(30);
+  @$pb.TagNumber(30)
+  OrderLayaway ensureLayaway() => $_ensure(29);
 }
 
 /// OrderRefund is money owed back to an order's buyer: an overpayment, a
@@ -4404,7 +5316,7 @@ class Order extends $pb.GeneratedMessage {
 class OrderRefund extends $pb.GeneratedMessage {
   factory OrderRefund({
     $core.String? id,
-    $4.Money? amount,
+    $2.Money? amount,
     OrderRefundStatus? status,
     $core.String? lastError,
     $0.Timestamp? confirmedAt,
@@ -4436,8 +5348,8 @@ class OrderRefund extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: OrderRefund.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'id')
-    ..aOM<$4.Money>(2, _omitFieldNames ? '' : 'amount',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(2, _omitFieldNames ? '' : 'amount',
+        subBuilder: $2.Money.$_createMessage)
     ..aE<OrderRefundStatus>(3, _omitFieldNames ? '' : 'status',
         enumValues: OrderRefundStatus.values)
     ..aOS(4, _omitFieldNames ? '' : 'lastError')
@@ -4479,15 +5391,15 @@ class OrderRefund extends $pb.GeneratedMessage {
   void clearId() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $4.Money get amount => $_getN(1);
+  $2.Money get amount => $_getN(1);
   @$pb.TagNumber(2)
-  set amount($4.Money value) => $_setField(2, value);
+  set amount($2.Money value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasAmount() => $_has(1);
   @$pb.TagNumber(2)
   void clearAmount() => $_clearField(2);
   @$pb.TagNumber(2)
-  $4.Money ensureAmount() => $_ensure(1);
+  $2.Money ensureAmount() => $_ensure(1);
 
   @$pb.TagNumber(3)
   OrderRefundStatus get status => $_getN(2);
@@ -4543,7 +5455,7 @@ class OrderRefund extends $pb.GeneratedMessage {
 class OrderPayment extends $pb.GeneratedMessage {
   factory OrderPayment({
     $core.String? id,
-    $4.Money? amount,
+    $2.Money? amount,
     OrderPaymentSource? source,
     $core.String? reference,
     $core.String? paymentId,
@@ -4577,8 +5489,8 @@ class OrderPayment extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: OrderPayment.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'id')
-    ..aOM<$4.Money>(2, _omitFieldNames ? '' : 'amount',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(2, _omitFieldNames ? '' : 'amount',
+        subBuilder: $2.Money.$_createMessage)
     ..aE<OrderPaymentSource>(3, _omitFieldNames ? '' : 'source',
         enumValues: OrderPaymentSource.values)
     ..aOS(4, _omitFieldNames ? '' : 'reference')
@@ -4621,15 +5533,15 @@ class OrderPayment extends $pb.GeneratedMessage {
   void clearId() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $4.Money get amount => $_getN(1);
+  $2.Money get amount => $_getN(1);
   @$pb.TagNumber(2)
-  set amount($4.Money value) => $_setField(2, value);
+  set amount($2.Money value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasAmount() => $_has(1);
   @$pb.TagNumber(2)
   void clearAmount() => $_clearField(2);
   @$pb.TagNumber(2)
-  $4.Money ensureAmount() => $_ensure(1);
+  $2.Money ensureAmount() => $_ensure(1);
 
   @$pb.TagNumber(3)
   OrderPaymentSource get source => $_getN(2);
@@ -4698,9 +5610,9 @@ class OrderLine extends $pb.GeneratedMessage {
     $core.String? productVariantId,
     $core.String? skuSnapshot,
     $core.String? nameSnapshot,
-    $4.Money? unitPrice,
+    $2.Money? unitPrice,
     $fixnum.Int64? quantity,
-    $4.Money? totalPrice,
+    $2.Money? totalPrice,
   }) {
     final result = OrderLine._();
     if (id != null) result.id = id;
@@ -4730,11 +5642,11 @@ class OrderLine extends $pb.GeneratedMessage {
     ..aOS(2, _omitFieldNames ? '' : 'productVariantId')
     ..aOS(3, _omitFieldNames ? '' : 'skuSnapshot')
     ..aOS(4, _omitFieldNames ? '' : 'nameSnapshot')
-    ..aOM<$4.Money>(5, _omitFieldNames ? '' : 'unitPrice',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(5, _omitFieldNames ? '' : 'unitPrice',
+        subBuilder: $2.Money.$_createMessage)
     ..aInt64(6, _omitFieldNames ? '' : 'quantity')
-    ..aOM<$4.Money>(7, _omitFieldNames ? '' : 'totalPrice',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(7, _omitFieldNames ? '' : 'totalPrice',
+        subBuilder: $2.Money.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4795,15 +5707,15 @@ class OrderLine extends $pb.GeneratedMessage {
   void clearNameSnapshot() => $_clearField(4);
 
   @$pb.TagNumber(5)
-  $4.Money get unitPrice => $_getN(4);
+  $2.Money get unitPrice => $_getN(4);
   @$pb.TagNumber(5)
-  set unitPrice($4.Money value) => $_setField(5, value);
+  set unitPrice($2.Money value) => $_setField(5, value);
   @$pb.TagNumber(5)
   $core.bool hasUnitPrice() => $_has(4);
   @$pb.TagNumber(5)
   void clearUnitPrice() => $_clearField(5);
   @$pb.TagNumber(5)
-  $4.Money ensureUnitPrice() => $_ensure(4);
+  $2.Money ensureUnitPrice() => $_ensure(4);
 
   @$pb.TagNumber(6)
   $fixnum.Int64 get quantity => $_getI64(5);
@@ -4815,15 +5727,259 @@ class OrderLine extends $pb.GeneratedMessage {
   void clearQuantity() => $_clearField(6);
 
   @$pb.TagNumber(7)
-  $4.Money get totalPrice => $_getN(6);
+  $2.Money get totalPrice => $_getN(6);
   @$pb.TagNumber(7)
-  set totalPrice($4.Money value) => $_setField(7, value);
+  set totalPrice($2.Money value) => $_setField(7, value);
   @$pb.TagNumber(7)
   $core.bool hasTotalPrice() => $_has(6);
   @$pb.TagNumber(7)
   void clearTotalPrice() => $_clearField(7);
   @$pb.TagNumber(7)
-  $4.Money ensureTotalPrice() => $_ensure(6);
+  $2.Money ensureTotalPrice() => $_ensure(6);
+}
+
+/// QuoteOrderLayawayRequest previews a layaway plan for a cart or lines.
+class QuoteOrderLayawayRequest extends $pb.GeneratedMessage {
+  factory QuoteOrderLayawayRequest({
+    $core.String? shopId,
+    $core.String? cartId,
+    $core.Iterable<CreateOrderLine>? lines,
+    LayawayChoice? choice,
+  }) {
+    final result = QuoteOrderLayawayRequest._();
+    if (shopId != null) result.shopId = shopId;
+    if (cartId != null) result.cartId = cartId;
+    if (lines != null) result.lines.addAll(lines);
+    if (choice != null) result.choice = choice;
+    return result;
+  }
+
+  QuoteOrderLayawayRequest._();
+
+  factory QuoteOrderLayawayRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      QuoteOrderLayawayRequest()..mergeFromBuffer(data, registry);
+  factory QuoteOrderLayawayRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      QuoteOrderLayawayRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'QuoteOrderLayawayRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
+      createEmptyInstance: QuoteOrderLayawayRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'shopId')
+    ..aOS(2, _omitFieldNames ? '' : 'cartId')
+    ..pPM<CreateOrderLine>(3, _omitFieldNames ? '' : 'lines',
+        subBuilder: CreateOrderLine.$_createMessage)
+    ..aOM<LayawayChoice>(4, _omitFieldNames ? '' : 'choice',
+        subBuilder: LayawayChoice.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  QuoteOrderLayawayRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  QuoteOrderLayawayRequest copyWith(
+          void Function(QuoteOrderLayawayRequest) updates) =>
+      super.copyWith((message) => updates(message as QuoteOrderLayawayRequest))
+          as QuoteOrderLayawayRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use QuoteOrderLayawayRequest() / QuoteOrderLayawayRequest.new instead')
+  static QuoteOrderLayawayRequest create() => QuoteOrderLayawayRequest._();
+  static $pb.GeneratedMessage $_createMessage() => QuoteOrderLayawayRequest._();
+  @$core.override
+  QuoteOrderLayawayRequest createEmptyInstance() =>
+      QuoteOrderLayawayRequest._();
+  @$core.pragma('dart2js:noInline')
+  static QuoteOrderLayawayRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<QuoteOrderLayawayRequest>(
+          QuoteOrderLayawayRequest.$_createMessage);
+  static QuoteOrderLayawayRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get shopId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set shopId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasShopId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearShopId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get cartId => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set cartId($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasCartId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCartId() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<CreateOrderLine> get lines => $_getList(2);
+
+  /// Plan to preview. Unset returns the offer with the default plan (the
+  /// first offered frequency, the smallest instalment option, the minimum
+  /// deposit).
+  @$pb.TagNumber(4)
+  LayawayChoice get choice => $_getN(3);
+  @$pb.TagNumber(4)
+  set choice(LayawayChoice value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasChoice() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearChoice() => $_clearField(4);
+  @$pb.TagNumber(4)
+  LayawayChoice ensureChoice() => $_ensure(3);
+}
+
+class QuoteOrderLayawayResponse extends $pb.GeneratedMessage {
+  factory QuoteOrderLayawayResponse({
+    $core.bool? available,
+    $core.String? reason,
+    LayawayQuote? plan,
+    LayawayOffer? offer,
+    $core.int? minDepositPercent,
+    $core.int? maxTermDays,
+    LayawayQuoteUnavailable? unavailable,
+  }) {
+    final result = QuoteOrderLayawayResponse._();
+    if (available != null) result.available = available;
+    if (reason != null) result.reason = reason;
+    if (plan != null) result.plan = plan;
+    if (offer != null) result.offer = offer;
+    if (minDepositPercent != null) result.minDepositPercent = minDepositPercent;
+    if (maxTermDays != null) result.maxTermDays = maxTermDays;
+    if (unavailable != null) result.unavailable = unavailable;
+    return result;
+  }
+
+  QuoteOrderLayawayResponse._();
+
+  factory QuoteOrderLayawayResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      QuoteOrderLayawayResponse()..mergeFromBuffer(data, registry);
+  factory QuoteOrderLayawayResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      QuoteOrderLayawayResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'QuoteOrderLayawayResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
+      createEmptyInstance: QuoteOrderLayawayResponse.$_createMessage)
+    ..aOB(1, _omitFieldNames ? '' : 'available')
+    ..aOS(2, _omitFieldNames ? '' : 'reason')
+    ..aOM<LayawayQuote>(3, _omitFieldNames ? '' : 'plan',
+        subBuilder: LayawayQuote.$_createMessage)
+    ..aOM<LayawayOffer>(4, _omitFieldNames ? '' : 'offer',
+        subBuilder: LayawayOffer.$_createMessage)
+    ..aI(5, _omitFieldNames ? '' : 'minDepositPercent')
+    ..aI(6, _omitFieldNames ? '' : 'maxTermDays')
+    ..aE<LayawayQuoteUnavailable>(7, _omitFieldNames ? '' : 'unavailable',
+        enumValues: LayawayQuoteUnavailable.values)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  QuoteOrderLayawayResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  QuoteOrderLayawayResponse copyWith(
+          void Function(QuoteOrderLayawayResponse) updates) =>
+      super.copyWith((message) => updates(message as QuoteOrderLayawayResponse))
+          as QuoteOrderLayawayResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use QuoteOrderLayawayResponse() / QuoteOrderLayawayResponse.new instead')
+  static QuoteOrderLayawayResponse create() => QuoteOrderLayawayResponse._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      QuoteOrderLayawayResponse._();
+  @$core.override
+  QuoteOrderLayawayResponse createEmptyInstance() =>
+      QuoteOrderLayawayResponse._();
+  @$core.pragma('dart2js:noInline')
+  static QuoteOrderLayawayResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<QuoteOrderLayawayResponse>(
+          QuoteOrderLayawayResponse.$_createMessage);
+  static QuoteOrderLayawayResponse? _defaultInstance;
+
+  /// False when no plan can be offered; unavailable and reason say why.
+  @$pb.TagNumber(1)
+  $core.bool get available => $_getBF(0);
+  @$pb.TagNumber(1)
+  set available($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasAvailable() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearAvailable() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get reason => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set reason($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasReason() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearReason() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  LayawayQuote get plan => $_getN(2);
+  @$pb.TagNumber(3)
+  set plan(LayawayQuote value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasPlan() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearPlan() => $_clearField(3);
+  @$pb.TagNumber(3)
+  LayawayQuote ensurePlan() => $_ensure(2);
+
+  /// What the buyer may choose from: the lines' merged offer within the
+  /// seller's billing policy (empty lists already resolved to the allowed
+  /// values).
+  @$pb.TagNumber(4)
+  LayawayOffer get offer => $_getN(3);
+  @$pb.TagNumber(4)
+  set offer(LayawayOffer value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasOffer() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearOffer() => $_clearField(4);
+  @$pb.TagNumber(4)
+  LayawayOffer ensureOffer() => $_ensure(3);
+
+  /// Effective minimum deposit: the larger of the order payment policy's
+  /// and the billing policy's.
+  @$pb.TagNumber(5)
+  $core.int get minDepositPercent => $_getIZ(4);
+  @$pb.TagNumber(5)
+  set minDepositPercent($core.int value) => $_setSignedInt32(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasMinDepositPercent() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearMinDepositPercent() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.int get maxTermDays => $_getIZ(5);
+  @$pb.TagNumber(6)
+  set maxTermDays($core.int value) => $_setSignedInt32(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasMaxTermDays() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearMaxTermDays() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  LayawayQuoteUnavailable get unavailable => $_getN(6);
+  @$pb.TagNumber(7)
+  set unavailable(LayawayQuoteUnavailable value) => $_setField(7, value);
+  @$pb.TagNumber(7)
+  $core.bool hasUnavailable() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearUnavailable() => $_clearField(7);
 }
 
 class CreateOrderRequest extends $pb.GeneratedMessage {
@@ -4834,6 +5990,7 @@ class CreateOrderRequest extends $pb.GeneratedMessage {
     $core.String? contactId,
     $core.String? addressId,
     $core.Iterable<CreateOrderLine>? lines,
+    LayawayChoice? layaway,
   }) {
     final result = CreateOrderRequest._();
     if (shopId != null) result.shopId = shopId;
@@ -4842,6 +5999,7 @@ class CreateOrderRequest extends $pb.GeneratedMessage {
     if (contactId != null) result.contactId = contactId;
     if (addressId != null) result.addressId = addressId;
     if (lines != null) result.lines.addAll(lines);
+    if (layaway != null) result.layaway = layaway;
     return result;
   }
 
@@ -4865,6 +6023,8 @@ class CreateOrderRequest extends $pb.GeneratedMessage {
     ..aOS(7, _omitFieldNames ? '' : 'addressId')
     ..pPM<CreateOrderLine>(10, _omitFieldNames ? '' : 'lines',
         subBuilder: CreateOrderLine.$_createMessage)
+    ..aOM<LayawayChoice>(11, _omitFieldNames ? '' : 'layaway',
+        subBuilder: LayawayChoice.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4936,6 +6096,18 @@ class CreateOrderRequest extends $pb.GeneratedMessage {
 
   @$pb.TagNumber(10)
   $pb.PbList<CreateOrderLine> get lines => $_getList(5);
+
+  /// Order on layaway with this plan; every line must offer layaway.
+  @$pb.TagNumber(11)
+  LayawayChoice get layaway => $_getN(6);
+  @$pb.TagNumber(11)
+  set layaway(LayawayChoice value) => $_setField(11, value);
+  @$pb.TagNumber(11)
+  $core.bool hasLayaway() => $_has(6);
+  @$pb.TagNumber(11)
+  void clearLayaway() => $_clearField(11);
+  @$pb.TagNumber(11)
+  LayawayChoice ensureLayaway() => $_ensure(6);
 }
 
 class CreateOrderResponse extends $pb.GeneratedMessage {
@@ -5188,10 +6360,14 @@ class GetOrderResponse extends $pb.GeneratedMessage {
 class ListOrdersRequest extends $pb.GeneratedMessage {
   factory ListOrdersRequest({
     $core.String? shopId,
-    $3.SearchRequest? search,
+    $4.SearchRequest? search,
     $core.String? profileId,
     $core.Iterable<OrderStatus>? statuses,
     $core.Iterable<PaymentStatus>? paymentStatuses,
+    $core.bool? layawayOnly,
+    $core.Iterable<LayawayStatus>? layawayStatuses,
+    $0.Timestamp? layawayDueBefore,
+    $core.bool? layawayRefundPending,
   }) {
     final result = ListOrdersRequest._();
     if (shopId != null) result.shopId = shopId;
@@ -5199,6 +6375,11 @@ class ListOrdersRequest extends $pb.GeneratedMessage {
     if (profileId != null) result.profileId = profileId;
     if (statuses != null) result.statuses.addAll(statuses);
     if (paymentStatuses != null) result.paymentStatuses.addAll(paymentStatuses);
+    if (layawayOnly != null) result.layawayOnly = layawayOnly;
+    if (layawayStatuses != null) result.layawayStatuses.addAll(layawayStatuses);
+    if (layawayDueBefore != null) result.layawayDueBefore = layawayDueBefore;
+    if (layawayRefundPending != null)
+      result.layawayRefundPending = layawayRefundPending;
     return result;
   }
 
@@ -5216,8 +6397,8 @@ class ListOrdersRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: ListOrdersRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'shopId')
-    ..aOM<$3.SearchRequest>(2, _omitFieldNames ? '' : 'search',
-        subBuilder: $3.SearchRequest.$_createMessage)
+    ..aOM<$4.SearchRequest>(2, _omitFieldNames ? '' : 'search',
+        subBuilder: $4.SearchRequest.$_createMessage)
     ..aOS(3, _omitFieldNames ? '' : 'profileId')
     ..pc<OrderStatus>(4, _omitFieldNames ? '' : 'statuses', $pb.PbFieldType.KE,
         valueOf: OrderStatus.valueOf,
@@ -5228,6 +6409,15 @@ class ListOrdersRequest extends $pb.GeneratedMessage {
         valueOf: PaymentStatus.valueOf,
         enumValues: PaymentStatus.values,
         defaultEnumValue: PaymentStatus.PAYMENT_STATUS_UNSPECIFIED)
+    ..aOB(6, _omitFieldNames ? '' : 'layawayOnly')
+    ..pc<LayawayStatus>(
+        7, _omitFieldNames ? '' : 'layawayStatuses', $pb.PbFieldType.KE,
+        valueOf: LayawayStatus.valueOf,
+        enumValues: LayawayStatus.values,
+        defaultEnumValue: LayawayStatus.LAYAWAY_STATUS_UNSPECIFIED)
+    ..aOM<$0.Timestamp>(8, _omitFieldNames ? '' : 'layawayDueBefore',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOB(9, _omitFieldNames ? '' : 'layawayRefundPending')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -5263,15 +6453,15 @@ class ListOrdersRequest extends $pb.GeneratedMessage {
 
   /// Optional search parameters (query, cursor, etc.)
   @$pb.TagNumber(2)
-  $3.SearchRequest get search => $_getN(1);
+  $4.SearchRequest get search => $_getN(1);
   @$pb.TagNumber(2)
-  set search($3.SearchRequest value) => $_setField(2, value);
+  set search($4.SearchRequest value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasSearch() => $_has(1);
   @$pb.TagNumber(2)
   void clearSearch() => $_clearField(2);
   @$pb.TagNumber(2)
-  $3.SearchRequest ensureSearch() => $_ensure(1);
+  $4.SearchRequest ensureSearch() => $_ensure(1);
 
   /// Only this buyer's orders. Staff with orders_view on the shop may name
   /// any profile; anyone else lists their own orders and may name only
@@ -5293,6 +6483,42 @@ class ListOrdersRequest extends $pb.GeneratedMessage {
   /// every payment status.
   @$pb.TagNumber(5)
   $pb.PbList<PaymentStatus> get paymentStatuses => $_getList(4);
+
+  /// Only layaway orders. The other layaway filters imply it.
+  @$pb.TagNumber(6)
+  $core.bool get layawayOnly => $_getBF(5);
+  @$pb.TagNumber(6)
+  set layawayOnly($core.bool value) => $_setBool(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasLayawayOnly() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearLayawayOnly() => $_clearField(6);
+
+  /// Only layaway orders whose plan is in any of these statuses.
+  @$pb.TagNumber(7)
+  $pb.PbList<LayawayStatus> get layawayStatuses => $_getList(6);
+
+  /// Only layaway orders with a payment due before this time.
+  @$pb.TagNumber(8)
+  $0.Timestamp get layawayDueBefore => $_getN(7);
+  @$pb.TagNumber(8)
+  set layawayDueBefore($0.Timestamp value) => $_setField(8, value);
+  @$pb.TagNumber(8)
+  $core.bool hasLayawayDueBefore() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearLayawayDueBefore() => $_clearField(8);
+  @$pb.TagNumber(8)
+  $0.Timestamp ensureLayawayDueBefore() => $_ensure(7);
+
+  /// Only ended layaway orders with money still to pay back.
+  @$pb.TagNumber(9)
+  $core.bool get layawayRefundPending => $_getBF(8);
+  @$pb.TagNumber(9)
+  set layawayRefundPending($core.bool value) => $_setBool(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasLayawayRefundPending() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearLayawayRefundPending() => $_clearField(9);
 }
 
 class ListOrdersResponse extends $pb.GeneratedMessage {
@@ -5300,11 +6526,13 @@ class ListOrdersResponse extends $pb.GeneratedMessage {
     $core.Iterable<Order>? orders,
     $core.String? nextPage,
     $core.String? prevCursor,
+    LayawayTotals? layawayTotals,
   }) {
     final result = ListOrdersResponse._();
     if (orders != null) result.orders.addAll(orders);
     if (nextPage != null) result.nextPage = nextPage;
     if (prevCursor != null) result.prevCursor = prevCursor;
+    if (layawayTotals != null) result.layawayTotals = layawayTotals;
     return result;
   }
 
@@ -5325,6 +6553,8 @@ class ListOrdersResponse extends $pb.GeneratedMessage {
         subBuilder: Order.$_createMessage)
     ..aOS(2, _omitFieldNames ? '' : 'nextPage')
     ..aOS(3, _omitFieldNames ? '' : 'prevCursor')
+    ..aOM<LayawayTotals>(4, _omitFieldNames ? '' : 'layawayTotals',
+        subBuilder: LayawayTotals.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -5369,6 +6599,135 @@ class ListOrdersResponse extends $pb.GeneratedMessage {
   $core.bool hasPrevCursor() => $_has(2);
   @$pb.TagNumber(3)
   void clearPrevCursor() => $_clearField(3);
+
+  /// With a layaway filter: totals over every matching order (not just this
+  /// page), in the shop's currency.
+  @$pb.TagNumber(4)
+  LayawayTotals get layawayTotals => $_getN(3);
+  @$pb.TagNumber(4)
+  set layawayTotals(LayawayTotals value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasLayawayTotals() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearLayawayTotals() => $_clearField(4);
+  @$pb.TagNumber(4)
+  LayawayTotals ensureLayawayTotals() => $_ensure(3);
+}
+
+/// LayawayTotals sum a shop's layaway plans for the staff view.
+class LayawayTotals extends $pb.GeneratedMessage {
+  factory LayawayTotals({
+    $2.Money? depositsHeld,
+    $2.Money? balanceOutstanding,
+    $2.Money? refundPending,
+    $core.int? plans,
+    $core.int? overdue,
+  }) {
+    final result = LayawayTotals._();
+    if (depositsHeld != null) result.depositsHeld = depositsHeld;
+    if (balanceOutstanding != null)
+      result.balanceOutstanding = balanceOutstanding;
+    if (refundPending != null) result.refundPending = refundPending;
+    if (plans != null) result.plans = plans;
+    if (overdue != null) result.overdue = overdue;
+    return result;
+  }
+
+  LayawayTotals._();
+
+  factory LayawayTotals.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LayawayTotals()..mergeFromBuffer(data, registry);
+  factory LayawayTotals.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LayawayTotals()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'LayawayTotals',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
+      createEmptyInstance: LayawayTotals.$_createMessage)
+    ..aOM<$2.Money>(1, _omitFieldNames ? '' : 'depositsHeld',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(2, _omitFieldNames ? '' : 'balanceOutstanding',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(3, _omitFieldNames ? '' : 'refundPending',
+        subBuilder: $2.Money.$_createMessage)
+    ..aI(4, _omitFieldNames ? '' : 'plans')
+    ..aI(5, _omitFieldNames ? '' : 'overdue')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LayawayTotals clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LayawayTotals copyWith(void Function(LayawayTotals) updates) =>
+      super.copyWith((message) => updates(message as LayawayTotals))
+          as LayawayTotals;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use LayawayTotals() / LayawayTotals.new instead')
+  static LayawayTotals create() => LayawayTotals._();
+  static $pb.GeneratedMessage $_createMessage() => LayawayTotals._();
+  @$core.override
+  LayawayTotals createEmptyInstance() => LayawayTotals._();
+  @$core.pragma('dart2js:noInline')
+  static LayawayTotals getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<LayawayTotals>(
+          LayawayTotals.$_createMessage);
+  static LayawayTotals? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $2.Money get depositsHeld => $_getN(0);
+  @$pb.TagNumber(1)
+  set depositsHeld($2.Money value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasDepositsHeld() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearDepositsHeld() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $2.Money ensureDepositsHeld() => $_ensure(0);
+
+  @$pb.TagNumber(2)
+  $2.Money get balanceOutstanding => $_getN(1);
+  @$pb.TagNumber(2)
+  set balanceOutstanding($2.Money value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasBalanceOutstanding() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearBalanceOutstanding() => $_clearField(2);
+  @$pb.TagNumber(2)
+  $2.Money ensureBalanceOutstanding() => $_ensure(1);
+
+  @$pb.TagNumber(3)
+  $2.Money get refundPending => $_getN(2);
+  @$pb.TagNumber(3)
+  set refundPending($2.Money value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasRefundPending() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearRefundPending() => $_clearField(3);
+  @$pb.TagNumber(3)
+  $2.Money ensureRefundPending() => $_ensure(2);
+
+  @$pb.TagNumber(4)
+  $core.int get plans => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set plans($core.int value) => $_setSignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasPlans() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearPlans() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.int get overdue => $_getIZ(4);
+  @$pb.TagNumber(5)
+  set overdue($core.int value) => $_setSignedInt32(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasOverdue() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearOverdue() => $_clearField(5);
 }
 
 class CheckoutOrderRequest extends $pb.GeneratedMessage {
@@ -5376,7 +6735,7 @@ class CheckoutOrderRequest extends $pb.GeneratedMessage {
     $core.String? orderId,
     $core.String? returnUrl,
     $core.Iterable<$core.String>? methods,
-    $4.Money? amount,
+    $2.Money? amount,
   }) {
     final result = CheckoutOrderRequest._();
     if (orderId != null) result.orderId = orderId;
@@ -5402,8 +6761,8 @@ class CheckoutOrderRequest extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'orderId')
     ..aOS(2, _omitFieldNames ? '' : 'returnUrl')
     ..pPS(3, _omitFieldNames ? '' : 'methods')
-    ..aOM<$4.Money>(4, _omitFieldNames ? '' : 'amount',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(4, _omitFieldNames ? '' : 'amount',
+        subBuilder: $2.Money.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -5456,15 +6815,15 @@ class CheckoutOrderRequest extends $pb.GeneratedMessage {
   /// needs a policy that allows instalments and must meet its deposit and
   /// minimum instalment.
   @$pb.TagNumber(4)
-  $4.Money get amount => $_getN(3);
+  $2.Money get amount => $_getN(3);
   @$pb.TagNumber(4)
-  set amount($4.Money value) => $_setField(4, value);
+  set amount($2.Money value) => $_setField(4, value);
   @$pb.TagNumber(4)
   $core.bool hasAmount() => $_has(3);
   @$pb.TagNumber(4)
   void clearAmount() => $_clearField(4);
   @$pb.TagNumber(4)
-  $4.Money ensureAmount() => $_ensure(3);
+  $2.Money ensureAmount() => $_ensure(3);
 }
 
 class CheckoutOrderResponse extends $pb.GeneratedMessage {
@@ -5472,7 +6831,7 @@ class CheckoutOrderResponse extends $pb.GeneratedMessage {
     Order? order,
     $core.String? checkoutUrl,
     $core.String? sessionRef,
-    $4.Money? amount,
+    $2.Money? amount,
   }) {
     final result = CheckoutOrderResponse._();
     if (order != null) result.order = order;
@@ -5499,8 +6858,8 @@ class CheckoutOrderResponse extends $pb.GeneratedMessage {
         subBuilder: Order.$_createMessage)
     ..aOS(2, _omitFieldNames ? '' : 'checkoutUrl')
     ..aOS(3, _omitFieldNames ? '' : 'sessionRef')
-    ..aOM<$4.Money>(4, _omitFieldNames ? '' : 'amount',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(4, _omitFieldNames ? '' : 'amount',
+        subBuilder: $2.Money.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -5558,15 +6917,15 @@ class CheckoutOrderResponse extends $pb.GeneratedMessage {
 
   /// The amount this checkout session charges.
   @$pb.TagNumber(4)
-  $4.Money get amount => $_getN(3);
+  $2.Money get amount => $_getN(3);
   @$pb.TagNumber(4)
-  set amount($4.Money value) => $_setField(4, value);
+  set amount($2.Money value) => $_setField(4, value);
   @$pb.TagNumber(4)
   $core.bool hasAmount() => $_has(3);
   @$pb.TagNumber(4)
   void clearAmount() => $_clearField(4);
   @$pb.TagNumber(4)
-  $4.Money ensureAmount() => $_ensure(3);
+  $2.Money ensureAmount() => $_ensure(3);
 }
 
 class ConfirmOrderPaymentRequest extends $pb.GeneratedMessage {
@@ -5830,7 +7189,7 @@ class CancelOrderResponse extends $pb.GeneratedMessage {
 class RecordOrderPaymentRequest extends $pb.GeneratedMessage {
   factory RecordOrderPaymentRequest({
     $core.String? orderId,
-    $4.Money? amount,
+    $2.Money? amount,
     $core.String? reference,
     $core.String? note,
   }) {
@@ -5856,8 +7215,8 @@ class RecordOrderPaymentRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: RecordOrderPaymentRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'orderId')
-    ..aOM<$4.Money>(2, _omitFieldNames ? '' : 'amount',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(2, _omitFieldNames ? '' : 'amount',
+        subBuilder: $2.Money.$_createMessage)
     ..aOS(3, _omitFieldNames ? '' : 'reference')
     ..aOS(4, _omitFieldNames ? '' : 'note')
     ..hasRequiredFields = false;
@@ -5898,15 +7257,15 @@ class RecordOrderPaymentRequest extends $pb.GeneratedMessage {
   void clearOrderId() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $4.Money get amount => $_getN(1);
+  $2.Money get amount => $_getN(1);
   @$pb.TagNumber(2)
-  set amount($4.Money value) => $_setField(2, value);
+  set amount($2.Money value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasAmount() => $_has(1);
   @$pb.TagNumber(2)
   void clearAmount() => $_clearField(2);
   @$pb.TagNumber(2)
-  $4.Money ensureAmount() => $_ensure(1);
+  $2.Money ensureAmount() => $_ensure(1);
 
   /// The shop's receipt or transaction reference; unique per order.
   @$pb.TagNumber(3)
@@ -6168,9 +7527,9 @@ class OrderEvent extends $pb.GeneratedMessage {
     OrderEventType? type,
     $core.int? thresholdPercent,
     $core.int? paidPercent,
-    $4.Money? amountPaid,
-    $4.Money? balance,
-    $4.Money? paymentAmount,
+    $2.Money? amountPaid,
+    $2.Money? balance,
+    $2.Money? paymentAmount,
     $0.Timestamp? createdAt,
     OrderEventDelivery? delivery,
   }) {
@@ -6211,12 +7570,12 @@ class OrderEvent extends $pb.GeneratedMessage {
         enumValues: OrderEventType.values)
     ..aI(6, _omitFieldNames ? '' : 'thresholdPercent')
     ..aI(7, _omitFieldNames ? '' : 'paidPercent')
-    ..aOM<$4.Money>(8, _omitFieldNames ? '' : 'amountPaid',
-        subBuilder: $4.Money.$_createMessage)
-    ..aOM<$4.Money>(9, _omitFieldNames ? '' : 'balance',
-        subBuilder: $4.Money.$_createMessage)
-    ..aOM<$4.Money>(10, _omitFieldNames ? '' : 'paymentAmount',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(8, _omitFieldNames ? '' : 'amountPaid',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(9, _omitFieldNames ? '' : 'balance',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(10, _omitFieldNames ? '' : 'paymentAmount',
+        subBuilder: $2.Money.$_createMessage)
     ..aOM<$0.Timestamp>(11, _omitFieldNames ? '' : 'createdAt',
         subBuilder: $0.Timestamp.$_createMessage)
     ..aE<OrderEventDelivery>(12, _omitFieldNames ? '' : 'delivery',
@@ -6309,38 +7668,38 @@ class OrderEvent extends $pb.GeneratedMessage {
   void clearPaidPercent() => $_clearField(7);
 
   @$pb.TagNumber(8)
-  $4.Money get amountPaid => $_getN(7);
+  $2.Money get amountPaid => $_getN(7);
   @$pb.TagNumber(8)
-  set amountPaid($4.Money value) => $_setField(8, value);
+  set amountPaid($2.Money value) => $_setField(8, value);
   @$pb.TagNumber(8)
   $core.bool hasAmountPaid() => $_has(7);
   @$pb.TagNumber(8)
   void clearAmountPaid() => $_clearField(8);
   @$pb.TagNumber(8)
-  $4.Money ensureAmountPaid() => $_ensure(7);
+  $2.Money ensureAmountPaid() => $_ensure(7);
 
   @$pb.TagNumber(9)
-  $4.Money get balance => $_getN(8);
+  $2.Money get balance => $_getN(8);
   @$pb.TagNumber(9)
-  set balance($4.Money value) => $_setField(9, value);
+  set balance($2.Money value) => $_setField(9, value);
   @$pb.TagNumber(9)
   $core.bool hasBalance() => $_has(8);
   @$pb.TagNumber(9)
   void clearBalance() => $_clearField(9);
   @$pb.TagNumber(9)
-  $4.Money ensureBalance() => $_ensure(8);
+  $2.Money ensureBalance() => $_ensure(8);
 
   /// The instalment that caused the event, for payment events.
   @$pb.TagNumber(10)
-  $4.Money get paymentAmount => $_getN(9);
+  $2.Money get paymentAmount => $_getN(9);
   @$pb.TagNumber(10)
-  set paymentAmount($4.Money value) => $_setField(10, value);
+  set paymentAmount($2.Money value) => $_setField(10, value);
   @$pb.TagNumber(10)
   $core.bool hasPaymentAmount() => $_has(9);
   @$pb.TagNumber(10)
   void clearPaymentAmount() => $_clearField(10);
   @$pb.TagNumber(10)
-  $4.Money ensurePaymentAmount() => $_ensure(9);
+  $2.Money ensurePaymentAmount() => $_ensure(9);
 
   @$pb.TagNumber(11)
   $0.Timestamp get createdAt => $_getN(10);
@@ -6368,7 +7727,7 @@ class ListOrderEventsRequest extends $pb.GeneratedMessage {
   factory ListOrderEventsRequest({
     $core.String? shopId,
     $core.String? orderId,
-    $3.SearchRequest? search,
+    $4.SearchRequest? search,
   }) {
     final result = ListOrderEventsRequest._();
     if (shopId != null) result.shopId = shopId;
@@ -6392,8 +7751,8 @@ class ListOrderEventsRequest extends $pb.GeneratedMessage {
       createEmptyInstance: ListOrderEventsRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'shopId')
     ..aOS(2, _omitFieldNames ? '' : 'orderId')
-    ..aOM<$3.SearchRequest>(3, _omitFieldNames ? '' : 'search',
-        subBuilder: $3.SearchRequest.$_createMessage)
+    ..aOM<$4.SearchRequest>(3, _omitFieldNames ? '' : 'search',
+        subBuilder: $4.SearchRequest.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -6441,15 +7800,15 @@ class ListOrderEventsRequest extends $pb.GeneratedMessage {
 
   /// Page size and cursor.
   @$pb.TagNumber(3)
-  $3.SearchRequest get search => $_getN(2);
+  $4.SearchRequest get search => $_getN(2);
   @$pb.TagNumber(3)
-  set search($3.SearchRequest value) => $_setField(3, value);
+  set search($4.SearchRequest value) => $_setField(3, value);
   @$pb.TagNumber(3)
   $core.bool hasSearch() => $_has(2);
   @$pb.TagNumber(3)
   void clearSearch() => $_clearField(3);
   @$pb.TagNumber(3)
-  $3.SearchRequest ensureSearch() => $_ensure(2);
+  $4.SearchRequest ensureSearch() => $_ensure(2);
 }
 
 class ListOrderEventsResponse extends $pb.GeneratedMessage {
@@ -6821,8 +8180,8 @@ class LedgerPosting extends $pb.GeneratedMessage {
     $core.String? shopId,
     $core.String? date,
     $core.String? transactionId,
-    $4.Money? sales,
-    $4.Money? refunds,
+    $2.Money? sales,
+    $2.Money? refunds,
     $core.int? orders,
     $core.bool? skipped,
     $core.String? error,
@@ -6855,10 +8214,10 @@ class LedgerPosting extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'shopId')
     ..aOS(2, _omitFieldNames ? '' : 'date')
     ..aOS(3, _omitFieldNames ? '' : 'transactionId')
-    ..aOM<$4.Money>(4, _omitFieldNames ? '' : 'sales',
-        subBuilder: $4.Money.$_createMessage)
-    ..aOM<$4.Money>(5, _omitFieldNames ? '' : 'refunds',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(4, _omitFieldNames ? '' : 'sales',
+        subBuilder: $2.Money.$_createMessage)
+    ..aOM<$2.Money>(5, _omitFieldNames ? '' : 'refunds',
+        subBuilder: $2.Money.$_createMessage)
     ..aI(6, _omitFieldNames ? '' : 'orders')
     ..aOB(7, _omitFieldNames ? '' : 'skipped')
     ..aOS(8, _omitFieldNames ? '' : 'error')
@@ -6914,26 +8273,26 @@ class LedgerPosting extends $pb.GeneratedMessage {
   void clearTransactionId() => $_clearField(3);
 
   @$pb.TagNumber(4)
-  $4.Money get sales => $_getN(3);
+  $2.Money get sales => $_getN(3);
   @$pb.TagNumber(4)
-  set sales($4.Money value) => $_setField(4, value);
+  set sales($2.Money value) => $_setField(4, value);
   @$pb.TagNumber(4)
   $core.bool hasSales() => $_has(3);
   @$pb.TagNumber(4)
   void clearSales() => $_clearField(4);
   @$pb.TagNumber(4)
-  $4.Money ensureSales() => $_ensure(3);
+  $2.Money ensureSales() => $_ensure(3);
 
   @$pb.TagNumber(5)
-  $4.Money get refunds => $_getN(4);
+  $2.Money get refunds => $_getN(4);
   @$pb.TagNumber(5)
-  set refunds($4.Money value) => $_setField(5, value);
+  set refunds($2.Money value) => $_setField(5, value);
   @$pb.TagNumber(5)
   $core.bool hasRefunds() => $_has(4);
   @$pb.TagNumber(5)
   void clearRefunds() => $_clearField(5);
   @$pb.TagNumber(5)
-  $4.Money ensureRefunds() => $_ensure(4);
+  $2.Money ensureRefunds() => $_ensure(4);
 
   @$pb.TagNumber(6)
   $core.int get orders => $_getIZ(5);
@@ -7361,7 +8720,7 @@ class CreateFulfilmentResponse extends $pb.GeneratedMessage {
 class UpdateFulfilmentRequest extends $pb.GeneratedMessage {
   factory UpdateFulfilmentRequest({
     $core.String? id,
-    $2.FieldMask? updateMask,
+    $3.FieldMask? updateMask,
     FulfilmentStatus? status,
     $core.String? carrier,
     $core.String? trackingNumber,
@@ -7391,8 +8750,8 @@ class UpdateFulfilmentRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: UpdateFulfilmentRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'id')
-    ..aOM<$2.FieldMask>(2, _omitFieldNames ? '' : 'updateMask',
-        subBuilder: $2.FieldMask.$_createMessage)
+    ..aOM<$3.FieldMask>(2, _omitFieldNames ? '' : 'updateMask',
+        subBuilder: $3.FieldMask.$_createMessage)
     ..aE<FulfilmentStatus>(3, _omitFieldNames ? '' : 'status',
         enumValues: FulfilmentStatus.values)
     ..aOS(4, _omitFieldNames ? '' : 'carrier')
@@ -7435,15 +8794,15 @@ class UpdateFulfilmentRequest extends $pb.GeneratedMessage {
   void clearId() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $2.FieldMask get updateMask => $_getN(1);
+  $3.FieldMask get updateMask => $_getN(1);
   @$pb.TagNumber(2)
-  set updateMask($2.FieldMask value) => $_setField(2, value);
+  set updateMask($3.FieldMask value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasUpdateMask() => $_has(1);
   @$pb.TagNumber(2)
   void clearUpdateMask() => $_clearField(2);
   @$pb.TagNumber(2)
-  $2.FieldMask ensureUpdateMask() => $_ensure(1);
+  $3.FieldMask ensureUpdateMask() => $_ensure(1);
 
   @$pb.TagNumber(3)
   FulfilmentStatus get status => $_getN(2);
@@ -7948,7 +9307,7 @@ class PriceListEntry extends $pb.GeneratedMessage {
     $core.String? id,
     $core.String? priceListId,
     $core.String? productVariantId,
-    $4.Money? unitPrice,
+    $2.Money? unitPrice,
     $core.int? minQuantity,
     $core.int? maxQuantity,
   }) {
@@ -7978,8 +9337,8 @@ class PriceListEntry extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'priceListId')
     ..aOS(3, _omitFieldNames ? '' : 'productVariantId')
-    ..aOM<$4.Money>(4, _omitFieldNames ? '' : 'unitPrice',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(4, _omitFieldNames ? '' : 'unitPrice',
+        subBuilder: $2.Money.$_createMessage)
     ..aI(5, _omitFieldNames ? '' : 'minQuantity')
     ..aI(6, _omitFieldNames ? '' : 'maxQuantity')
     ..hasRequiredFields = false;
@@ -8034,15 +9393,15 @@ class PriceListEntry extends $pb.GeneratedMessage {
   void clearProductVariantId() => $_clearField(3);
 
   @$pb.TagNumber(4)
-  $4.Money get unitPrice => $_getN(3);
+  $2.Money get unitPrice => $_getN(3);
   @$pb.TagNumber(4)
-  set unitPrice($4.Money value) => $_setField(4, value);
+  set unitPrice($2.Money value) => $_setField(4, value);
   @$pb.TagNumber(4)
   $core.bool hasUnitPrice() => $_has(3);
   @$pb.TagNumber(4)
   void clearUnitPrice() => $_clearField(4);
   @$pb.TagNumber(4)
-  $4.Money ensureUnitPrice() => $_ensure(3);
+  $2.Money ensureUnitPrice() => $_ensure(3);
 
   @$pb.TagNumber(5)
   $core.int get minQuantity => $_getIZ(4);
@@ -8197,7 +9556,7 @@ class CustomerPriceOverride extends $pb.GeneratedMessage {
     $core.String? id,
     $core.String? customerId,
     $core.String? productVariantId,
-    $4.Money? unitPrice,
+    $2.Money? unitPrice,
     $0.Timestamp? validFrom,
     $0.Timestamp? validUntil,
     $core.String? approvedBy,
@@ -8233,8 +9592,8 @@ class CustomerPriceOverride extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'customerId')
     ..aOS(3, _omitFieldNames ? '' : 'productVariantId')
-    ..aOM<$4.Money>(4, _omitFieldNames ? '' : 'unitPrice',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(4, _omitFieldNames ? '' : 'unitPrice',
+        subBuilder: $2.Money.$_createMessage)
     ..aOM<$0.Timestamp>(5, _omitFieldNames ? '' : 'validFrom',
         subBuilder: $0.Timestamp.$_createMessage)
     ..aOM<$0.Timestamp>(6, _omitFieldNames ? '' : 'validUntil',
@@ -8298,15 +9657,15 @@ class CustomerPriceOverride extends $pb.GeneratedMessage {
   void clearProductVariantId() => $_clearField(3);
 
   @$pb.TagNumber(4)
-  $4.Money get unitPrice => $_getN(3);
+  $2.Money get unitPrice => $_getN(3);
   @$pb.TagNumber(4)
-  set unitPrice($4.Money value) => $_setField(4, value);
+  set unitPrice($2.Money value) => $_setField(4, value);
   @$pb.TagNumber(4)
   $core.bool hasUnitPrice() => $_has(3);
   @$pb.TagNumber(4)
   void clearUnitPrice() => $_clearField(4);
   @$pb.TagNumber(4)
-  $4.Money ensureUnitPrice() => $_ensure(3);
+  $2.Money ensureUnitPrice() => $_ensure(3);
 
   @$pb.TagNumber(5)
   $0.Timestamp get validFrom => $_getN(4);
@@ -8610,13 +9969,13 @@ class DiscountRule extends $pb.GeneratedMessage {
 class ResolvedPrice extends $pb.GeneratedMessage {
   factory ResolvedPrice({
     $core.String? variantId,
-    $4.Money? unitPrice,
+    $2.Money? unitPrice,
     PriceSource? priceSource,
     $core.String? priceListId,
     $core.String? overrideId,
-    $4.Money? discountAmount,
+    $2.Money? discountAmount,
     $core.String? discountRuleId,
-    $4.Money? preDiscountPrice,
+    $2.Money? preDiscountPrice,
   }) {
     final result = ResolvedPrice._();
     if (variantId != null) result.variantId = variantId;
@@ -8644,17 +10003,17 @@ class ResolvedPrice extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: ResolvedPrice.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'variantId')
-    ..aOM<$4.Money>(2, _omitFieldNames ? '' : 'unitPrice',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(2, _omitFieldNames ? '' : 'unitPrice',
+        subBuilder: $2.Money.$_createMessage)
     ..aE<PriceSource>(3, _omitFieldNames ? '' : 'priceSource',
         enumValues: PriceSource.values)
     ..aOS(4, _omitFieldNames ? '' : 'priceListId')
     ..aOS(5, _omitFieldNames ? '' : 'overrideId')
-    ..aOM<$4.Money>(6, _omitFieldNames ? '' : 'discountAmount',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(6, _omitFieldNames ? '' : 'discountAmount',
+        subBuilder: $2.Money.$_createMessage)
     ..aOS(7, _omitFieldNames ? '' : 'discountRuleId')
-    ..aOM<$4.Money>(8, _omitFieldNames ? '' : 'preDiscountPrice',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(8, _omitFieldNames ? '' : 'preDiscountPrice',
+        subBuilder: $2.Money.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -8689,15 +10048,15 @@ class ResolvedPrice extends $pb.GeneratedMessage {
   void clearVariantId() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $4.Money get unitPrice => $_getN(1);
+  $2.Money get unitPrice => $_getN(1);
   @$pb.TagNumber(2)
-  set unitPrice($4.Money value) => $_setField(2, value);
+  set unitPrice($2.Money value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasUnitPrice() => $_has(1);
   @$pb.TagNumber(2)
   void clearUnitPrice() => $_clearField(2);
   @$pb.TagNumber(2)
-  $4.Money ensureUnitPrice() => $_ensure(1);
+  $2.Money ensureUnitPrice() => $_ensure(1);
 
   @$pb.TagNumber(3)
   PriceSource get priceSource => $_getN(2);
@@ -8727,15 +10086,15 @@ class ResolvedPrice extends $pb.GeneratedMessage {
   void clearOverrideId() => $_clearField(5);
 
   @$pb.TagNumber(6)
-  $4.Money get discountAmount => $_getN(5);
+  $2.Money get discountAmount => $_getN(5);
   @$pb.TagNumber(6)
-  set discountAmount($4.Money value) => $_setField(6, value);
+  set discountAmount($2.Money value) => $_setField(6, value);
   @$pb.TagNumber(6)
   $core.bool hasDiscountAmount() => $_has(5);
   @$pb.TagNumber(6)
   void clearDiscountAmount() => $_clearField(6);
   @$pb.TagNumber(6)
-  $4.Money ensureDiscountAmount() => $_ensure(5);
+  $2.Money ensureDiscountAmount() => $_ensure(5);
 
   @$pb.TagNumber(7)
   $core.String get discountRuleId => $_getSZ(6);
@@ -8747,15 +10106,15 @@ class ResolvedPrice extends $pb.GeneratedMessage {
   void clearDiscountRuleId() => $_clearField(7);
 
   @$pb.TagNumber(8)
-  $4.Money get preDiscountPrice => $_getN(7);
+  $2.Money get preDiscountPrice => $_getN(7);
   @$pb.TagNumber(8)
-  set preDiscountPrice($4.Money value) => $_setField(8, value);
+  set preDiscountPrice($2.Money value) => $_setField(8, value);
   @$pb.TagNumber(8)
   $core.bool hasPreDiscountPrice() => $_has(7);
   @$pb.TagNumber(8)
   void clearPreDiscountPrice() => $_clearField(8);
   @$pb.TagNumber(8)
-  $4.Money ensurePreDiscountPrice() => $_ensure(7);
+  $2.Money ensurePreDiscountPrice() => $_ensure(7);
 }
 
 class PriceListSaveRequest extends $pb.GeneratedMessage {
@@ -9092,7 +10451,7 @@ class PriceListGetResponse extends $pb.GeneratedMessage {
 class PriceListSearchRequest extends $pb.GeneratedMessage {
   factory PriceListSearchRequest({
     $core.String? shopId,
-    $3.SearchRequest? search,
+    $4.SearchRequest? search,
   }) {
     final result = PriceListSearchRequest._();
     if (shopId != null) result.shopId = shopId;
@@ -9114,8 +10473,8 @@ class PriceListSearchRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: PriceListSearchRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'shopId')
-    ..aOM<$3.SearchRequest>(2, _omitFieldNames ? '' : 'search',
-        subBuilder: $3.SearchRequest.$_createMessage)
+    ..aOM<$4.SearchRequest>(2, _omitFieldNames ? '' : 'search',
+        subBuilder: $4.SearchRequest.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -9152,15 +10511,15 @@ class PriceListSearchRequest extends $pb.GeneratedMessage {
   void clearShopId() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $3.SearchRequest get search => $_getN(1);
+  $4.SearchRequest get search => $_getN(1);
   @$pb.TagNumber(2)
-  set search($3.SearchRequest value) => $_setField(2, value);
+  set search($4.SearchRequest value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasSearch() => $_has(1);
   @$pb.TagNumber(2)
   void clearSearch() => $_clearField(2);
   @$pb.TagNumber(2)
-  $3.SearchRequest ensureSearch() => $_ensure(1);
+  $4.SearchRequest ensureSearch() => $_ensure(1);
 }
 
 class PriceListSearchResponse extends $pb.GeneratedMessage {
@@ -9561,7 +10920,7 @@ class CustomerPriceListAssignmentSearchRequest extends $pb.GeneratedMessage {
   factory CustomerPriceListAssignmentSearchRequest({
     $core.String? customerId,
     $core.String? priceListId,
-    $3.SearchRequest? search,
+    $4.SearchRequest? search,
   }) {
     final result = CustomerPriceListAssignmentSearchRequest._();
     if (customerId != null) result.customerId = customerId;
@@ -9588,8 +10947,8 @@ class CustomerPriceListAssignmentSearchRequest extends $pb.GeneratedMessage {
           CustomerPriceListAssignmentSearchRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'customerId')
     ..aOS(2, _omitFieldNames ? '' : 'priceListId')
-    ..aOM<$3.SearchRequest>(3, _omitFieldNames ? '' : 'search',
-        subBuilder: $3.SearchRequest.$_createMessage)
+    ..aOM<$4.SearchRequest>(3, _omitFieldNames ? '' : 'search',
+        subBuilder: $4.SearchRequest.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -9640,15 +10999,15 @@ class CustomerPriceListAssignmentSearchRequest extends $pb.GeneratedMessage {
   void clearPriceListId() => $_clearField(2);
 
   @$pb.TagNumber(3)
-  $3.SearchRequest get search => $_getN(2);
+  $4.SearchRequest get search => $_getN(2);
   @$pb.TagNumber(3)
-  set search($3.SearchRequest value) => $_setField(3, value);
+  set search($4.SearchRequest value) => $_setField(3, value);
   @$pb.TagNumber(3)
   $core.bool hasSearch() => $_has(2);
   @$pb.TagNumber(3)
   void clearSearch() => $_clearField(3);
   @$pb.TagNumber(3)
-  $3.SearchRequest ensureSearch() => $_ensure(2);
+  $4.SearchRequest ensureSearch() => $_ensure(2);
 }
 
 class CustomerPriceListAssignmentSearchResponse extends $pb.GeneratedMessage {
@@ -9743,7 +11102,7 @@ class CustomerPriceOverrideSaveRequest extends $pb.GeneratedMessage {
     $core.String? id,
     $core.String? customerId,
     $core.String? productVariantId,
-    $4.Money? unitPrice,
+    $2.Money? unitPrice,
     $0.Timestamp? validFrom,
     $0.Timestamp? validUntil,
     $core.String? approvedBy,
@@ -9778,8 +11137,8 @@ class CustomerPriceOverrideSaveRequest extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'customerId')
     ..aOS(3, _omitFieldNames ? '' : 'productVariantId')
-    ..aOM<$4.Money>(4, _omitFieldNames ? '' : 'unitPrice',
-        subBuilder: $4.Money.$_createMessage)
+    ..aOM<$2.Money>(4, _omitFieldNames ? '' : 'unitPrice',
+        subBuilder: $2.Money.$_createMessage)
     ..aOM<$0.Timestamp>(5, _omitFieldNames ? '' : 'validFrom',
         subBuilder: $0.Timestamp.$_createMessage)
     ..aOM<$0.Timestamp>(6, _omitFieldNames ? '' : 'validUntil',
@@ -9846,15 +11205,15 @@ class CustomerPriceOverrideSaveRequest extends $pb.GeneratedMessage {
   void clearProductVariantId() => $_clearField(3);
 
   @$pb.TagNumber(4)
-  $4.Money get unitPrice => $_getN(3);
+  $2.Money get unitPrice => $_getN(3);
   @$pb.TagNumber(4)
-  set unitPrice($4.Money value) => $_setField(4, value);
+  set unitPrice($2.Money value) => $_setField(4, value);
   @$pb.TagNumber(4)
   $core.bool hasUnitPrice() => $_has(3);
   @$pb.TagNumber(4)
   void clearUnitPrice() => $_clearField(4);
   @$pb.TagNumber(4)
-  $4.Money ensureUnitPrice() => $_ensure(3);
+  $2.Money ensureUnitPrice() => $_ensure(3);
 
   @$pb.TagNumber(5)
   $0.Timestamp get validFrom => $_getN(4);
@@ -9968,7 +11327,7 @@ class CustomerPriceOverrideSearchRequest extends $pb.GeneratedMessage {
   factory CustomerPriceOverrideSearchRequest({
     $core.String? customerId,
     $core.String? productVariantId,
-    $3.SearchRequest? search,
+    $4.SearchRequest? search,
   }) {
     final result = CustomerPriceOverrideSearchRequest._();
     if (customerId != null) result.customerId = customerId;
@@ -9993,8 +11352,8 @@ class CustomerPriceOverrideSearchRequest extends $pb.GeneratedMessage {
       createEmptyInstance: CustomerPriceOverrideSearchRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'customerId')
     ..aOS(2, _omitFieldNames ? '' : 'productVariantId')
-    ..aOM<$3.SearchRequest>(3, _omitFieldNames ? '' : 'search',
-        subBuilder: $3.SearchRequest.$_createMessage)
+    ..aOM<$4.SearchRequest>(3, _omitFieldNames ? '' : 'search',
+        subBuilder: $4.SearchRequest.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -10044,15 +11403,15 @@ class CustomerPriceOverrideSearchRequest extends $pb.GeneratedMessage {
   void clearProductVariantId() => $_clearField(2);
 
   @$pb.TagNumber(3)
-  $3.SearchRequest get search => $_getN(2);
+  $4.SearchRequest get search => $_getN(2);
   @$pb.TagNumber(3)
-  set search($3.SearchRequest value) => $_setField(3, value);
+  set search($4.SearchRequest value) => $_setField(3, value);
   @$pb.TagNumber(3)
   $core.bool hasSearch() => $_has(2);
   @$pb.TagNumber(3)
   void clearSearch() => $_clearField(3);
   @$pb.TagNumber(3)
-  $3.SearchRequest ensureSearch() => $_ensure(2);
+  $4.SearchRequest ensureSearch() => $_ensure(2);
 }
 
 class CustomerPriceOverrideSearchResponse extends $pb.GeneratedMessage {
@@ -10153,7 +11512,7 @@ class DiscountRuleSaveRequest extends $pb.GeneratedMessage {
     $0.Timestamp? validFrom,
     $0.Timestamp? validUntil,
     DiscountRuleStatus? status,
-    $2.FieldMask? updateMask,
+    $3.FieldMask? updateMask,
   }) {
     final result = DiscountRuleSaveRequest._();
     if (id != null) result.id = id;
@@ -10204,8 +11563,8 @@ class DiscountRuleSaveRequest extends $pb.GeneratedMessage {
         subBuilder: $0.Timestamp.$_createMessage)
     ..aE<DiscountRuleStatus>(12, _omitFieldNames ? '' : 'status',
         enumValues: DiscountRuleStatus.values)
-    ..aOM<$2.FieldMask>(13, _omitFieldNames ? '' : 'updateMask',
-        subBuilder: $2.FieldMask.$_createMessage)
+    ..aOM<$3.FieldMask>(13, _omitFieldNames ? '' : 'updateMask',
+        subBuilder: $3.FieldMask.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -10351,15 +11710,15 @@ class DiscountRuleSaveRequest extends $pb.GeneratedMessage {
   /// value are applied. Listing "requires_approval" with it false waives the
   /// approval requirement, which needs discount_approve on the shop.
   @$pb.TagNumber(13)
-  $2.FieldMask get updateMask => $_getN(12);
+  $3.FieldMask get updateMask => $_getN(12);
   @$pb.TagNumber(13)
-  set updateMask($2.FieldMask value) => $_setField(13, value);
+  set updateMask($3.FieldMask value) => $_setField(13, value);
   @$pb.TagNumber(13)
   $core.bool hasUpdateMask() => $_has(12);
   @$pb.TagNumber(13)
   void clearUpdateMask() => $_clearField(13);
   @$pb.TagNumber(13)
-  $2.FieldMask ensureUpdateMask() => $_ensure(12);
+  $3.FieldMask ensureUpdateMask() => $_ensure(12);
 }
 
 class DiscountRuleSaveResponse extends $pb.GeneratedMessage {
@@ -10428,7 +11787,7 @@ class DiscountRuleSaveResponse extends $pb.GeneratedMessage {
 class DiscountRuleSearchRequest extends $pb.GeneratedMessage {
   factory DiscountRuleSearchRequest({
     $core.String? shopId,
-    $3.SearchRequest? search,
+    $4.SearchRequest? search,
   }) {
     final result = DiscountRuleSearchRequest._();
     if (shopId != null) result.shopId = shopId;
@@ -10450,8 +11809,8 @@ class DiscountRuleSearchRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'commerce.v1'),
       createEmptyInstance: DiscountRuleSearchRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'shopId')
-    ..aOM<$3.SearchRequest>(2, _omitFieldNames ? '' : 'search',
-        subBuilder: $3.SearchRequest.$_createMessage)
+    ..aOM<$4.SearchRequest>(2, _omitFieldNames ? '' : 'search',
+        subBuilder: $4.SearchRequest.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -10490,15 +11849,15 @@ class DiscountRuleSearchRequest extends $pb.GeneratedMessage {
   void clearShopId() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $3.SearchRequest get search => $_getN(1);
+  $4.SearchRequest get search => $_getN(1);
   @$pb.TagNumber(2)
-  set search($3.SearchRequest value) => $_setField(2, value);
+  set search($4.SearchRequest value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasSearch() => $_has(1);
   @$pb.TagNumber(2)
   void clearSearch() => $_clearField(2);
   @$pb.TagNumber(2)
-  $3.SearchRequest ensureSearch() => $_ensure(1);
+  $4.SearchRequest ensureSearch() => $_ensure(1);
 }
 
 class DiscountRuleSearchResponse extends $pb.GeneratedMessage {
@@ -10978,6 +12337,13 @@ class CommerceServiceApi {
           $pb.ClientContext? ctx, CreateOrderRequest request) =>
       _client.invoke<CreateOrderResponse>(ctx, 'CommerceService', 'CreateOrder',
           request, CreateOrderResponse());
+
+  /// Previews the layaway plan an order of these lines would get, under the
+  /// shop's offer and the seller's billing layaway policy. Creates nothing.
+  $async.Future<QuoteOrderLayawayResponse> quoteOrderLayaway(
+          $pb.ClientContext? ctx, QuoteOrderLayawayRequest request) =>
+      _client.invoke<QuoteOrderLayawayResponse>(ctx, 'CommerceService',
+          'QuoteOrderLayaway', request, QuoteOrderLayawayResponse());
 
   /// Retrieves an order by ID.
   $async.Future<GetOrderResponse> getOrder(

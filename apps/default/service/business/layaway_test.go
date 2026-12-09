@@ -17,6 +17,7 @@ package business_test
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -1133,5 +1134,136 @@ func (bts *BusinessTestSuite) TestLayaway_CancelOfAnAlreadyEndedPlan() {
 		require.Equal(t, commercev1.OrderStatus_ORDER_STATUS_CANCELLED, cancelled.GetStatus())
 		require.Equal(t, commercev1.LayawayStatus_LAYAWAY_STATUS_FORFEITED, cancelled.GetLayaway().GetStatus())
 		require.Equal(t, layawayDeposit, moneyOf(cancelled.GetRefunds()[0].GetAmount()))
+	})
+}
+
+// A guest previews a plan, places it, then manages it from their order
+// page: the session ref they came back with opens it, pays the next
+// instalment and cancels it; nothing else does.
+func (bts *BusinessTestSuite) TestLayaway_StorefrontBuyerQuotesPaysAndCancels() {
+	t := bts.T()
+
+	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
+		ctx, svc := bts.CreateService(t, dep)
+		ctx = bts.sellerCtx(ctx)
+		biz := bts.getBusiness(ctx, svc)
+		shop := bts.publicShop(ctx, biz)
+		bts.setShopPolicy(ctx, biz, shop.GetId(), layawayPolicy())
+		_, variant := bts.createTestProductWithVariant(ctx, biz, shop.GetId())
+		front := bts.storefront(ctx, svc, biz, &fakeBuyers{})
+		visitor := context.Background()
+
+		// The quote needs no identity and creates nothing.
+		quote, err := front.QuoteLayaway(visitor, shop.GetSlug(), business.StorefrontQuote{
+			Quantities:       map[string]int64{variant.GetId(): layawayQty},
+			LayawayFrequency: "weekly", LayawayInstalments: "4",
+		})
+		require.NoError(t, err)
+		require.True(t, quote.GetAvailable(), quote.GetReason())
+		require.Len(t, quote.GetPlan().GetSchedule(), 4)
+		require.Equal(t, layawayDeposit, moneyOf(quote.GetPlan().GetDeposit()))
+		require.Equal(t, 0, biz.billing.callCount("CreateInvoice"))
+
+		defaultPlan, err := front.QuoteLayaway(visitor, shop.GetSlug(), business.StorefrontQuote{
+			Quantities: map[string]int64{variant.GetId(): 1},
+		})
+		require.NoError(t, err)
+		require.True(t, defaultPlan.GetAvailable(), "no choice quotes the shop's default plan")
+
+		for name, bad := range map[string]business.StorefrontQuote{
+			"no items":      {Quantities: map[string]int64{}},
+			"bad quantity":  {Quantities: map[string]int64{variant.GetId(): 500}},
+			"bad frequency": {Quantities: map[string]int64{variant.GetId(): 1}, LayawayFrequency: "daily"},
+			"unknown item":  {Quantities: map[string]int64{"nosuchvariant": 1}},
+			"bad deposit":   {Quantities: map[string]int64{variant.GetId(): 1}, Deposit: "abc"},
+			"half the pair": {Quantities: map[string]int64{variant.GetId(): 1}, LayawayInstalments: "4"},
+		} {
+			_, err = front.QuoteLayaway(visitor, shop.GetSlug(), bad)
+			require.Error(t, err, name)
+			require.NotEmpty(t, shopperMessage(t, err).Message, name)
+		}
+		_, err = front.QuoteLayaway(visitor, "no-such-shop", business.StorefrontQuote{
+			Quantities: map[string]int64{variant.GetId(): 1},
+		})
+		require.Equal(t, connect.CodeNotFound, connect.CodeOf(err))
+
+		// The guest places the plan and pays the deposit.
+		order := guestOrder(variant.GetId(), "planner@x.io", "198.51.100.20", layawayQty)
+		order.LayawayFrequency, order.LayawayInstalments = "weekly", "4"
+		_, err = front.Checkout(visitor, shop.GetSlug(), order)
+		require.NoError(t, err)
+		page, err := biz.orderBiz.ListOrders(
+			ctx,
+			&commercev1.ListOrdersRequest{ShopId: shop.GetId(), LayawayOnly: true},
+		)
+		require.NoError(t, err)
+		require.Len(t, page.Orders, 1)
+		placed := page.Orders[0]
+		depositRef := placed.GetPaymentSessionRef()
+		biz.checkout.setAmount(depositRef, nanosMoney(layawayDeposit))
+		biz.checkout.complete(depositRef, "pay-deposit")
+
+		// The ref opens the order, settling the payment it came back from.
+		mine, err := front.BuyerOrder(visitor, shop.GetSlug(), placed.GetId(), depositRef)
+		require.NoError(t, err)
+		require.Equal(t, commercev1.LayawayStatus_LAYAWAY_STATUS_ACTIVE, mine.GetLayaway().GetStatus())
+		require.Equal(t, layawayDeposit, moneyOf(mine.GetLayaway().GetPaid()))
+
+		// Anything else looks like no order at all.
+		other := bts.publicShop(ctx, biz)
+		for name, try := range map[string][3]string{
+			"made-up ref":  {shop.GetSlug(), placed.GetId(), "not-a-session-ref"},
+			"other shop":   {other.GetSlug(), placed.GetId(), depositRef},
+			"malformed id": {shop.GetSlug(), "../etc", depositRef},
+		} {
+			_, err = front.BuyerOrder(visitor, try[0], try[1], try[2])
+			require.Equal(t, connect.CodeNotFound, connect.CodeOf(err), name)
+		}
+
+		// Paying the next instalment opens a session for it.
+		target, err := front.PayNextInstalment(visitor, shop.GetSlug(), placed.GetId(), depositRef, "198.51.100.20")
+		require.NoError(t, err)
+		require.True(t, strings.HasPrefix(target, "https://pay.example/c/"), target)
+		latest := bts.storedOrder(ctx, svc, placed.GetId())
+		nextRef := latest.PaymentSessionRef
+		require.NotEqual(t, depositRef, nextRef)
+		require.Equal(t, layawayEntry, moneyOf(biz.checkout.requests[nextRef].GetAmount()), "the next instalment")
+		require.Equal(t, "https://api.example/commerce/shop/"+shop.GetSlug(),
+			biz.checkout.requests[nextRef].GetReturnUrl())
+
+		// The buyer cancels: the deposit is paid back.
+		cancelled, err := front.CancelLayaway(visitor, shop.GetSlug(), placed.GetId(), nextRef, "198.51.100.20")
+		require.NoError(t, err)
+		require.Equal(t, commercev1.LayawayStatus_LAYAWAY_STATUS_CANCELLED, cancelled.GetLayaway().GetStatus())
+		require.Equal(t, billingv1.LayawayCancelInitiator_LAYAWAY_CANCEL_INITIATOR_CUSTOMER,
+			biz.billing.cancelInitiators[len(biz.billing.cancelInitiators)-1])
+		require.Len(t, cancelled.GetRefunds(), 1)
+
+		// An ended plan takes no more payments or cancels.
+		_, err = front.PayNextInstalment(visitor, shop.GetSlug(), placed.GetId(), nextRef, "198.51.100.20")
+		require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
+		_, err = front.CancelLayaway(visitor, shop.GetSlug(), placed.GetId(), nextRef, "198.51.100.20")
+		require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
+
+		// A shop that keeps cancelling to itself: the buyer is told so.
+		biz.billing.setPolicy(billingv1.LayawayPolicy_builder{
+			Enabled: proto.Bool(true), MinDepositPercent: proto.Int32(20), MaxInstalments: proto.Int32(12),
+			CustomerCancel: proto.Bool(false), GraceDays: proto.Int32(fakeGrace),
+		}.Build())
+		locked := guestOrder(variant.GetId(), "locked@x.io", "198.51.100.21", 1)
+		locked.LayawayFrequency, locked.LayawayInstalments = "weekly", "2"
+		_, err = front.Checkout(visitor, shop.GetSlug(), locked)
+		require.NoError(t, err)
+		page, err = biz.orderBiz.ListOrders(ctx, &commercev1.ListOrdersRequest{
+			ShopId: shop.GetId(), LayawayStatuses: []commercev1.LayawayStatus{
+				commercev1.LayawayStatus_LAYAWAY_STATUS_AWAITING_DEPOSIT,
+			},
+		})
+		require.NoError(t, err)
+		require.Len(t, page.Orders, 1)
+		_, err = front.CancelLayaway(visitor, shop.GetSlug(), page.Orders[0].GetId(),
+			page.Orders[0].GetPaymentSessionRef(), "198.51.100.21")
+		require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
+		require.Contains(t, shopperMessage(t, err).Message, "contact the shop")
 	})
 }

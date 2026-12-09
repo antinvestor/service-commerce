@@ -16,12 +16,18 @@
     slug         - (required) the shop's storefront slug, as in /shop/{slug}
     apiUrl       - (required) commerce's public address (where /shop/{slug} is served)
     mediaBaseUrl - (optional) base URL product images are served from
+    theme        - (optional) "light" or "dark" to pin the colours; the
+                   default follows the visitor's preference
 
   The page carries no credentials. Buyers do not sign in; they give a name
-  and an email address or phone number, and pay on the payment page.
+  and an email address or phone number, and pay on the payment page. When
+  the shop offers layaway, buyers can choose it: the plan is quoted as they
+  choose, and after paying they land on their plan page at commerce, where
+  later instalments are paid.
 */}}
 {{ partial "shop/widget.html" (dict
   "slug"         (.Get "slug")
   "apiUrl"       (.Get "apiUrl")
   "mediaBaseUrl" (.Get "mediaBaseUrl")
+  "theme"        (.Get "theme")
 ) }}

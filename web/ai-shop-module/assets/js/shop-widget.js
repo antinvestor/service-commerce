@@ -78,7 +78,7 @@
     ]));
   }
 
-  function renderItem(item, config) {
+  function renderItem(item, config, layawayOffered) {
     var image = mediaUrl(config.mediaBaseUrl, (item.media_ids || [])[0]);
     var rows = (item.variants || []).map(function (variant) {
       var label = variant.name || "Quantity";
@@ -102,6 +102,7 @@
       image ? el("img", { class: "ai-shop-card-image", src: image, alt: item.name, loading: "lazy" }) : null,
       el("div", { class: "ai-shop-card-body" }, [
         el("h3", { class: "ai-shop-card-name", text: item.name }),
+        layawayOffered ? el("span", { class: "ai-shop-layaway-tag", text: "Layaway available" }) : null,
         item.description ? el("p", { class: "ai-shop-detail-description", text: item.description }) : null,
       ].concat(rows)),
     ]);
@@ -115,6 +116,175 @@
       ]),
       input,
     ]);
+  }
+
+  var FREQUENCY_LABELS = { weekly: "Weekly", fortnightly: "Fortnightly", monthly: "Monthly" };
+  var QUOTE_DELAY_MS = 350;
+
+  function options(select, values, label, chosen) {
+    select.replaceChildren.apply(select, values.map(function (value) {
+      return el("option", { value: value, text: label(value), selected: String(value) === String(chosen) });
+    }));
+  }
+
+  // renderSchedule lists a quoted plan's payments, the deposit first.
+  function renderSchedule(schedule) {
+    return el("ol", { class: "ai-shop-layaway-schedule" }, (schedule || []).map(function (entry) {
+      return el("li", {}, [
+        el("span", { class: "ai-shop-layaway-when",
+          text: (entry.number === 1 ? "Deposit" : "Instalment " + entry.number) + " · " + entry.due }),
+        el("span", { class: "ai-shop-layaway-amount", text: entry.amount }),
+      ]);
+    }));
+  }
+
+  // layawayChoice builds the "Pay with layaway" option of the order form.
+  // The plan is quoted by commerce as the buyer changes the items or the
+  // plan, so what is shown is what will be issued. Without a quote the
+  // form still posts; the shop's page explains anything it refuses.
+  function layawayChoice(form, uid, apiUrl, offer) {
+    var full = el("input", { type: "radio", name: "ai-shop-plan", id: uid + "-plan-full", value: "full", checked: true });
+    var layaway = el("input", { type: "radio", name: "ai-shop-plan", id: uid + "-plan-layaway", value: "layaway" });
+    var teaser = el("span", { class: "ai-shop-layaway-teaser",
+      text: "Reserve with a deposit and pay the rest in instalments." });
+    var frequency = el("select", { class: "ai-shop-form-input", id: uid + "-layaway-frequency",
+      name: "layaway_frequency", disabled: true });
+    var count = el("select", { class: "ai-shop-form-input", id: uid + "-layaway-instalments",
+      name: "layaway_instalments", disabled: true });
+    options(frequency, offer.frequencies || [], function (f) { return FREQUENCY_LABELS[f] || f; }, "");
+    options(count, offer.instalments || [], function (n) { return n + " payments"; }, "");
+    var quote = el("div", { class: "ai-shop-layaway-quote", role: "status", "aria-live": "polite" });
+    var details = el("div", { class: "ai-shop-layaway-options", hidden: true }, [
+      el("div", { class: "ai-shop-layaway-pickers" }, [
+        field(uid + "-layaway-frequency", "How often", frequency),
+        field(uid + "-layaway-instalments", "Number of payments", count, "deposit included"),
+      ]),
+      quote,
+    ]);
+    var state = { latest: null, seq: 0, timer: 0 };
+
+    function chosen() { return layaway.checked; }
+
+    function showQuote(answer) {
+      state.latest = answer;
+      if (!answer.available) {
+        teaser.textContent = answer.reason || "Layaway is not available for these items.";
+        quote.replaceChildren(el("p", { class: "ai-shop-layaway-unavailable", text: teaser.textContent }));
+        return;
+      }
+      teaser.textContent = answer.summary;
+      var lines = [
+        el("p", { class: "ai-shop-layaway-summary", text: answer.summary }),
+        el("details", { class: "ai-shop-layaway-details" }, [
+          el("summary", { text: "See the " + (answer.schedule || []).length + " payments" }),
+          renderSchedule(answer.schedule),
+        ]),
+      ];
+      if (answer.reserved_until) {
+        lines.push(el("p", { class: "ai-shop-layaway-note",
+          text: "Reserved for you until " + answer.reserved_until + ". The items are yours once the plan is paid in full." }));
+      }
+      var terms = answer.customer_can_cancel
+        ? (answer.cancellation_fee_percent
+          ? "You can cancel at any time; the shop keeps " + answer.cancellation_fee_percent + "% of what you have paid."
+          : "You can cancel at any time and get back everything you paid.")
+        : "Plans cannot be cancelled online; contact the shop.";
+      if (answer.grace_days) terms += " A missed payment has " + answer.grace_days + " days of grace.";
+      lines.push(el("p", { class: "ai-shop-layaway-note", text: terms }));
+      quote.replaceChildren.apply(quote, lines);
+    }
+
+    function refresh() {
+      clearTimeout(state.timer);
+      state.timer = setTimeout(ask, QUOTE_DELAY_MS);
+    }
+
+    function ask() {
+      var params = new URLSearchParams();
+      var items = 0;
+      Array.prototype.forEach.call(form.elements, function (input) {
+        if (!input.name || input.name.indexOf(QTY_PREFIX) !== 0 || input.value === "") return;
+        var quantity = Number(input.value);
+        if (!Number.isInteger(quantity) || quantity <= 0 || quantity > MAX_QUANTITY) return;
+        params.set(input.name, String(quantity));
+        items += quantity;
+      });
+      if (items === 0) {
+        state.latest = null;
+        teaser.textContent = "Choose items to see the plan.";
+        quote.replaceChildren(el("p", { class: "ai-shop-layaway-note", text: teaser.textContent }));
+        return;
+      }
+      if (chosen() && frequency.value && count.value) {
+        params.set("frequency", frequency.value);
+        params.set("instalments", count.value);
+      }
+      var deposit = form.elements.namedItem("deposit");
+      if (deposit && deposit.value) params.set("deposit", deposit.value);
+      var seq = ++state.seq;
+      quote.setAttribute("aria-busy", "true");
+      fetch(checkoutAction(apiUrl, offer.quote_url) + "?" + params.toString(), {
+        credentials: "omit", headers: { Accept: "application/json" },
+      })
+        .then(function (resp) {
+          return resp.json().catch(function () { return {}; }).then(function (body) {
+            if (resp.status === 429) throw new Error("Too many plan previews just now. Please try again in a minute.");
+            if (!resp.ok) throw new Error(body.error || "The plan could not be worked out just now.");
+            return body;
+          });
+        })
+        .then(function (answer) {
+          if (seq !== state.seq) return; // a newer question is on its way
+          if (answer.offer) {
+            options(frequency, answer.offer.frequencies || [], function (f) { return FREQUENCY_LABELS[f] || f; },
+              answer.frequency || frequency.value);
+            options(count, answer.offer.instalments || [], function (n) { return n + " payments"; },
+              answer.instalments || count.value);
+          }
+          showQuote(answer);
+        })
+        .catch(function (err) {
+          if (seq !== state.seq) return;
+          state.latest = null;
+          quote.replaceChildren(el("p", { class: "ai-shop-layaway-unavailable", text: err.message }));
+        })
+        .then(function () { if (seq === state.seq) quote.removeAttribute("aria-busy"); });
+    }
+
+    function toggle() {
+      details.hidden = !chosen();
+      frequency.disabled = count.disabled = !chosen();
+      if (chosen()) ask();
+    }
+
+    full.addEventListener("change", toggle);
+    layaway.addEventListener("change", toggle);
+    frequency.addEventListener("change", refresh);
+    count.addEventListener("change", refresh);
+    form.addEventListener("input", function (event) {
+      var name = event.target && event.target.name;
+      if (chosen() && name && (name.indexOf(QTY_PREFIX) === 0 || name === "deposit")) refresh();
+    });
+
+    var section = el("fieldset", { class: "ai-shop-layaway" }, [
+      el("legend", { class: "ai-shop-form-label", text: "How to pay" }),
+      el("label", { class: "ai-shop-layaway-option", for: full.id }, [
+        full, el("span", { class: "ai-shop-layaway-title", text: "Pay in full" }),
+      ]),
+      el("label", { class: "ai-shop-layaway-option", for: layaway.id }, [
+        layaway,
+        el("span", {}, [el("span", { class: "ai-shop-layaway-title", text: "Pay with layaway" }), teaser]),
+      ]),
+      details,
+    ]);
+    return {
+      node: section,
+      // problem says why the form may not be sent as chosen, or "".
+      problem: function () {
+        if (!chosen() || !state.latest) return "";
+        return state.latest.available ? "" : (state.latest.reason || "Layaway is not available for these items.");
+      },
+    };
   }
 
   function render(root, config, catalogue) {
@@ -162,11 +332,14 @@
       novalidate: true,
     }, [
       key,
-      el("div", { class: "ai-shop-grid" }, items.map(function (item) { return renderItem(item, config); })),
-      el("section", { class: "ai-shop-checkout-section" }, [
-        el("h3", { class: "ai-shop-checkout-section-title", text: "Your details" }),
-      ].concat(details, [problem, submit])),
+      el("div", { class: "ai-shop-grid" }, items.map(function (item) {
+        return renderItem(item, config, !!item.layaway);
+      })),
     ]);
+    var plan = shop.layaway ? layawayChoice(form, uid, config.apiUrl, shop.layaway) : null;
+    form.appendChild(el("section", { class: "ai-shop-checkout-section" }, [
+      el("h3", { class: "ai-shop-checkout-section-title", text: "Your details" }),
+    ].concat(details, [plan ? plan.node : null, problem, submit])));
 
     form.addEventListener("submit", function (event) {
       var chosen = 0;
@@ -181,6 +354,7 @@
       if (!valid) message = "Quantities must be whole numbers between 0 and " + MAX_QUANTITY + ".";
       else if (chosen === 0) message = "Choose at least one item.";
       else if (!form.reportValidity()) message = "Enter your name and an email address or phone number.";
+      else if (plan && plan.problem()) message = plan.problem();
       if (message) {
         event.preventDefault();
         problem.textContent = message;

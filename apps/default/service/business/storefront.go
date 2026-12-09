@@ -180,6 +180,15 @@ type StorefrontBusiness interface {
 	// Checkout places order and returns the hosted checkout page to send
 	// the buyer to. Every failure is a *StorefrontError.
 	Checkout(ctx context.Context, slug string, order StorefrontOrder) (string, error)
+	// QuoteLayaway previews the layaway plan a choice of items would get.
+	QuoteLayaway(ctx context.Context, slug string, quote StorefrontQuote) (*commercev1.QuoteOrderLayawayResponse, error)
+	// BuyerOrder opens a guest's order by one of its checkout session refs.
+	BuyerOrder(ctx context.Context, slug, orderID, sessionRef string) (*commercev1.Order, error)
+	// PayNextInstalment starts checkout for a layaway order's next
+	// instalment and returns the payment page.
+	PayNextInstalment(ctx context.Context, slug, orderID, sessionRef, visitor string) (string, error)
+	// CancelLayaway cancels a guest's layaway plan when the shop allows it.
+	CancelLayaway(ctx context.Context, slug, orderID, sessionRef, visitor string) (*commercev1.Order, error)
 }
 
 // NewStorefrontBusiness builds the public storefront. A nil buyer directory
@@ -503,8 +512,14 @@ func validateStorefrontOrder(order *StorefrontOrder) ([]*commercev1.CreateOrderL
 		return nil, invalid("this form has expired; reload the page and try again")
 	}
 
-	lines := make([]*commercev1.CreateOrderLine, 0, len(order.Quantities))
-	for variantID, quantity := range order.Quantities {
+	return storefrontLines(order.Quantities)
+}
+
+// storefrontLines are the order lines of the quantities a form asked for.
+func storefrontLines(quantities map[string]int64) ([]*commercev1.CreateOrderLine, error) {
+	invalid := func(msg string) error { return connect.NewError(connect.CodeInvalidArgument, msg) }
+	lines := make([]*commercev1.CreateOrderLine, 0, len(quantities))
+	for variantID, quantity := range quantities {
 		switch {
 		case quantity == 0:
 			continue

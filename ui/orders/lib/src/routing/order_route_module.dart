@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../screens/checkout_flow_screen.dart';
 import '../screens/fulfilment_screen.dart';
+import '../screens/layaway_plans_screen.dart';
 import '../screens/order_detail_screen.dart';
 import '../screens/order_events_screen.dart';
 import '../screens/order_list_screen.dart';
@@ -28,11 +29,15 @@ class OrderRouteModule extends RouteModule {
           path: 'checkout',
           builder: (context, state) => CheckoutFlowScreen(shopId: shopId),
         ),
-        // Declared before ':orderId' so '/orders/events' is not read as
-        // an order id.
+        // Declared before ':orderId' so '/orders/events' and
+        // '/orders/layaway' are not read as order ids.
         GoRoute(
           path: 'events',
           builder: (context, state) => OrderEventsScreen(shopId: shopId),
+        ),
+        GoRoute(
+          path: 'layaway',
+          builder: (context, state) => LayawayPlansScreen(shopId: shopId),
         ),
         GoRoute(
           path: ':orderId',
@@ -70,6 +75,7 @@ class OrderRouteModule extends RouteModule {
     '/orders': {'order_view'},
     '/orders/checkout': {'order_manage'},
     '/orders/events': {'order_view'},
+    '/orders/layaway': {'order_view'},
     '/orders/:orderId/fulfilment': {'fulfilment_view'},
   };
 

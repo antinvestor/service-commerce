@@ -23,7 +23,6 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
-	"strconv"
 	"strings"
 	"time"
 
@@ -68,6 +67,7 @@ func (cs *CommerceServer) MountStorefront(mux *http.ServeMux) {
 type StorefrontHandler struct {
 	storefront business.StorefrontBusiness
 	pages      *ratelimiter.WindowLimiter
+	quotes     *ratelimiter.WindowLimiter
 }
 
 // NewStorefrontHandler builds the storefront pages over storefront.
@@ -79,7 +79,12 @@ func NewStorefrontHandler(storefront business.StorefrontBusiness) *StorefrontHan
 		MaxPerWindow:   storefrontPagesPerMinute,
 		KeyPrefix:      "storefront-page",
 	})
-	return &StorefrontHandler{storefront: storefront, pages: pages}
+	quotes, _ := ratelimiter.NewWindowLimiter(cache.NewInMemoryCache(), &ratelimiter.WindowConfig{
+		WindowDuration: time.Minute,
+		MaxPerWindow:   storefrontQuotesPerMinute,
+		KeyPrefix:      "storefront-quote",
+	})
+	return &StorefrontHandler{storefront: storefront, pages: pages, quotes: quotes}
 }
 
 // Mount registers the storefront routes on mux.
@@ -87,6 +92,10 @@ func (h *StorefrontHandler) Mount(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+business.StorefrontPath+"{slug}", h.page)
 	mux.HandleFunc("POST "+business.StorefrontPath+"{slug}"+checkoutSuffix, h.checkout)
 	mux.HandleFunc("GET "+business.StorefrontPath+"{slug}"+catalogueSuffix, h.catalogue)
+	mux.HandleFunc("GET "+business.StorefrontPath+"{slug}"+quoteSuffix, h.quote)
+	mux.HandleFunc("GET "+business.StorefrontPath+"{slug}"+ordersSegment+"{order}", h.orderPage)
+	mux.HandleFunc("POST "+business.StorefrontPath+"{slug}"+ordersSegment+"{order}/pay", h.payNext)
+	mux.HandleFunc("POST "+business.StorefrontPath+"{slug}"+ordersSegment+"{order}/cancel", h.cancelPlan)
 }
 
 // pageAllowed reports whether r's visitor may load another page now.
@@ -134,25 +143,19 @@ func (h *StorefrontHandler) checkout(w http.ResponseWriter, r *http.Request) {
 
 		LayawayFrequency:   r.PostForm.Get("layaway_frequency"),
 		LayawayInstalments: r.PostForm.Get("layaway_instalments"),
-		Quantities:         map[string]int64{},
+		Quantities:         formQuantities(r.PostForm),
 		Visitor:            visitorAddress(r),
-	}
-	for field, values := range r.PostForm {
-		variantID, ok := strings.CutPrefix(field, storefrontQuantityField)
-		if !ok || len(values) == 0 || strings.TrimSpace(values[0]) == "" {
-			continue
-		}
-		quantity, err := strconv.ParseInt(strings.TrimSpace(values[0]), 10, 64)
-		if err != nil {
-			quantity = -1 // reported as an invalid quantity
-		}
-		order.Quantities[variantID] = quantity
 	}
 	// Echo what was typed if the page has to be shown again.
 	view := storefrontView{
 		Key: order.Key, Name: order.Name, Contact: order.Contact, Deposit: order.Deposit,
 		Quantities: order.Quantities, LayawayFrequency: order.LayawayFrequency,
 		LayawayInstalments: order.LayawayInstalments,
+	}
+
+	if r.PostForm.Get("action") == previewAction {
+		h.preview(w, r, slug, order, view)
+		return
 	}
 
 	target, err := h.storefront.Checkout(r.Context(), slug, order)
@@ -176,6 +179,37 @@ func (h *StorefrontHandler) checkout(w http.ResponseWriter, r *http.Request) {
 	// this order, never anything from the request.
 	w.Header().Set("Location", target)
 	w.WriteHeader(http.StatusSeeOther)
+}
+
+// preview shows the layaway plan the form's choice would get, without
+// placing anything, so the page works without scripts.
+func (h *StorefrontHandler) preview(
+	w http.ResponseWriter,
+	r *http.Request,
+	slug string,
+	order business.StorefrontOrder,
+	view storefrontView,
+) {
+	if !h.quoteAllowed(r) {
+		view.Error = "Too many plan previews just now. Please wait a minute and try again."
+		h.render(r.Context(), w, slug, http.StatusTooManyRequests, view)
+		return
+	}
+	// "Pay now, no layaway" previews the shop's default plan.
+	quote := business.StorefrontQuote{Quantities: order.Quantities, Deposit: order.Deposit}
+	if order.LayawayFrequency != "" {
+		quote.LayawayFrequency, quote.LayawayInstalments = order.LayawayFrequency, order.LayawayInstalments
+	}
+	resp, err := h.storefront.QuoteLayaway(r.Context(), slug, quote)
+	if err != nil {
+		failure := storefrontFailure(r.Context(), slug, err)
+		view.Error = failure.Message
+		h.render(r.Context(), w, slug, statusOf(failure.Code), view)
+		return
+	}
+	preview := quoteJSONOf(resp)
+	view.Quote = &preview
+	h.render(r.Context(), w, slug, http.StatusOK, view)
 }
 
 // storefrontFailure is the shopper-facing form of a checkout error. Only a
@@ -347,8 +381,10 @@ type storefrontView struct {
 	// Layaway offers the shop's layaway plans: the frequencies and numbers
 	// of payments a buyer may choose.
 	Layaway            bool
-	LayawayFrequencies []string
+	LayawayFrequencies []layawayOption
 	LayawayCounts      []int32
+	// Quote is the plan the form's choice gets, after "Preview my plan".
+	Quote *quoteJSON
 
 	LayawayFrequency   string
 	LayawayInstalments string
@@ -361,6 +397,13 @@ type storefrontView struct {
 	Contact    string
 	Deposit    string
 	Quantities map[string]int64
+}
+
+// layawayOption is a frequency a buyer may choose: its form value and
+// label.
+type layawayOption struct {
+	Value string
+	Label string
 }
 
 type storefrontItemView struct {
@@ -404,8 +447,9 @@ func (v *storefrontView) fill(front *business.Storefront) {
 			}
 		}
 		for _, f := range frequencies {
+			word := frequencyWord(f)
 			v.LayawayFrequencies = append(v.LayawayFrequencies,
-				strings.ToLower(strings.TrimPrefix(f.String(), "LAYAWAY_FREQUENCY_")))
+				layawayOption{Value: word, Label: strings.ToUpper(word[:1]) + word[1:]})
 		}
 		v.LayawayCounts = offer.GetInstalmentOptions()
 		if len(v.LayawayCounts) == 0 {
@@ -499,6 +543,70 @@ var cloudflareRanges = func() []netip.Prefix {
 	return prefixes
 }()
 
+// storefrontStyle is shared by the storefront and a buyer's order page:
+// light and dark, phone first.
+const storefrontStyle = `
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1b1f24;--muted:#5b6470;--line:#e3e6ea;--accent:#1f6feb;--accent-fg:#fff;--bad:#b42318;--warn:#b54708;--good:#067647;--track:#e9ecef}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f24;--fg:#e6e8eb;--muted:#9aa3ad;--line:#2c323a;--accent:#4c8dff;--accent-fg:#0b1220;--bad:#f97066;--warn:#fdb022;--good:#47cd89;--track:#2c323a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5}
+main{max-width:44rem;margin:0 auto;padding:2rem 1rem 4rem}
+a{color:var(--accent)}
+h1{font-size:1.75rem;margin:0 0 .25rem}
+h2{font-size:1.1rem;margin:0 0 .25rem}
+.lead{color:var(--muted);margin:0 0 1.5rem}
+.crumb{margin:0 0 .5rem;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.25rem;margin:0 0 1rem}
+.card p{margin:.25rem 0 .75rem;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.price,.amt{font-variant-numeric:tabular-nums;white-space:nowrap}
+.out,.muted{color:var(--muted)}
+.small{font-size:.9rem}
+label,legend{display:block;font-weight:600;margin:.75rem 0 .25rem}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:1rem 0 0;padding:.25rem 1rem 1rem}
+legend{padding:0 .35rem}
+.hint{font-weight:400;color:var(--muted);font-size:.9rem}
+input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.5rem .6rem;width:100%;min-height:2.75rem}
+input[type=number]{width:5rem;text-align:right}
+button{font:inherit;font-weight:600;color:var(--accent-fg);background:var(--accent);border:0;border-radius:8px;padding:.75rem 1.25rem;margin-top:1.25rem;width:100%;min-height:2.75rem;cursor:pointer}
+button.secondary{background:transparent;color:var(--fg);border:1px solid var(--line)}
+button.danger{background:var(--bad);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.notice,.error{border-radius:8px;padding:.75rem 1rem;margin:0 0 1rem}
+.notice{background:color-mix(in srgb,var(--good) 12%,transparent);color:var(--good)}
+.error{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.empty{color:var(--muted)}
+.plan-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.plan .items{color:var(--fg);margin:.25rem 0 .75rem}
+.pill{display:inline-block;font-size:.8rem;font-weight:600;border-radius:999px;padding:.1rem .6rem;white-space:nowrap}
+.pill-good{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.pill-warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.pill-bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.pill-muted{color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+progress{display:block;width:100%;height:.75rem;border:0;border-radius:999px;background:var(--track);overflow:hidden;appearance:none}
+progress::-webkit-progress-bar{background:var(--track);border-radius:999px}
+progress::-webkit-progress-value{background:var(--good);border-radius:999px}
+progress::-moz-progress-bar{background:var(--good);border-radius:999px}
+.plan .paid{color:var(--fg);margin:.6rem 0 0}
+.plan .balance{margin:0 0 .5rem}
+.plan .next{color:var(--fg);font-weight:600}
+.plan .next.overdue{color:var(--bad)}
+.plan .outcome{color:var(--fg)}
+.plan .reserved{color:var(--fg);font-weight:600;margin-top:.75rem}
+details{margin:.5rem 0}
+summary{cursor:pointer;font-weight:600}
+.schedule{list-style:none;margin:.5rem 0 0;padding:0}
+.schedule li{display:grid;grid-template-columns:1fr auto;gap:.15rem .75rem;padding:.55rem 0;border-top:1px solid var(--line)}
+.schedule .when{color:var(--muted);font-size:.95rem}
+.schedule .pill{grid-column:2;justify-self:end}
+@media (min-width:36rem){.schedule li{grid-template-columns:1fr auto 7rem;align-items:center}.schedule .pill{grid-column:auto}}
+.quote{border-left:4px solid var(--accent)}
+.quote .summary{color:var(--fg);font-weight:600}
+.actions .hint{margin:.5rem 0 0}
+.confirm{border-color:var(--bad)}
+`
+
 //nolint:gochecknoglobals // parsed once, immutable afterwards
 var storefrontTemplate = template.Must(template.New("storefront").Parse(`<!doctype html>
 <html lang="en">
@@ -506,31 +614,7 @@ var storefrontTemplate = template.Must(template.New("storefront").Parse(`<!docty
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Shop}}</title>
-<style>
-:root{--bg:#f6f7f9;--card:#fff;--fg:#1b1f24;--muted:#5b6470;--line:#e3e6ea;--accent:#1f6feb;--bad:#b42318;--good:#067647}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f24;--fg:#e6e8eb;--muted:#9aa3ad;--line:#2c323a;--accent:#4c8dff;--bad:#f97066;--good:#47cd89}}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5}
-main{max-width:44rem;margin:0 auto;padding:2rem 1rem 4rem}
-h1{font-size:1.75rem;margin:0 0 .25rem}
-h2{font-size:1.1rem;margin:0 0 .25rem}
-.lead{color:var(--muted);margin:0 0 1.5rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.25rem;margin:0 0 1rem}
-.card p{margin:.25rem 0 .75rem;color:var(--muted)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
-.price{font-variant-numeric:tabular-nums;white-space:nowrap}
-.out{color:var(--muted);font-size:.9rem}
-label{display:block;font-weight:600;margin:.75rem 0 .25rem}
-.hint{font-weight:400;color:var(--muted);font-size:.9rem}
-input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.5rem .6rem;width:100%}
-input[type=number]{width:5rem;text-align:right}
-button{font:inherit;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:8px;padding:.75rem 1.25rem;margin-top:1.25rem;width:100%;cursor:pointer}
-.notice,.error{border-radius:8px;padding:.75rem 1rem;margin:0 0 1rem}
-.notice{background:color-mix(in srgb,var(--good) 12%,transparent);color:var(--good)}
-.error{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
-.empty{color:var(--muted)}
-</style>
+<style>` + storefrontStyle + `</style>
 </head>
 <body>
 <main>
@@ -566,12 +650,27 @@ button{font:inherit;font-weight:600;color:#fff;background:var(--accent);border:0
 <label for="layaway_frequency">Payments</label>
 <select id="layaway_frequency" name="layaway_frequency">
 <option value="">Pay now, no layaway</option>
-{{$chosen := .LayawayFrequency}}{{range .LayawayFrequencies}}<option value="{{.}}"{{if eq . $chosen}} selected{{end}}>{{.}}</option>{{end}}
+{{$chosen := .LayawayFrequency}}{{range .LayawayFrequencies}}<option value="{{.Value}}"{{if eq .Value $chosen}} selected{{end}}>{{.Label}}</option>{{end}}
 </select>
-<label for="layaway_instalments">Number of payments, deposit included</label>
+<label for="layaway_instalments">Number of payments <span class="hint">deposit included</span></label>
 <select id="layaway_instalments" name="layaway_instalments">
 {{$count := .LayawayInstalments}}{{range .LayawayCounts}}<option value="{{.}}"{{if eq (printf "%d" .) $count}} selected{{end}}>{{.}}</option>{{end}}
 </select>
+<button type="submit" name="action" value="preview" class="secondary" formnovalidate>Preview my plan</button>
+{{with .Quote}}
+<div class="card quote" role="status" aria-live="polite">
+{{if .Available}}
+<p class="summary">{{.Summary}}</p>
+<ol class="schedule">
+{{range .Schedule}}<li><span class="when">{{if eq .Number 1}}Deposit{{else}}Instalment {{.Number}}{{end}} &middot; {{.Due}}</span><span class="amt">{{.Amount}}</span></li>
+{{end}}</ol>
+{{if .ReservedUntil}}<p>Reserved for you until {{.ReservedUntil}}. The items are yours once the plan is paid in full.</p>{{end}}
+<p class="small">{{if .CustomerCanCancel}}You can cancel at any time{{if .CancellationFeePercent}}; the shop keeps {{.CancellationFeePercent}}% of what you have paid{{else}} and get back everything you paid{{end}}.{{else}}Plans cannot be cancelled online; contact the shop.{{end}}{{if .GraceDays}} A missed payment has {{.GraceDays}} days of grace.{{end}}</p>
+{{else}}
+<p>{{.Reason}}</p>
+{{end}}
+</div>
+{{end}}
 </fieldset>
 {{end}}
 {{if or .Instalments .Layaway}}

@@ -41,6 +41,17 @@ type stubStorefront struct {
 	checkErr  error
 	gotSlug   string
 	gotOrders []business.StorefrontOrder
+
+	quote     *commercev1.QuoteOrderLayawayResponse
+	quoteErr  error
+	gotQuotes []business.StorefrontQuote
+	order     *commercev1.Order
+	orderErr  error
+	gotRefs   []string
+	payTarget string
+	payErr    error
+	cancelErr error
+	cancelled int
 }
 
 func (s *stubStorefront) Storefront(_ context.Context, slug string) (*business.Storefront, error) {

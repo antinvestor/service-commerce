@@ -9,6 +9,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../providers/order_providers.dart';
 import '../utils/instalments.dart';
+import '../utils/layaway.dart';
+import 'layaway_plan_card.dart';
 import 'order_payment_dialogs.dart';
 import 'order_refunds.dart';
 
@@ -125,6 +127,9 @@ class _OrderPaymentPanelState extends ConsumerState<OrderPaymentPanel> {
     final owedBackMinor = rules.paidMinor > refundedMinor
         ? rules.paidMinor - refundedMinor
         : 0;
+    // A layaway order shows its plan instead of the generic totals; its
+    // timing and amounts are billing's.
+    final layaway = order.hasLayaway();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -142,7 +147,12 @@ class _OrderPaymentPanelState extends ConsumerState<OrderPaymentPanel> {
             ),
           ),
           const SizedBox(height: 12),
-          if (order.hasTotal()) ...[
+          if (layaway)
+            LayawayPlanCard(
+              order: order,
+              actions: canManage ? _layawayActions(busy, canCheckStatus) : null,
+            ),
+          if (order.hasTotal() && !layaway) ...[
             _row(theme, 'Total', formatMinor(rules.totalMinor, currency)),
             _row(
               theme,
@@ -218,11 +228,11 @@ class _OrderPaymentPanelState extends ConsumerState<OrderPaymentPanel> {
                   'order are no longer checked automatically; settle it with '
                   'the payment provider.',
             ),
-          if (order.hasBalanceDueAt() && rules.balanceMinor > 0)
+          if (order.hasBalanceDueAt() && rules.balanceMinor > 0 && !layaway)
             _dueRow(theme, 'Balance due by', order.balanceDueAt.toDateTime()),
           if (order.hasPaymentDueAt() && unpaid && payable)
             _dueRow(theme, 'Pay by', order.paymentDueAt.toDateTime()),
-          if (order.hasPaymentPolicy())
+          if (order.hasPaymentPolicy() && !layaway)
             _row(
               theme,
               'Payment terms',
@@ -284,7 +294,7 @@ class _OrderPaymentPanelState extends ConsumerState<OrderPaymentPanel> {
             ...order.payments.map((p) => OrderPaymentTile(payment: p)),
             const SizedBox(height: 12),
           ],
-          if (canManage)
+          if (canManage && !layaway)
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -356,6 +366,85 @@ class _OrderPaymentPanelState extends ConsumerState<OrderPaymentPanel> {
         ],
       ),
     );
+  }
+
+  /// Staff actions on a layaway plan: take the next instalment through
+  /// checkout, record one taken offline, open the plan's invoice, cancel.
+  Widget? _layawayActions(bool busy, bool canCheckStatus) {
+    final plan = order.layaway;
+    final running = layawayRunning(plan.status);
+    final balance = plan.hasBalance() ? moneyToMinor(plan.balance) : 0;
+    final buttons = <Widget>[
+      if (running && balance > 0)
+        FilledButton.icon(
+          key: const ValueKey('layaway-pay-next'),
+          onPressed: busy ? null : _payNextInstalment,
+          icon: const Icon(Icons.payments_outlined, size: 18),
+          label: Text(
+            plan.hasNextMinimum() && moneyToMinor(plan.nextMinimum) > 0
+                ? 'Pay next instalment (${layawayMoney(plan.nextMinimum)})'
+                : 'Pay the balance',
+          ),
+        ),
+      if (running && balance > 0 && canCheckStatus)
+        OutlinedButton.icon(
+          onPressed: busy ? null : _confirm,
+          icon: const Icon(Icons.verified_outlined, size: 18),
+          label: const Text("I've paid — check status"),
+        ),
+      if (running && balance > 0 && widget.canRecordPayments)
+        OutlinedButton.icon(
+          key: const ValueKey('layaway-record-payment'),
+          onPressed: busy ? null : _recordPayment,
+          icon: const Icon(Icons.point_of_sale_outlined, size: 18),
+          label: const Text('Record payment'),
+        ),
+      if (plan.invoiceUrl.isNotEmpty)
+        TextButton.icon(
+          key: const ValueKey('layaway-invoice'),
+          onPressed: () => _open(plan.invoiceUrl),
+          icon: const Icon(Icons.receipt_long_outlined, size: 18),
+          label: const Text('Plan invoice'),
+        ),
+      if (running && _cancellable)
+        TextButton.icon(
+          key: const ValueKey('layaway-cancel'),
+          onPressed: busy ? null : _cancelPlan,
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+          ),
+          icon: const Icon(Icons.cancel_outlined, size: 18),
+          label: const Text('Cancel plan'),
+        ),
+    ];
+    if (buttons.isEmpty) return null;
+    return Wrap(spacing: 8, runSpacing: 8, children: buttons);
+  }
+
+  /// Opens checkout for the plan's next instalment; the payer may pay more
+  /// there, up to the balance.
+  Future<void> _payNextInstalment() async {
+    final plan = order.layaway;
+    final next = plan.hasNextMinimum() ? moneyToMinor(plan.nextMinimum) : 0;
+    final balance = plan.hasBalance() ? moneyToMinor(plan.balance) : 0;
+    await _pay(amount: next > 0 && next < balance ? plan.nextMinimum : null);
+  }
+
+  Future<void> _cancelPlan() async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => CancelLayawayDialog(plan: order.layaway),
+    );
+    if (reason == null || !mounted) return;
+    try {
+      await ref
+          .read(orderNotifierProvider.notifier)
+          .cancel(order.id, reason: reason);
+      if (!mounted) return;
+      _toast(context, 'Plan cancelled. Any refund is sent automatically.');
+    } catch (e) {
+      if (mounted) _toast(context, friendlyError(e), isError: true);
+    }
   }
 
   Widget _notice(
@@ -633,6 +722,77 @@ class _CancelOrderDialogState extends State<CancelOrderDialog> {
           key: const ValueKey('cancel-order-confirm'),
           onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
           child: Text(paid ? 'Cancel and refund' : 'Cancel order'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Confirms cancelling a layaway plan and says what happens to the money:
+/// what is refunded, the fee kept and the unpaid part written off. Pops
+/// with the trimmed reason, or null when dismissed.
+class CancelLayawayDialog extends StatefulWidget {
+  const CancelLayawayDialog({super.key, required this.plan});
+
+  final OrderLayaway plan;
+
+  @override
+  State<CancelLayawayDialog> createState() => _CancelLayawayDialogState();
+}
+
+class _CancelLayawayDialogState extends State<CancelLayawayDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Cancel this layaway plan?'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                layawayCancelNote(widget.plan),
+                key: const ValueKey('cancel-layaway-explanation'),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                key: const ValueKey('cancel-layaway-reason'),
+                controller: _controller,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  labelText: 'Reason',
+                  helperText: 'Kept on the order and shown to the buyer.',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Keep plan'),
+        ),
+        FilledButton(
+          key: const ValueKey('cancel-layaway-confirm'),
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.error,
+            foregroundColor: Theme.of(context).colorScheme.onError,
+          ),
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: const Text('Cancel plan'),
         ),
       ],
     );

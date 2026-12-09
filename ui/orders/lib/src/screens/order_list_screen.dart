@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/order_providers.dart';
+import '../widgets/layaway_chip.dart';
 import '../widgets/order_card.dart';
 import '../widgets/order_status_badge.dart';
 import '../widgets/payment_status_badge.dart';
@@ -141,6 +142,12 @@ class _OrderListScreenState extends ConsumerState<OrderListScreen> {
                 onPressed: () => context.go('/orders/events'),
                 icon: const Icon(Icons.notifications_active_outlined, size: 18),
                 label: const Text('Events'),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('orders-layaway-plans'),
+                onPressed: () => context.go('/orders/layaway'),
+                icon: const Icon(Icons.event_repeat, size: 18),
+                label: const Text('Layaway plans'),
               ),
               PermissionGuard(
                 permissions: const {'order_manage'},
@@ -314,7 +321,18 @@ class _OrderTable extends StatelessWidget {
                       ),
                     ),
                     DataCell(OrderStatusBadge(status: order.status)),
-                    DataCell(PaymentStatusBadge(status: order.paymentStatus)),
+                    DataCell(
+                      order.hasLayaway()
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                PaymentStatusBadge(status: order.paymentStatus),
+                                const SizedBox(width: 6),
+                                LayawayChip(plan: order.layaway),
+                              ],
+                            )
+                          : PaymentStatusBadge(status: order.paymentStatus),
+                    ),
                     DataCell(AmountDisplay(amount: order.total)),
                     DataCell(
                       Text(

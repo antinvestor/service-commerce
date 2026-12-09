@@ -426,9 +426,13 @@ func writeCancel(tx *gorm.DB, order *models.Order, decided *CancelPlan, cancelle
 		updates[columnLayawayRecogniseAt] = at
 		updates[columnLayawayRecogniseNanos] = decided.LayawayRecogniseNanos
 	}
-	result := tx.Model(&models.Order{}).
-		Where("id = ? AND version = ?", order.GetID(), order.Version).
-		UpdateColumns(updates)
+	query := tx.Model(&models.Order{}).Where("id = ? AND version = ?", order.GetID(), order.Version)
+	if decided.LayawayRecognise {
+		// An end of day that claimed the recognition meanwhile (it does not
+		// move the version) makes the decision stale: it is taken again.
+		query = query.Where("layaway_ledger_txn = ''")
+	}
+	result := query.UpdateColumns(updates)
 	if result.Error != nil {
 		return fmt.Errorf("cancel order: %w", result.Error)
 	}

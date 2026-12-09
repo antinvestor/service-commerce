@@ -1014,6 +1014,46 @@ func (bts *BusinessTestSuite) TestLayaway_LapseAfterTheDepositIsRefunded() {
 		require.Len(t, ended.Refunds, 1)
 		require.Equal(t, layawayDeposit, ended.Refunds[0].AmountNanos)
 		require.Equal(t, startingStock, bts.variantStock(ctx, biz, variant.GetProductId(), variant.GetId()))
+		pending, err := biz.orderBiz.ListOrders(ctx, &commercev1.ListOrdersRequest{
+			ShopId: shop.GetId(), LayawayRefundPending: true,
+		})
+		require.NoError(t, err)
+		require.Len(t, pending.Orders, 1, "staff see the lapsed plan's refund pending")
+
+		// The buyer cancelling a plan billing lapsed, before the sweep saw it,
+		// ends it the same way.
+		other := bts.layawayOrder(ctx, biz, shop.GetId(), variant.GetId(), "buyer-lapsed-2")
+		bts.payLayaway(ctx, biz, other.GetId(), layawayDeposit)
+		biz.billing.lapse(other.GetId())
+		cancelled, err := biz.paymentBiz.CancelOrder(ctx, other.GetId(), "", false)
+		require.NoError(t, err)
+		require.Equal(t, commercev1.OrderStatus_ORDER_STATUS_CANCELLED, cancelled.GetStatus())
+		require.Equal(t, layawayDeposit, moneyOf(cancelled.GetRefunds()[0].GetAmount()))
+	})
+}
+
+// A plan billing reports ended after commerce saw it paid in full is left
+// to staff: the sweep never cancels or refunds it.
+func (bts *BusinessTestSuite) TestLayaway_CompletedPlanIsNeverEndedBySweep() {
+	t := bts.T()
+
+	bts.WithTestDependancies(t, func(t *testing.T, dep *definition.DependencyOption) {
+		ctx, svc := bts.CreateService(t, dep)
+		ctx = bts.sellerCtx(ctx)
+		biz := bts.getBusiness(ctx, svc)
+		shop, variant := bts.layawayShop(ctx, biz)
+		order := bts.layawayOrder(ctx, biz, shop.GetId(), variant.GetId(), "buyer-done")
+		bts.payLayaway(ctx, biz, order.GetId(), layawayTotal)
+
+		biz.billing.forfeit(order.GetId())
+		bts.lookAtLayawaysNow(ctx, svc)
+		_, err := biz.paymentBiz.ReconcilePayments(ctx, "", 0)
+		require.NoError(t, err)
+		stored := bts.storedOrder(ctx, svc, order.GetId())
+		require.Equal(t, models.LayawayCompleted, stored.LayawayStatus)
+		require.Equal(t, int32(commercev1.PaymentStatus_PAYMENT_STATUS_PAID), stored.PaymentStatus)
+		require.Empty(t, stored.Refunds)
+		require.Equal(t, layawayTotal, stored.LayawayRecogniseNanos)
 	})
 }
 

@@ -240,6 +240,8 @@ func TestNextLayawayStatusNeverRestartsAFinishedPlan(t *testing.T) {
 	require.Equal(t, models.LayawayCompleted, nextLayawayStatus(models.LayawayCompleted, models.LayawayActive),
 		"billing has not receipted the last payment yet")
 	require.Equal(t, models.LayawayForfeited, nextLayawayStatus(models.LayawayForfeited, models.LayawayOverdue))
+	require.Equal(t, models.LayawayCompleted, nextLayawayStatus(models.LayawayCompleted, models.LayawayForfeited),
+		"a plan commerce saw paid in full is for staff, never ended by the sweep")
 	require.Equal(t, models.LayawayCancelled, nextLayawayStatus(models.LayawayActive, models.LayawayCancelled))
 	require.Equal(t, models.LayawayActive, nextLayawayStatus(0, models.LayawayActive))
 }

@@ -286,6 +286,7 @@ func paymentTransition(shop *models.Shop, now time.Time) repository.PaymentTrans
 		// A plan billing already ended takes no more money: the order is
 		// about to be ended too, and this payment goes back in full.
 		if order.Layaway && models.LayawayClosed(order.LayawayStatus) {
+			order.PaymentStatus = int32(commercev1.PaymentStatus_PAYMENT_STATUS_REFUND_PENDING)
 			return append(events,
 				newOrderEvent(shop, order, commercev1.OrderEventType_ORDER_EVENT_TYPE_OVERPAID, payment.AmountNanos))
 		}

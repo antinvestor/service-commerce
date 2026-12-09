@@ -276,7 +276,7 @@ func (ob *orderBusiness) createOrder(
 	order.Lines = nil // stored by CreateWithLinesAndStock
 	createErr := ob.orderRepo.CreateWithLinesAndStock(ctx, order, orderLines, opts)
 	if createErr != nil {
-		if order.Layaway {
+		if order.Layaway && notStored(createErr) {
 			ob.abandonLayaway(ctx, order, createErr)
 		}
 		return ob.mapCreateOrderError(ctx, req.GetIdempotencyKey(), requestHash, createErr)

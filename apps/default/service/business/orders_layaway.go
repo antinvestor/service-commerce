@@ -16,6 +16,7 @@ package business
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"time"
 
@@ -115,6 +116,14 @@ func (ob *orderBusiness) placeLayaway(
 	check := now.Add(layawayCheckInterval)
 	order.LayawayCheckAt = &check
 	return nil
+}
+
+// notStored reports whether a create error means the order was certainly
+// not stored. Anything else (a commit whose answer was lost) may have
+// stored it, so its plan is left alone: unpaid, it lapses anyway.
+func notStored(err error) bool {
+	return errors.Is(err, repository.ErrInsufficientStock) || errors.Is(err, repository.ErrCartNotConvertible) ||
+		errors.Is(err, repository.ErrGuestHoldLimit) || data.ErrorIsDuplicateKey(err)
 }
 
 // abandonLayaway cancels the plan billing created for an order that was

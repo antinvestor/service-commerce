@@ -241,6 +241,11 @@ func nextLayawayStatus(current, reported int32) int32 {
 	if models.LayawayRunning(reported) && !models.LayawayRunning(current) && current != 0 {
 		return current
 	}
+	if current == models.LayawayCompleted {
+		// Paid in full in commerce: the whole order is a sale and may have
+		// shipped. A plan billing reports ended after that is for staff.
+		return current
+	}
 	return reported
 }
 
@@ -408,6 +413,12 @@ func (pb *paymentBusiness) layawayInstalment(
 		return 0, nil, connect.NewError(connect.CodeFailedPrecondition,
 			"this layaway plan is no longer taking payments")
 	}
+	if order.LayawayStatus == models.LayawayAwaitingDeposit && depositWindowClosing(order, time.Now()) {
+		// A page opened now could still take money after billing voids the
+		// plan.
+		return 0, nil, connect.NewError(connect.CodeFailedPrecondition,
+			"the time to pay this layaway deposit is almost over; please place the order again")
+	}
 	balance := min(order.LayawayBalanceNanos, order.BalanceNanos())
 	if balance <= 0 {
 		return 0, nil, connect.NewError(connect.CodeFailedPrecondition, "this layaway plan is paid in full")
@@ -429,6 +440,22 @@ func (pb *paymentBusiness) layawayInstalment(
 				formatMoneyNanos(minimum), formatMoneyNanos(balance), order.TotalCurrency))
 	}
 	return amount, bounds, nil
+}
+
+// depositWindowClosing reports whether less than a checkout session's
+// life is left of the plan's deposit window, counted from the plan's start.
+func depositWindowClosing(order *models.Order, now time.Time) bool {
+	if order.LayawayTerms == nil || order.LayawayTerms.DepositWindowHours <= 0 {
+		return false
+	}
+	start := order.CreatedAt
+	if plan := order.LayawayPlan; plan != nil && plan.StartedAt != nil {
+		start = *plan.StartedAt
+	} else if plan != nil && len(plan.Schedule) > 0 {
+		start = plan.Schedule[0].DueAt
+	}
+	deadline := start.Add(time.Duration(order.LayawayTerms.DepositWindowHours) * time.Hour)
+	return deadline.Sub(now) < sessionTTL
 }
 
 // makeVariable lets the buyer choose what to pay of a layaway plan on the
@@ -463,6 +490,17 @@ func (pb *paymentBusiness) readLayaway(ctx context.Context, order *models.Order)
 		return false
 	}
 	previous := order.LayawayStatus
+	if previous == models.LayawayCompleted && models.LayawayClosed(int32(invoice.GetLayaway().GetStatus())) {
+		util.Log(ctx).WithField("order_id", order.GetID()).
+			Error("layaway: billing ended a plan commerce saw paid in full")
+		if flagErr := pb.orderRepo.FlagPaymentReview(ctx, order.GetID(),
+			"billing ended a layaway plan commerce saw paid in full"); flagErr != nil {
+			util.Log(ctx).
+				WithError(flagErr).
+				WithField("order_id", order.GetID()).
+				Warn("layaway: could not flag the order")
+		}
+	}
 	applyLayawayPlan(order, invoice.GetLayaway())
 	if _, saveErr := pb.orderRepo.SaveLayawayPlan(ctx, order, previous); saveErr != nil {
 		util.Log(ctx).WithError(saveErr).WithField("order_id", order.GetID()).
@@ -539,13 +577,17 @@ func (pb *paymentBusiness) cancelLayawayOrder(
 		util.Log(ctx).WithError(err).WithField("order_id", order.GetID()).Warn("layaway: could not cancel the plan")
 		return nil, connect.NewError(connect.CodeUnavailable,
 			"the layaway plan could not be cancelled just now; please try again")
-	case pb.readLayaway(ctx, order) && models.LayawayEnded(order.LayawayStatus):
+	case pb.readLayaway(ctx, order) && models.LayawayClosed(order.LayawayStatus):
 		// Billing ended the plan already (a retry after a lost answer, or a
 		// forfeit): commerce ends the order as billing has it.
 		status = order.LayawayStatus
-	case connect.CodeOf(err) == connect.CodePermissionDenied:
+	case connect.CodeOf(err) == connect.CodePermissionDenied && !staff:
 		return nil, connect.NewError(connect.CodePermissionDenied,
 			"this shop does not let buyers cancel layaway plans; please contact the shop")
+	case connect.CodeOf(err) == connect.CodeUnimplemented:
+		util.Log(ctx).WithError(err).WithField("order_id", order.GetID()).Error("layaway: billing cannot cancel plans")
+		return nil, connect.NewError(connect.CodeUnimplemented,
+			"layaway plans cannot be cancelled online yet; please contact the shop")
 	case connect.CodeOf(err) == connect.CodeFailedPrecondition:
 		return nil, connect.NewError(connect.CodeFailedPrecondition, messageOf(err))
 	default:
@@ -592,7 +634,8 @@ func (pb *paymentBusiness) endLayaway(
 			}
 			// Once commerce saw the plan complete, the whole order was a sale:
 			// what goes back reverses it, and the recognition stands.
-			recognised := current.LayawayStatus == models.LayawayCompleted
+			recognised := current.LayawayStatus == models.LayawayCompleted || current.LayawayLedgerTxn != "" ||
+				(current.LayawayRecogniseAt != nil && current.LayawayRecogniseNanos == current.TotalNanosValue())
 			decided := &repository.CancelPlan{
 				Reason:                reason,
 				LayawayStatus:         status,

@@ -164,7 +164,7 @@ func (f LayawayFilter) apply(query *gorm.DB) *gorm.DB {
 	}
 	if f.RefundPending {
 		query = query.Where("layaway_status IN ? AND "+heldRefundOpen,
-			[]int32{models.LayawayCancelled, models.LayawayForfeited}, models.RefundConfirmed)
+			[]int32{models.LayawayCancelled, models.LayawayForfeited, models.LayawayLapsed}, models.RefundConfirmed)
 	}
 	return query
 }

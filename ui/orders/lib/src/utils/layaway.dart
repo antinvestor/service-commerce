@@ -90,7 +90,7 @@ bool layawayRunning(LayawayStatus status) =>
 (String, LayawayTone) layawayEntryWords(
   LayawayEntryStatus status,
 ) => switch (status) {
-  LayawayEntryStatus.LAYAWAY_ENTRY_STATUS_PAID => ('Paid ✓', LayawayTone.good),
+  LayawayEntryStatus.LAYAWAY_ENTRY_STATUS_PAID => ('Paid', LayawayTone.good),
   LayawayEntryStatus.LAYAWAY_ENTRY_STATUS_PART_PAID => (
     'Part paid',
     LayawayTone.warn,

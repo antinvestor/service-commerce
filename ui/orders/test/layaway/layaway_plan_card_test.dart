@@ -54,7 +54,8 @@ void main() {
       expect(find.text('Schedule · 4 payments, weekly'), findsOneWidget);
       expect(find.text('Deposit · 4 Dec 2026'), findsOneWidget);
       expect(find.text('Instalment 3 · 18 Dec 2026'), findsOneWidget);
-      expect(find.text('Paid ✓'), findsNWidgets(2));
+      expect(find.text('Paid'), findsNWidgets(2));
+      expect(find.byIcon(Icons.check), findsNWidgets(2), reason: 'paid ✓');
       expect(find.text('Upcoming'), findsNWidgets(2));
       // 6. Reserved until.
       expect(_text(tester, 'layaway-reserved'), 'Reserved until 1 Jan 2027');

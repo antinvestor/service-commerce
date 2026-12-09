@@ -284,12 +284,25 @@ class _EntryRow extends StatelessWidget {
             width: 92,
             child: Align(
               alignment: Alignment.centerRight,
-              child: Text(
-                words,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      words,
+                      textAlign: TextAlign.end,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (entry.status ==
+                      LayawayEntryStatus.LAYAWAY_ENTRY_STATUS_PAID) ...[
+                    const SizedBox(width: 2),
+                    Icon(Icons.check, size: 14, color: color),
+                  ],
+                ],
               ),
             ),
           ),

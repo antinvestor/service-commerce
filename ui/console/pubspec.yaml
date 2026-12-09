@@ -96,6 +96,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # For the layaway screenshots (screenshots/).
+  antinvestor_api_profile: ^2.0.0
+  fixnum: ^1.1.1
 
 # Force every transitive antinvestor_ui_* and antinvestor_api_* dep to
 # its path version so the console builds against the local source tree

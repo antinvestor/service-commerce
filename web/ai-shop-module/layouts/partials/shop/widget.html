@@ -5,7 +5,9 @@
   the CSS/JS assets through Hugo's asset pipeline. The configuration is
   public: slug, apiUrl and mediaBaseUrl only. Never put a token here.
 
-  Expects a dict with: slug, apiUrl, mediaBaseUrl
+  Expects a dict with: slug, apiUrl, mediaBaseUrl, and optionally theme
+  ("light" or "dark") to pin the colours; by default the widget follows
+  the visitor's light or dark preference.
 */}}
 
 {{- $css := resources.Get "css/shop-widget.css" | minify | fingerprint -}}
@@ -13,7 +15,7 @@
 
 {{- $widgetId := printf "ai-shop-%s" (default "default" .slug | urlize) -}}
 
-<div id="{{ $widgetId }}" class="ai-shop-widget" data-config="{{ dict
+<div id="{{ $widgetId }}" class="ai-shop-widget"{{ with .theme }} data-theme="{{ . }}"{{ end }} data-config="{{ dict
   "slug"         (default "" .slug)
   "apiUrl"       (default "" .apiUrl)
   "mediaBaseUrl" (default "" .mediaBaseUrl)

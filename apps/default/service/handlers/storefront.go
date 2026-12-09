@@ -319,6 +319,15 @@ type catalogueShop struct {
 	CheckoutURL       string `json:"checkout_url"`
 	Instalments       bool   `json:"instalments"`
 	MinDepositPercent int32  `json:"min_deposit_percent,omitempty"`
+	// Layaway is set when the shop offers layaway: what a buyer may choose
+	// and where to ask for a quote (relative like CheckoutURL).
+	Layaway *catalogueLayaway `json:"layaway,omitempty"`
+}
+
+type catalogueLayaway struct {
+	QuoteURL    string   `json:"quote_url"`
+	Frequencies []string `json:"frequencies"`
+	Instalments []int32  `json:"instalments"`
 }
 
 type catalogueItem struct {
@@ -344,6 +353,16 @@ func catalogueOf(front *business.Storefront, view storefrontView) catalogueJSON 
 			CheckoutURL: view.Action, Instalments: view.Instalments, MinDepositPercent: view.MinDeposit,
 		},
 		Items: make([]catalogueItem, 0, len(front.Items)),
+	}
+	if view.Layaway {
+		layaway := &catalogueLayaway{
+			QuoteURL:    strings.TrimSuffix(view.Action, checkoutSuffix) + quoteSuffix,
+			Instalments: view.LayawayCounts,
+		}
+		for _, f := range view.LayawayFrequencies {
+			layaway.Frequencies = append(layaway.Frequencies, f.Value)
+		}
+		out.Shop.Layaway = layaway
 	}
 	for _, item := range front.Items {
 		ci := catalogueItem{
@@ -603,6 +622,7 @@ summary{cursor:pointer;font-weight:600}
 @media (min-width:36rem){.schedule li{grid-template-columns:1fr auto 7rem;align-items:center}.schedule .pill{grid-column:auto}}
 .quote{border-left:4px solid var(--accent)}
 .quote .summary{color:var(--fg);font-weight:600}
+.actions{margin:0 0 1rem}
 .actions .hint{margin:.5rem 0 0}
 .confirm{border-color:var(--bad)}
 `
@@ -646,7 +666,8 @@ var storefrontTemplate = template.Must(template.New("storefront").Parse(`<!docty
 <input id="contact" name="contact" autocomplete="email" required maxlength="254" value="{{.Contact}}">
 {{if .Layaway}}
 <fieldset>
-<legend>Pay with layaway <span class="hint">optional. Reserve the items with a deposit and pay the rest in instalments; they are yours when paid in full</span></legend>
+<legend>Pay with layaway</legend>
+<p class="hint">Optional. Reserve the items with a deposit and pay the rest in instalments; they are yours when paid in full.</p>
 <label for="layaway_frequency">Payments</label>
 <select id="layaway_frequency" name="layaway_frequency">
 <option value="">Pay now, no layaway</option>

@@ -414,3 +414,30 @@ func TestPaymentReturn_LayawayBuyerGoesToTheirPlan(t *testing.T) {
 	require.Equal(t, "/thanks", location.Path)
 	require.Empty(t, location.Query().Get("session"), "the ref never leaves commerce")
 }
+
+func TestCatalogue_SaysWhereToQuoteLayaway(t *testing.T) {
+	front := cornerShop()
+	front.Shop.StorefrontUrl = "https://api.example/commerce/shop/corner"
+	front.Shop.PaymentPolicy.Layaway = &commercev1.LayawayOffer{Enabled: true, InstalmentOptions: []int32{3, 4}}
+	rec := serveStorefront(t, handlers.NewStorefrontHandler(&stubStorefront{front: front}),
+		httptest.NewRequest(http.MethodGet, "/shop/corner/catalogue", nil))
+	require.Equal(t, http.StatusOK, rec.Code)
+	var got struct {
+		Shop struct {
+			Layaway struct {
+				QuoteURL    string   `json:"quote_url"`
+				Frequencies []string `json:"frequencies"`
+				Instalments []int32  `json:"instalments"`
+			} `json:"layaway"`
+		} `json:"shop"`
+	}
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &got))
+	require.Equal(t, "https://api.example/commerce/shop/corner/layaway-quote", got.Shop.Layaway.QuoteURL)
+	require.Equal(t, []string{"weekly", "fortnightly", "monthly"}, got.Shop.Layaway.Frequencies)
+	require.Equal(t, []int32{3, 4}, got.Shop.Layaway.Instalments)
+
+	front.Shop.PaymentPolicy.Layaway = nil
+	rec = serveStorefront(t, handlers.NewStorefrontHandler(&stubStorefront{front: front}),
+		httptest.NewRequest(http.MethodGet, "/shop/corner/catalogue", nil))
+	require.NotContains(t, rec.Body.String(), "layaway")
+}

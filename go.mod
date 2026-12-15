@@ -12,8 +12,8 @@ require (
 	buf.build/gen/go/antinvestor/device/protocolbuffers/go v1.36.12-20261103174907-d09c83fb6854.2
 	buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.0.2-20261011184341-460358e58550.1
 	buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261011184341-460358e58550.2
-	buf.build/gen/go/antinvestor/manufacturing/connectrpc/go/v2 v2.0.2-20260911062319-cb4cec5af873.1
-	buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go v1.36.12-20260911062319-cb4cec5af873.2
+	buf.build/gen/go/antinvestor/manufacturing/connectrpc/go/v2 v2.1.0-20261209161109-51cd577871af.1
+	buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go v1.36.12-20261209161109-51cd577871af.2
 	buf.build/gen/go/antinvestor/notification/protocolbuffers/go v1.36.12-20261130211919-586ddff1551f.2
 	buf.build/gen/go/antinvestor/payment/connectrpc/go/v2 v2.0.2-20261204102058-fdca87b173e6.1
 	buf.build/gen/go/antinvestor/payment/protocolbuffers/go v1.36.12-20261204102058-fdca87b173e6.2
@@ -25,7 +25,7 @@ require (
 	buf.build/gen/go/antinvestor/workflow/protocolbuffers/go v1.36.12-20260511135803-9b0e411394e1.2
 	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2
 	buf.build/gen/go/gnostic/gnostic/protocolbuffers/go v1.36.12-20230414000709-087bc8072ce4.2
-	connectrpc.com/connect/v2 v2.0.2
+	connectrpc.com/connect/v2 v2.1.0
 	github.com/antinvestor/common/notification v0.2.1
 	github.com/antinvestor/common/v3 v3.0.2
 	github.com/golang-jwt/jwt/v5 v5.4.0

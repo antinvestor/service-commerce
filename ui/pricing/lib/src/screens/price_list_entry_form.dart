@@ -2,7 +2,7 @@ import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart';
 import 'package:antinvestor_ui_core/widgets/edit_dialog.dart';
 import 'package:antinvestor_ui_core/widgets/money_helpers.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/pricing_providers.dart';
@@ -103,9 +103,8 @@ Future<bool> deletePriceListEntry({
     );
     ref.invalidate(priceListEntryListProvider(priceListId));
     if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Entry deleted')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Entry deleted')));
     }
     return true;
   } catch (e) {

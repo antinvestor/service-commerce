@@ -6,7 +6,7 @@ import 'package:antinvestor_ui_core/widgets/error_helpers.dart';
 import 'package:antinvestor_ui_catalog/antinvestor_ui_catalog.dart';
 import 'package:antinvestor_ui_customers/antinvestor_ui_customers.dart';
 import 'package:antinvestor_ui_profile/antinvestor_ui_profile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fixnum/fixnum.dart';
@@ -795,9 +795,8 @@ class _CheckoutLinkDialog extends StatelessWidget {
                 );
               } catch (e) {
                 if (context.mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(friendlyError(e))));
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(friendlyError(e))));
                 }
               }
             },

@@ -4,7 +4,7 @@ import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart';
 // ignore: implementation_imports
 import 'package:antinvestor_ui_core/widgets/error_helpers.dart';
 import 'package:flutter/foundation.dart' show listEquals, mapEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/catalog_providers.dart';
@@ -174,9 +174,8 @@ class _ProductEditDialogState extends ConsumerState<_ProductEditDialog> {
           .read(productNotifierProvider.notifier)
           .update(request);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Product updated.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Product updated.')));
       Navigator.of(context).pop(updated);
     } catch (e) {
       if (!mounted) return;

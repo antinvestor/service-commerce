@@ -4,16 +4,17 @@ publish_to: none
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.11.0
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.9
+  cupertino_icons: ^2.0.0
 
   # Core infrastructure
-  antinvestor_ui_core: ^0.6.0
-  antinvestor_auth_runtime: ^0.4.0
+  antinvestor_ui_core: ^0.10.0
+  antinvestor_auth_runtime: ^0.6.1
 
   # Commerce UI packages (this repo)
   antinvestor_ui_catalog:
@@ -72,11 +73,11 @@ dependencies:
     path: ../../../service-notification/ui
   antinvestor_ui_payment:
     path: ../../../service-payment/ui/payment
-  antinvestor_ui_profile: ^0.3.0
+  antinvestor_ui_profile: ^0.6.0
 
   # State management & navigation
   flutter_riverpod: ^3.3.1
-  go_router: ^17.2.0
+  go_router: ^18.2.1
 
   # Connect RPC — used directly by console-owned features (shop settings)
   # that call commerce RPCs and inspect Connect error codes.
@@ -85,12 +86,13 @@ dependencies:
   # Web URL strategy + design system (matches the thesa shell).
   flutter_web_plugins:
     sdk: flutter
-  google_fonts: ^8.0.2
+  google_fonts: ^9.0.0
   intl: ^0.20.2
 
   # Persistence used by the auth migration shim and the theme switcher.
-  flutter_secure_storage: ^10.0.0
+  flutter_secure_storage: ^11.2.0
   shared_preferences: ^2.3.2
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

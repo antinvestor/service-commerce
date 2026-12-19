@@ -7,7 +7,7 @@ import 'package:antinvestor_ui_pricing/src/screens/discount_rule_form.dart';
 import 'package:antinvestor_ui_pricing/src/screens/price_list_entry_form.dart';
 import 'package:antinvestor_ui_pricing/src/screens/price_list_form.dart';
 import 'package:fixnum/fixnum.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

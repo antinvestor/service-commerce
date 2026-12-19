@@ -1,6 +1,6 @@
 import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart'
     show Shop, ShopStatus;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/active_shop_provider.dart';

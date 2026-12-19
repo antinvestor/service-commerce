@@ -1,7 +1,8 @@
 import 'package:antinvestor_auth_runtime/antinvestor_auth_runtime.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../auth/data/auth_state_provider.dart' show consoleClaimsProvider;
 
 import '../../core/auth/tenant_context_provider.dart';
@@ -125,9 +126,8 @@ class _Panel extends StatelessWidget {
         children: [
           Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           child,
@@ -272,9 +272,8 @@ class _ScopeRow extends StatelessWidget {
             width: 96,
             child: Text(
               label,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.onSurfaceMuted),
             ),
           ),
           Expanded(

@@ -1,7 +1,7 @@
 import 'package:antinvestor_api_profile/antinvestor_api_profile.dart';
 import 'package:antinvestor_ui_customers/src/widgets/customer_card.dart';
 import 'package:antinvestor_ui_customers/src/widgets/customer_credit_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -2,7 +2,7 @@ import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart';
 import 'package:antinvestor_ui_catalog/src/widgets/product_card.dart';
 import 'package:antinvestor_ui_catalog/src/widgets/product_status_badge.dart';
 import 'package:antinvestor_ui_catalog/src/widgets/fulfilment_type_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

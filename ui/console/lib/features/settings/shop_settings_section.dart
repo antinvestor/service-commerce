@@ -3,7 +3,7 @@ import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart'
 import 'package:antinvestor_ui_catalog/antinvestor_ui_catalog.dart'
     show PaymentPolicyEditor, validatePaymentPolicy;
 import 'package:antinvestor_ui_core/antinvestor_ui_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/active_shop_provider.dart';
@@ -66,9 +66,8 @@ class _ShopError extends StatelessWidget {
         Expanded(
           child: Text(
             message,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: AppColors.error),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppColors.error),
           ),
         ),
       ],
@@ -322,9 +321,8 @@ class _ShopRow extends StatelessWidget {
             width: 96,
             child: Text(
               label,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.onSurfaceMuted),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.onSurfaceMuted),
             ),
           ),
           Expanded(

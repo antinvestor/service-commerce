@@ -1,39 +1,37 @@
 module github.com/antinvestor/service-commerce
 
-go 1.26.7
-
-toolchain go1.26.11
+go 1.27.5
 
 require (
-	buf.build/gen/go/antinvestor/billing/connectrpc/go/v2 v2.0.2-20261204102058-8b697b73b447.1
-	buf.build/gen/go/antinvestor/billing/protocolbuffers/go v1.36.12-20261204102058-8b697b73b447.2
-	buf.build/gen/go/antinvestor/common/protocolbuffers/go v1.36.12-20260509050709-3f270876dbf3.2
-	buf.build/gen/go/antinvestor/device/connectrpc/go/v2 v2.0.2-20261103174907-d09c83fb6854.1
-	buf.build/gen/go/antinvestor/device/protocolbuffers/go v1.36.12-20261103174907-d09c83fb6854.2
-	buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.0.2-20261011184341-460358e58550.1
-	buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261011184341-460358e58550.2
-	buf.build/gen/go/antinvestor/manufacturing/connectrpc/go/v2 v2.0.2-20260911062319-cb4cec5af873.1
-	buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go v1.36.12-20260911062319-cb4cec5af873.2
-	buf.build/gen/go/antinvestor/notification/protocolbuffers/go v1.36.12-20261130211919-586ddff1551f.2
-	buf.build/gen/go/antinvestor/payment/connectrpc/go/v2 v2.0.2-20261204102058-fdca87b173e6.1
-	buf.build/gen/go/antinvestor/payment/protocolbuffers/go v1.36.12-20261204102058-fdca87b173e6.2
-	buf.build/gen/go/antinvestor/profile/connectrpc/go/v2 v2.0.2-20261103174907-37a702425cb2.1
-	buf.build/gen/go/antinvestor/profile/protocolbuffers/go v1.36.12-20261103174907-37a702425cb2.2
-	buf.build/gen/go/antinvestor/settingz/connectrpc/go/v2 v2.0.2-20261103174907-2669b35ff1a5.1
-	buf.build/gen/go/antinvestor/settingz/protocolbuffers/go v1.36.12-20261103174907-2669b35ff1a5.2
-	buf.build/gen/go/antinvestor/workflow/connectrpc/go/v2 v2.0.2-20260511135803-9b0e411394e1.1
+	buf.build/gen/go/antinvestor/billing/connectrpc/go/v2 v2.2.0-20261218204837-67d955c42821.1
+	buf.build/gen/go/antinvestor/billing/protocolbuffers/go v1.36.12-20261218204837-67d955c42821.2
+	buf.build/gen/go/antinvestor/common/protocolbuffers/go v1.36.12-20261210190408-e1a7c9965ee3.2
+	buf.build/gen/go/antinvestor/device/connectrpc/go/v2 v2.2.0-20261219044045-644ab83fd8a6.1
+	buf.build/gen/go/antinvestor/device/protocolbuffers/go v1.36.12-20261219044045-644ab83fd8a6.2
+	buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.2.0-20261218204837-081a7ead35ae.1
+	buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261218204837-081a7ead35ae.2
+	buf.build/gen/go/antinvestor/manufacturing/connectrpc/go/v2 v2.2.0-20261209161109-51cd577871af.1
+	buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go v1.36.12-20261209161109-51cd577871af.2
+	buf.build/gen/go/antinvestor/notification/protocolbuffers/go v1.36.12-20261219001158-e027451ab335.2
+	buf.build/gen/go/antinvestor/payment/connectrpc/go/v2 v2.2.0-20261218204837-4203277faa35.1
+	buf.build/gen/go/antinvestor/payment/protocolbuffers/go v1.36.12-20261218204837-4203277faa35.2
+	buf.build/gen/go/antinvestor/profile/connectrpc/go/v2 v2.2.0-20261219044045-f90d94f7f3d9.1
+	buf.build/gen/go/antinvestor/profile/protocolbuffers/go v1.36.12-20261219044045-f90d94f7f3d9.2
+	buf.build/gen/go/antinvestor/settingz/connectrpc/go/v2 v2.2.0-20261219044045-9a0ca38302c3.1
+	buf.build/gen/go/antinvestor/settingz/protocolbuffers/go v1.36.12-20261219044045-9a0ca38302c3.2
+	buf.build/gen/go/antinvestor/workflow/connectrpc/go/v2 v2.2.0-20260511135803-9b0e411394e1.1
 	buf.build/gen/go/antinvestor/workflow/protocolbuffers/go v1.36.12-20260511135803-9b0e411394e1.2
 	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2
 	buf.build/gen/go/gnostic/gnostic/protocolbuffers/go v1.36.12-20230414000709-087bc8072ce4.2
-	connectrpc.com/connect/v2 v2.0.2
+	connectrpc.com/connect/v2 v2.2.0
 	github.com/antinvestor/common/notification v0.2.1
-	github.com/antinvestor/common/v3 v3.0.2
+	github.com/antinvestor/common/v3 v3.2.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
-	github.com/pitabwire/frame/v3 v3.0.8
+	github.com/pitabwire/frame/v3 v3.0.9
 	github.com/pitabwire/util v0.9.1
 	github.com/stretchr/testify v1.12.1
 	github.com/testcontainers/testcontainers-go v0.45.0
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 	google.golang.org/protobuf v1.36.12
 	gorm.io/gorm v1.31.2
 )
@@ -61,6 +59,7 @@ require (
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cenkalti/backoff/v7 v7.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/coder/websocket v1.8.15 // indirect
 	github.com/containerd/errdefs v1.0.0 // indirect
 	github.com/containerd/errdefs/pkg v0.3.0 // indirect
 	github.com/containerd/log v0.2.0 // indirect
@@ -160,12 +159,12 @@ require (
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	gocloud.dev v0.49.0 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/exp v0.0.0-20261113113407-e3970619a1a4 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	golang.org/x/xerrors v0.0.0-20240903120638-7835f813f4da // indirect
 	google.golang.org/api v0.317.0 // indirect

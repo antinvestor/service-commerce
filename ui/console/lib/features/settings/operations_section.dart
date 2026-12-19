@@ -6,7 +6,7 @@ import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart'
         RunEndOfDayLedgerRequest,
         Shop;
 import 'package:antinvestor_ui_core/antinvestor_ui_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/active_shop_provider.dart';
@@ -270,9 +270,8 @@ class _ErrorText extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Text(
         message,
-        style: Theme.of(
-          context,
-        ).textTheme.bodySmall?.copyWith(color: AppColors.error),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: AppColors.error),
       ),
     );
   }

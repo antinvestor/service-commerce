@@ -1,6 +1,6 @@
 import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart';
 import 'package:antinvestor_ui_core/widgets/amount_display.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A [ListTile] showing variant name, SKU, and trailing price.
 class VariantPriceTile extends StatelessWidget {

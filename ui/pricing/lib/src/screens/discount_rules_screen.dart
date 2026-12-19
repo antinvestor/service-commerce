@@ -3,7 +3,7 @@ import 'package:antinvestor_ui_core/permissions/permission_provider.dart';
 import 'package:antinvestor_ui_core/permissions/permission_guard.dart';
 import 'package:antinvestor_ui_core/widgets/edit_dialog.dart';
 import 'package:antinvestor_ui_core/widgets/error_helpers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/pricing_providers.dart';
@@ -43,9 +43,8 @@ class _DiscountRulesScreenState extends ConsumerState<DiscountRulesScreen> {
       await ref.read(pricingNotifierProvider.notifier).approveDiscount(rule.id);
       ref.invalidate(discountRuleListProvider(shopId));
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Discount approved')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Discount approved')));
       }
     } catch (e) {
       if (mounted) {

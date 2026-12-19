@@ -13,9 +13,10 @@ Map<String, Set<String>> _protoRoleBindings(String protoPath) {
     multiLine: true,
   );
   for (final m in binding.allMatches(text)) {
-    bindings[m.group(1)!.toLowerCase()] = RegExp(
-      r'"(\w+)"',
-    ).allMatches(m.group(2)!).map((p) => p.group(1)!).toSet();
+    bindings[m.group(1)!.toLowerCase()] = RegExp(r'"(\w+)"')
+        .allMatches(m.group(2)!)
+        .map((p) => p.group(1)!)
+        .toSet();
   }
   return bindings;
 }

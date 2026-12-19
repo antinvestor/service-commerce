@@ -1,5 +1,5 @@
 import 'package:antinvestor_api_procurement/antinvestor_api_procurement.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../util/supply.dart';
 import 'stock_delivery_badge.dart';

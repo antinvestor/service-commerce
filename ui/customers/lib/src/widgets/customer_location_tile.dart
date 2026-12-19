@@ -1,6 +1,6 @@
 import 'package:antinvestor_api_profile/antinvestor_api_profile.dart';
 import 'package:antinvestor_ui_profile/antinvestor_ui_profile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A location tile for customers that wraps [AddressTile] from ui_profile,
 /// adding optional delivery instructions.

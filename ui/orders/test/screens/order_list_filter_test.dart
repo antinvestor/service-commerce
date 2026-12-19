@@ -2,7 +2,7 @@ import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart';
 import 'package:antinvestor_ui_core/permissions/permission_provider.dart';
 import 'package:antinvestor_ui_orders/antinvestor_ui_orders.dart';
 import 'package:connectrpc/test.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

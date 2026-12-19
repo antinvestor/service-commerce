@@ -7,7 +7,7 @@ import 'package:antinvestor_ui_inventory/antinvestor_ui_inventory.dart'
     show InventoryItemPicker, StockLocationDropdown, stockLocationListProvider;
 import 'package:antinvestor_ui_procurement/antinvestor_ui_procurement.dart'
     show SupplyChoice, SupplyPickers, supplyPickersProvider;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 

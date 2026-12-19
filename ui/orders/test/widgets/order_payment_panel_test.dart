@@ -5,7 +5,7 @@ import 'package:antinvestor_ui_orders/src/providers/order_transport_provider.dar
 import 'package:antinvestor_ui_orders/src/widgets/order_payment_panel.dart';
 import 'package:connectrpc/connect.dart';
 import 'package:connectrpc/test.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

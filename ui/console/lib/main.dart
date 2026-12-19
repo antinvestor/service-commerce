@@ -4,7 +4,7 @@ import 'package:antinvestor_ui_core/api/api_base.dart'
     show authTokenProviderProvider;
 import 'package:antinvestor_ui_core/permissions/permission_provider.dart'
     show userPermissionsProvider;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';

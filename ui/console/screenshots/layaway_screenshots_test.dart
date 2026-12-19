@@ -29,7 +29,7 @@ import 'package:console/core/theme/app_colors.dart';
 import 'package:console/features/auth/data/auth_state_provider.dart';
 import 'package:console/features/settings/shop_settings_section.dart';
 import 'package:fixnum/fixnum.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -342,9 +342,8 @@ Future<void> _shoot(
               (ref, id) async => ProfileObject(
                 id: id,
                 properties: Struct(
-                  fields: {
-                    'name': Value(stringValue: _names[id] ?? id),
-                  }.entries,
+                  fields: {'name': Value(stringValue: _names[id] ?? id)}
+                      .entries,
                 ),
               ),
             ),

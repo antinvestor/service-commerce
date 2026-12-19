@@ -7,7 +7,7 @@ import 'package:console/core/services/billing_client_provider.dart';
 import 'package:console/core/services/commerce_client_provider.dart';
 import 'package:console/features/auth/data/auth_state_provider.dart';
 import 'package:console/features/settings/shop_settings_section.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

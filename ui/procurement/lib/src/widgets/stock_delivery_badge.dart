@@ -1,6 +1,6 @@
 import 'package:antinvestor_api_procurement/antinvestor_api_procurement.dart';
 import 'package:antinvestor_ui_core/widgets/status_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Label, colour and what it means for staff, per [StockDeliveryStatus].
 (String, Color, String) stockDeliveryStyle(StockDeliveryStatus status) =>

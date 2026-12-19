@@ -2,7 +2,7 @@ import 'package:antinvestor_api_billing/antinvestor_api_billing.dart'
     as billing;
 import 'package:antinvestor_ui_core/permissions/permission_provider.dart';
 import 'package:connectrpc/connect.dart' show Code, ConnectException;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -220,10 +220,8 @@ class _EnabledPill extends StatelessWidget {
       ),
       child: Text(
         enabled ? 'Layaway on' : 'Layaway off',
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w700,
-        ),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );
   }

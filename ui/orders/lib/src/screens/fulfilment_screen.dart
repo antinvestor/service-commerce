@@ -4,7 +4,7 @@ import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart';
 // ignore: implementation_imports
 import 'package:antinvestor_ui_core/widgets/error_helpers.dart';
 import 'package:fixnum/fixnum.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -94,9 +94,8 @@ class _FulfilmentScreenState extends ConsumerState<FulfilmentScreen> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
         context.go('/orders/${widget.orderId}');
       }
     } catch (e) {

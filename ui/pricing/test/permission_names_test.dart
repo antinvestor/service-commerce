@@ -5,9 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// The permissions service_commerce declares in its proto.
 Set<String> _declared() {
-  final proto = File(
-    '../../proto/commerce/v1/commerce.proto',
-  ).readAsStringSync();
+  final proto = File('../../proto/commerce/v1/commerce.proto')
+      .readAsStringSync();
   final list = RegExp(
     r'namespace:\s*"service_commerce"\s*permissions:\s*\[([^\]]*)\]',
   ).firstMatch(proto)!.group(1)!;

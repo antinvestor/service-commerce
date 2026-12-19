@@ -11,8 +11,10 @@ class SupplyChoice {
 }
 
 /// Builds a picker that calls [onPicked] with the chosen item.
-typedef SupplyPickerBuilder =
-    Widget Function(BuildContext context, ValueChanged<SupplyChoice> onPicked);
+typedef SupplyPickerBuilder = Widget Function(
+  BuildContext context,
+  ValueChanged<SupplyChoice> onPicked,
+);
 
 /// Pickers for what a supplier item supplies. The host app provides them:
 /// materials come from manufacturing inventory, product variants from the

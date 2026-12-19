@@ -1,5 +1,5 @@
 import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Summary card showing cart line count and status.
 class CartSummaryCard extends StatelessWidget {

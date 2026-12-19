@@ -2,7 +2,7 @@ import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart';
 import 'package:antinvestor_ui_pricing/src/screens/discount_rule_form.dart';
 import 'package:antinvestor_ui_pricing/src/utils/discount_conditions.dart';
 import 'package:antinvestor_ui_pricing/src/widgets/discount_conditions_editor.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 List<String> _strings(Value v) {

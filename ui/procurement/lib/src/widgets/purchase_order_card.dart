@@ -1,6 +1,6 @@
 import 'package:antinvestor_api_procurement/antinvestor_api_procurement.dart';
 import 'package:antinvestor_ui_core/widgets/amount_display.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'po_status_badge.dart';
 

@@ -2,7 +2,7 @@ import 'package:antinvestor_api_commerce/antinvestor_api_commerce.dart';
 import 'package:antinvestor_ui_orders/src/widgets/layaway_chip.dart';
 import 'package:antinvestor_ui_orders/src/widgets/layaway_plan_card.dart';
 import 'package:antinvestor_ui_orders/src/widgets/order_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';

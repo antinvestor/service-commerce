@@ -36,7 +36,7 @@ import (
 	"github.com/antinvestor/common/v3/servicecatalog"
 	"github.com/pitabwire/util"
 
-	aconfig "github.com/antinvestor/service-commerce/apps/default/config"
+	aconfig "github.com/stawi-org/service-commerce/apps/default/config"
 )
 
 // Outbound deadlines are owned by the shared connection layer, which builds

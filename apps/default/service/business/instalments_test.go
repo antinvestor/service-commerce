@@ -31,11 +31,11 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/business"
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/apps/default/service/notifications"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	"github.com/stawi-org/service-commerce/apps/default/service/business"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/notifications"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 )
 
 func usd(units int64, nanos int32) *commonv1.Money {

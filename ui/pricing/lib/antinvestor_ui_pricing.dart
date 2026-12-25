@@ -1,4 +1,4 @@
-/// Pricing UI library for Antinvestor.
+/// Pricing UI library for Stawi.
 ///
 /// Provides embeddable screens and widgets for price lists,
 /// discounts, customer overrides, and price resolution.

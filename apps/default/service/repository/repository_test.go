@@ -25,9 +25,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
-	"github.com/antinvestor/service-commerce/apps/default/tests"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
+	"github.com/stawi-org/service-commerce/apps/default/tests"
 )
 
 type RepositoryTestSuite struct {

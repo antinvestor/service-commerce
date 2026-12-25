@@ -1,4 +1,4 @@
-/// Order management UI library for Antinvestor.
+/// Order management UI library for Stawi.
 ///
 /// Provides embeddable screens and widgets for cart, checkout,
 /// orders, and fulfilment workflows.

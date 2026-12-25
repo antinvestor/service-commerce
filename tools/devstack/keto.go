@@ -23,7 +23,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/authz"
+	"github.com/stawi-org/service-commerce/apps/default/service/authz"
 )
 
 const ketoTimeout = 5 * time.Second

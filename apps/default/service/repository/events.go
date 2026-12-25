@@ -24,7 +24,7 @@ import (
 	"github.com/pitabwire/frame/v3/workerpool"
 	"gorm.io/gorm"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
 )
 
 type orderEventRepository struct {

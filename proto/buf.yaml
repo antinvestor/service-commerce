@@ -1,11 +1,11 @@
 version: v2
 modules:
   - path: commerce
-    name: buf.build/antinvestor/commerce
+    name: buf.build/stawi-org/commerce
   - path: property
-    name: buf.build/antinvestor/property
+    name: buf.build/stawi-org/property
   - path: procurement
-    name: buf.build/antinvestor/procurement
+    name: buf.build/stawi-org/procurement
 deps:
   - buf.build/antinvestor/common
   - buf.build/bufbuild/protovalidate

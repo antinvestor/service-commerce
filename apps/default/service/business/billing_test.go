@@ -27,10 +27,10 @@ import (
 	"github.com/pitabwire/frame/v3/security"
 	"github.com/stretchr/testify/require"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/business"
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
-	"github.com/antinvestor/service-commerce/pkg/dbrole"
+	"github.com/stawi-org/service-commerce/apps/default/service/business"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
+	"github.com/stawi-org/service-commerce/pkg/dbrole"
 )
 
 const (

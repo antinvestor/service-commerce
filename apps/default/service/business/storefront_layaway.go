@@ -23,7 +23,7 @@ import (
 	"connectrpc.com/connect/v2"
 	"github.com/pitabwire/util"
 
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 )
 
 // Shopper-facing messages for a buyer's layaway order.

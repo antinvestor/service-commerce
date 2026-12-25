@@ -22,7 +22,7 @@ import (
 	commonv1 "buf.build/gen/go/antinvestor/common/protocolbuffers/go/common/v1"
 	"connectrpc.com/connect/v2"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
 )
 
 // maxPriceUnits bounds a price so that it and its line totals fit the

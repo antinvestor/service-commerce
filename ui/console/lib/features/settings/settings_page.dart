@@ -322,7 +322,7 @@ class _AboutSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Antinvestor Console', style: theme.textTheme.titleSmall),
+        Text('Stawi Console', style: theme.textTheme.titleSmall),
         const SizedBox(height: 4),
         Text('Version $version', style: theme.textTheme.bodySmall),
         const SizedBox(height: 4),

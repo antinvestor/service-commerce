@@ -1318,8 +1318,9 @@ type Shop struct {
 	Slug        string                 `protobuf:"bytes,3,opt,name=slug,proto3" json:"slug,omitempty"`
 	Description string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	Status      ShopStatus             `protobuf:"varint,5,opt,name=status,proto3,enum=commerce.v1.ShopStatus" json:"status,omitempty"`
-	// Media assets associated with the shop (logo, banner, etc.).
-	// References files in the Files Service.
+	//
+	//Media assets associated with the shop (logo, banner, etc.).
+	//References files in the Files Service.
 	MediaIds []string `protobuf:"bytes,6,rep,name=media_ids,json=mediaIds,proto3" json:"media_ids,omitempty"`
 	// ISO 4217 currency every product in the shop is priced in.
 	Currency string `protobuf:"bytes,7,opt,name=currency,proto3" json:"currency,omitempty"`
@@ -1589,8 +1590,9 @@ type Shop_builder struct {
 	Slug        string
 	Description string
 	Status      ShopStatus
-	// Media assets associated with the shop (logo, banner, etc.).
-	// References files in the Files Service.
+	//
+	//Media assets associated with the shop (logo, banner, etc.).
+	//References files in the Files Service.
 	MediaIds []string
 	// ISO 4217 currency every product in the shop is priced in.
 	Currency string
@@ -3976,8 +3978,9 @@ type Product struct {
 	Attributes     map[string]string      `protobuf:"bytes,5,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // Shared attributes (e.g. "Material": "Cotton")
 	FulfilmentType FulfilmentType         `protobuf:"varint,10,opt,name=fulfilment_type,json=fulfilmentType,proto3,enum=commerce.v1.FulfilmentType" json:"fulfilment_type,omitempty"`
 	Status         ProductStatus          `protobuf:"varint,15,opt,name=status,proto3,enum=commerce.v1.ProductStatus" json:"status,omitempty"`
-	// Media assets (images, videos) for the product.
-	// References files in the Files Service.
+	//
+	//Media assets (images, videos) for the product.
+	//References files in the Files Service.
 	MediaIds  []string               `protobuf:"bytes,16,rep,name=media_ids,json=mediaIds,proto3" json:"media_ids,omitempty"`
 	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// Overrides the shop's payment policy for orders containing this product.
@@ -4154,8 +4157,9 @@ type Product_builder struct {
 	Attributes     map[string]string
 	FulfilmentType FulfilmentType
 	Status         ProductStatus
-	// Media assets (images, videos) for the product.
-	// References files in the Files Service.
+	//
+	//Media assets (images, videos) for the product.
+	//References files in the Files Service.
 	MediaIds  []string
 	CreatedAt *timestamppb.Timestamp
 	// Overrides the shop's payment policy for orders containing this product.
@@ -4186,7 +4190,8 @@ type ProductVariant struct {
 	ProductId string                 `protobuf:"bytes,2,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
 	Sku       string                 `protobuf:"bytes,3,opt,name=sku,proto3" json:"sku,omitempty"`
 	Name      string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	// Price in minor units (for example cents).
+	//
+	//Price in minor units (for example cents).
 	Price         *v1.Money              `protobuf:"bytes,5,opt,name=price,proto3" json:"price,omitempty"`
 	StockQuantity int64                  `protobuf:"varint,7,opt,name=stock_quantity,json=stockQuantity,proto3" json:"stock_quantity,omitempty"`
 	Attributes    map[string]string      `protobuf:"bytes,6,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // Variant-specific attributes (e.g. "Size": "L", "Color": "Blue")
@@ -4361,7 +4366,8 @@ type ProductVariant_builder struct {
 	ProductId string
 	Sku       string
 	Name      string
-	// Price in minor units (for example cents).
+	//
+	//Price in minor units (for example cents).
 	Price         *v1.Money
 	StockQuantity int64
 	Attributes    map[string]string
@@ -16564,16 +16570,16 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"order_view\x12\forder_manage\x12\x0fprice_list_view\x12\n" +
 	"shops_list\x1a\x94\x02\b\x06\x12\tshop_view\x12\vshop_create\x12\vshop_update\x12\fproduct_view\x12\x0eproduct_manage\x12\tcart_view\x12\vcart_manage\x12\n" +
 	"order_view\x12\forder_manage\x12\x0ffulfilment_view\x12\x11fulfilment_manage\x12\x0fprice_list_view\x12\x11price_list_manage\x12\x17customer_price_override\x12\x0fdiscount_manage\x12\x10discount_approve\x12\n" +
-	"shops_list\x12\vledger_postB\xf4\x03\xbaG\xbc\x02\x12\x90\x02\n" +
-	"\fCommerce API\x12RThe Commerce API provides comprehensive management capabilities to enable trading.\"Y\n" +
-	"\x10Ant Investor Ltd\x12/https://github.com/antinvestor/service-commerce\x1a\x14info@antinvestor.com*I\n" +
-	"\x0eApache License\x127https://github.com/antinvestor/apis/blob/master/LICENSE2\x06v1.0.0*':%\n" +
+	"shops_list\x12\vledger_postB\xe0\x03\xbaG\xaa\x02\x12\xfe\x01\n" +
+	"\fCommerce API\x12RThe Commerce API provides comprehensive management capabilities to enable trading.\"S\n" +
+	"\x12Stawi Labs Limited\x12-https://github.com/stawi-org/service-commerce\x1a\x0einfo@stawi.org*=\n" +
+	"\x0eApache License\x12+https://www.apache.org/licenses/LICENSE-2.02\x06v1.0.0*':%\n" +
 	"#\n" +
 	"\n" +
 	"BearerAuth\x12\x15\n" +
 	"\x13\n" +
 	"\x04http*\x06bearer2\x03JWT\n" +
-	"\x0fcom.commerce.v1B\rCommerceProtoP\x01ZEgithub.com/antinvestor/service-commerce/gen/go/commerce/v1;commercev1\xa2\x02\x03CXX\xaa\x02\vCommerce.V1\xca\x02\vCommerce\\V1\xe2\x02\x17Commerce\\V1\\GPBMetadata\xea\x02\fCommerce::V1b\x06proto3"
+	"\x0fcom.commerce.v1B\rCommerceProtoP\x01ZCgithub.com/stawi-org/service-commerce/gen/go/commerce/v1;commercev1\xa2\x02\x03CXX\xaa\x02\vCommerce.V1\xca\x02\vCommerce\\V1\xe2\x02\x17Commerce\\V1\\GPBMetadata\xea\x02\fCommerce::V1b\x06proto3"
 
 var file_v1_commerce_proto_enumTypes = make([]protoimpl.EnumInfo, 25)
 var file_v1_commerce_proto_msgTypes = make([]protoimpl.MessageInfo, 125)

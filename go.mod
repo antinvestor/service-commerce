@@ -1,4 +1,4 @@
-module github.com/antinvestor/service-commerce
+module github.com/stawi-org/service-commerce
 
 go 1.27.5
 
@@ -10,8 +10,6 @@ require (
 	buf.build/gen/go/antinvestor/device/protocolbuffers/go v1.36.12-20261219044045-644ab83fd8a6.2
 	buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.2.0-20261218204837-081a7ead35ae.1
 	buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261218204837-081a7ead35ae.2
-	buf.build/gen/go/antinvestor/manufacturing/connectrpc/go/v2 v2.2.0-20261219154803-0c1fe913e16c.1
-	buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go v1.36.12-20261219154803-0c1fe913e16c.2
 	buf.build/gen/go/antinvestor/notification/protocolbuffers/go v1.36.12-20261219001158-e027451ab335.2
 	buf.build/gen/go/antinvestor/payment/connectrpc/go/v2 v2.2.0-20261218204837-4203277faa35.1
 	buf.build/gen/go/antinvestor/payment/protocolbuffers/go v1.36.12-20261218204837-4203277faa35.2
@@ -23,6 +21,8 @@ require (
 	buf.build/gen/go/antinvestor/workflow/protocolbuffers/go v1.36.12-20261219155307-0b8fdd87f806.2
 	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2
 	buf.build/gen/go/gnostic/gnostic/protocolbuffers/go v1.36.12-20230414000709-087bc8072ce4.2
+	buf.build/gen/go/stawi-org/manufacturing/connectrpc/go/v2 v2.2.0-20261225085939-fd810c3bad73.1
+	buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go v1.36.12-20261225085939-fd810c3bad73.2
 	connectrpc.com/connect/v2 v2.2.0
 	github.com/antinvestor/common/notification v0.2.1
 	github.com/antinvestor/common/v3 v3.2.0

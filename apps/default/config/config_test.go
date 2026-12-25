@@ -19,7 +19,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/antinvestor/service-commerce/apps/default/config"
+	"github.com/stawi-org/service-commerce/apps/default/config"
 )
 
 func TestValidateRequiresSecretsWhenRunSecurely(t *testing.T) {

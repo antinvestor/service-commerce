@@ -6,7 +6,7 @@ managed:
   enabled: true
   override:
     - file_option: go_package_prefix
-      value: github.com/antinvestor/service-commerce/gen/go/procurement
+      value: github.com/stawi-org/service-commerce/gen/go/procurement
     - file_option: go_package_prefix
       module: buf.build/antinvestor/common
       value: buf.build/gen/go/antinvestor/common/protocolbuffers/go

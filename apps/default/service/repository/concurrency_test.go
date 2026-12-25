@@ -26,8 +26,8 @@ import (
 	"github.com/pitabwire/util"
 	"github.com/stretchr/testify/require"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
 )
 
 const racers = 8

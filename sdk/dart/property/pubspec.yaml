@@ -1,9 +1,9 @@
 name: antinvestor_api_property
-description: Dart client library for Ant Investor Property Service
+description: Dart client library for the Stawi Property Service
 version: 2.0.0
-repository: https://github.com/antinvestor/service-commerce
-homepage: https://github.com/antinvestor/service-commerce
-issue_tracker: https://github.com/antinvestor/service-commerce/issues
+repository: https://github.com/stawi-org/service-commerce
+homepage: https://github.com/stawi-org/service-commerce
+issue_tracker: https://github.com/stawi-org/service-commerce/issues
 
 environment:
   sdk: ^3.7.0

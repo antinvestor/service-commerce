@@ -31,8 +31,8 @@ import (
 	"github.com/pitabwire/util"
 	"google.golang.org/protobuf/types/known/structpb"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 )
 
 // RefundOutcome is where the payment service says a refund stands.

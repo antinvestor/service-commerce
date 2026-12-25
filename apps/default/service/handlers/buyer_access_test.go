@@ -25,10 +25,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/handlers"
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/apps/default/tests"
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	"github.com/stawi-org/service-commerce/apps/default/service/handlers"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/tests"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 )
 
 type BuyerAccessSuite struct {

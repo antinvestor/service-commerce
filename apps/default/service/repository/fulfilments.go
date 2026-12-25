@@ -25,7 +25,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
 )
 
 type fulfilmentRepository struct {

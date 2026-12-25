@@ -1,6 +1,6 @@
 # antinvestor_api_procurement
 
-Dart client library for the Ant Investor Procurement API, generated from
+Dart client library for the Stawi Procurement API, generated from
 the `procurement` protos with Connect RPC.
 
 ## Installation

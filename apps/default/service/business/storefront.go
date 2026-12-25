@@ -32,11 +32,11 @@ import (
 	"github.com/pitabwire/frame/v3/security"
 	"github.com/pitabwire/util"
 
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
-	"github.com/antinvestor/service-commerce/pkg/dbrole"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
+	"github.com/stawi-org/service-commerce/pkg/dbrole"
 )
 
 // Storefront limits keep an anonymous page cheap to render and an anonymous

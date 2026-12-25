@@ -1,6 +1,6 @@
 # antinvestor_api_property
 
-Dart client library for the Ant Investor Property API.
+Dart client library for the Stawi Property API.
 
 ## Installation
 

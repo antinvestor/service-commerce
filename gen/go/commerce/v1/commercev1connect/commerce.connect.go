@@ -21,7 +21,7 @@ package commercev1connect
 import (
 	connect "connectrpc.com/connect/v2"
 	context "context"
-	v1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	v1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 	sync "sync"
 )
 

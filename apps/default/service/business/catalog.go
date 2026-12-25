@@ -21,10 +21,10 @@ import (
 	"connectrpc.com/connect/v2"
 	"github.com/pitabwire/frame/v3/data"
 
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
 )
 
 // ProductPage is one page of products plus the cursor for the next page.

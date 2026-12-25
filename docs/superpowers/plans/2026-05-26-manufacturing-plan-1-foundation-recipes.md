@@ -738,7 +738,7 @@ Expected: module pushed to `buf.build/antinvestor/manufacturing`.
 ```bash
 cd ~/code/antinvestor/service-manufacturing
 go get buf.build/gen/go/antinvestor/manufacturing/connectrpc/go@latest
-go get buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go@latest
+go get buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go@latest
 go get buf.build/gen/go/antinvestor/common/protocolbuffers/go@latest
 go get connectrpc.com/connect@latest
 go get github.com/pitabwire/frame@v1.97.6
@@ -775,7 +775,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	manufacturingv1 "buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go/v1"
+	manufacturingv1 "buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go/v1"
 	"github.com/pitabwire/frame/data"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"gorm.io/gorm"
@@ -1535,7 +1535,7 @@ import (
 	"errors"
 	"strings"
 
-	manufacturingv1 "buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go/v1"
+	manufacturingv1 "buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go/v1"
 	"connectrpc.com/connect"
 	"github.com/pitabwire/frame/data"
 
@@ -1694,7 +1694,7 @@ import (
 	"strings"
 	"time"
 
-	manufacturingv1 "buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go/v1"
+	manufacturingv1 "buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go/v1"
 	"connectrpc.com/connect"
 	"github.com/pitabwire/frame/data"
 	"github.com/pitabwire/frame/security"
@@ -2469,7 +2469,7 @@ import (
 	"context"
 
 	"buf.build/gen/go/antinvestor/manufacturing/connectrpc/go/v1/manufacturingv1connect"
-	manufacturingv1 "buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go/v1"
+	manufacturingv1 "buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go/v1"
 	"connectrpc.com/connect"
 	"github.com/pitabwire/frame"
 	"github.com/pitabwire/frame/datastore"
@@ -2701,7 +2701,7 @@ import (
 	"net/http"
 
 	"buf.build/gen/go/antinvestor/manufacturing/connectrpc/go/v1/manufacturingv1connect"
-	manufacturingpb "buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go/v1"
+	manufacturingpb "buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go/v1"
 	"connectrpc.com/connect"
 	"github.com/antinvestor/common/permissions"
 	"github.com/pitabwire/frame"
@@ -3059,7 +3059,7 @@ package tests
 import (
 	"testing"
 
-	manufacturingv1 "buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go/v1"
+	manufacturingv1 "buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go/v1"
 	"github.com/pitabwire/frame/datastore"
 	"github.com/pitabwire/frame/frametests/definition"
 	"github.com/pitabwire/util"
@@ -3241,7 +3241,7 @@ package tests
 import (
 	"testing"
 
-	manufacturingv1 "buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go/v1"
+	manufacturingv1 "buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go/v1"
 	"github.com/pitabwire/frame/datastore"
 	"github.com/pitabwire/frame/frametests/definition"
 	"github.com/stretchr/testify/suite"

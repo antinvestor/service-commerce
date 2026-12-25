@@ -82,7 +82,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Antinvestor',
+                    'Stawi',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: AppColors.onSurface,
@@ -161,7 +161,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Secured by Antinvestor Identity',
+                    'Secured by Stawi Identity',
                     style: Theme.of(context).textTheme.labelSmall
                         ?.copyWith(color: AppColors.onSurfaceMuted),
                   ),

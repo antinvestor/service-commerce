@@ -23,9 +23,9 @@ import (
 	"github.com/antinvestor/common/notification"
 	"github.com/stretchr/testify/require"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/apps/default/service/notifications"
-	"github.com/antinvestor/service-commerce/pkg/messages"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/notifications"
+	"github.com/stawi-org/service-commerce/pkg/messages"
 )
 
 type capturingSender struct {

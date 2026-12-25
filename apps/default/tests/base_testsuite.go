@@ -31,11 +31,11 @@ import (
 	"github.com/pitabwire/util"
 	"github.com/stretchr/testify/require"
 
-	aconfig "github.com/antinvestor/service-commerce/apps/default/config"
-	"github.com/antinvestor/service-commerce/apps/default/service/authz"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
-	"github.com/antinvestor/service-commerce/apps/default/tests/testketo"
-	"github.com/antinvestor/service-commerce/pkg/dbrole"
+	aconfig "github.com/stawi-org/service-commerce/apps/default/config"
+	"github.com/stawi-org/service-commerce/apps/default/service/authz"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
+	"github.com/stawi-org/service-commerce/apps/default/tests/testketo"
+	"github.com/stawi-org/service-commerce/pkg/dbrole"
 )
 
 const PostgresqlDBImage = "postgres:latest"

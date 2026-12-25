@@ -28,8 +28,8 @@ import (
 	"github.com/pitabwire/frame/v3/security/authorizer"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/authz"
-	"github.com/antinvestor/service-commerce/apps/procurement/tests/testketo"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/authz"
+	"github.com/stawi-org/service-commerce/apps/procurement/tests/testketo"
 )
 
 const (

@@ -35,7 +35,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
 # ---------- Final ----------
 FROM cgr.dev/chainguard/static:latest
 # Add Maintainer Info
-LABEL maintainer="Ant Investor Ltd <info@antinvestor.com>"
+LABEL maintainer="Stawi Labs Limited <info@stawi.org>"
 
 USER 65532:65532
 

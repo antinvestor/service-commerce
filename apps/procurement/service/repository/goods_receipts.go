@@ -27,7 +27,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
 )
 
 // ErrOverReceipt is returned when a receipt line would push a purchase order

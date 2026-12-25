@@ -22,7 +22,7 @@ import "common/v1/permissions.proto";
 import "gnostic/openapi/v3/annotations.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/antinvestor/apis/go/procurement/v1;procurementv1";
+option go_package = "github.com/stawi-org/service-commerce/gen/go/procurement/v1;procurementv1";
 option java_multiple_files = true;
 option java_package = "procurementv1";
 option (gnostic.openapi.v3.document) = {
@@ -31,13 +31,13 @@ option (gnostic.openapi.v3.document) = {
     version: "v1.0.0"
     description: "Procurement API for supplier management, purchase orders, and goods receiving."
     contact: {
-      name: "Ant Investor Ltd"
-      url: "https://github.com/antinvestor/service-commerce"
-      email: "info@antinvestor.com"
+      name: "Stawi Labs Limited"
+      url: "https://github.com/stawi-org/service-commerce"
+      email: "info@stawi.org"
     }
     license: {
       name: "Apache License"
-      url: "https://github.com/antinvestor/apis/blob/master/LICENSE"
+      url: "https://www.apache.org/licenses/LICENSE-2.0"
     }
   }
   components: {

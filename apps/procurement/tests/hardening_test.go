@@ -23,7 +23,7 @@ import (
 	"github.com/pitabwire/util"
 	"github.com/stretchr/testify/require"
 
-	procurementv1 "github.com/antinvestor/service-commerce/gen/go/procurement/v1"
+	procurementv1 "github.com/stawi-org/service-commerce/gen/go/procurement/v1"
 )
 
 // Receiving is atomic and cannot overshoot the order, even when the same

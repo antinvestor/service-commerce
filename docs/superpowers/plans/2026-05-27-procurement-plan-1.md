@@ -102,7 +102,7 @@ option (gnostic.openapi.v3.document) = {
     description: "Procurement API for supplier management, purchase orders, and goods receiving."
     contact: {
       name: "Ant Investor Ltd"
-      url: "https://github.com/antinvestor/service-commerce"
+      url: "https://github.com/stawi-org/service-commerce"
       email: "info@antinvestor.com"
     }
     license: {
@@ -918,7 +918,7 @@ import (
 
 	"github.com/pitabwire/frame/datastore"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
 )
 
 type SupplierRepository interface {
@@ -977,7 +977,7 @@ import (
 	"github.com/pitabwire/frame/datastore/pool"
 	"github.com/pitabwire/frame/workerpool"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
 )
 
 type supplierRepository struct {
@@ -1049,7 +1049,7 @@ import (
 	"github.com/pitabwire/frame/datastore/pool"
 	"github.com/pitabwire/frame/workerpool"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
 )
 
 type purchaseOrderRepository struct {
@@ -1130,7 +1130,7 @@ import (
 	"github.com/pitabwire/frame/datastore/pool"
 	"github.com/pitabwire/frame/workerpool"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
 )
 
 type goodsReceiptRepository struct {
@@ -1207,7 +1207,7 @@ import (
 
 	"github.com/pitabwire/frame/datastore"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
 )
 
 func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath string) error {
@@ -1270,8 +1270,8 @@ import (
 	"connectrpc.com/connect"
 	"github.com/pitabwire/frame/data"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
 )
 
 type SupplierBusiness interface {
@@ -1499,8 +1499,8 @@ import (
 	"github.com/pitabwire/frame/data"
 	"github.com/pitabwire/frame/security"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
 )
 
 type PurchaseOrderBusiness interface {
@@ -1764,8 +1764,8 @@ import (
 	"github.com/pitabwire/frame/data"
 	"github.com/pitabwire/frame/security"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
 )
 
 type GoodsReceiptBusiness interface {
@@ -2177,10 +2177,10 @@ import (
 	"github.com/pitabwire/frame"
 	"github.com/pitabwire/frame/datastore"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/authz"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/business"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
-	"github.com/antinvestor/service-commerce/pkg/errorutil"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/authz"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/business"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
+	"github.com/stawi-org/service-commerce/pkg/errorutil"
 )
 
 type ProcurementServer struct {
@@ -2451,10 +2451,10 @@ import (
 	connectInterceptors "github.com/pitabwire/frame/security/interceptors/connect"
 	"github.com/pitabwire/util"
 
-	aconfig "github.com/antinvestor/service-commerce/apps/procurement/config"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/authz"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/handlers"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
+	aconfig "github.com/stawi-org/service-commerce/apps/procurement/config"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/authz"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/handlers"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
 )
 
 func main() {
@@ -2590,8 +2590,8 @@ import (
 	testpostgres "github.com/pitabwire/frame/tests/testcontainers/postgres"
 	"github.com/stretchr/testify/require"
 
-	aconfig "github.com/antinvestor/service-commerce/apps/procurement/config"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
+	aconfig "github.com/stawi-org/service-commerce/apps/procurement/config"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
 )
 
 type ProcurementBaseTestSuite struct {
@@ -2667,8 +2667,8 @@ import (
 	commonv1 "buf.build/gen/go/antinvestor/common/protocolbuffers/go/common/v1"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/business"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/business"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
 	"github.com/pitabwire/frame/datastore"
 )
 
@@ -2818,8 +2818,8 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"time"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/business"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/business"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
 	"github.com/pitabwire/frame/datastore"
 )
 
@@ -2979,8 +2979,8 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"time"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/business"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/business"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
 	"github.com/pitabwire/frame/datastore"
 )
 

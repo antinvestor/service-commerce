@@ -20,7 +20,7 @@ import (
 
 	"github.com/pitabwire/frame/v3/events"
 
-	"github.com/antinvestor/service-commerce/pkg/dbrole"
+	"github.com/stawi-org/service-commerce/pkg/dbrole"
 )
 
 // WebhookDeliveryEventName is the Frame event that delivers order-event

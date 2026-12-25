@@ -24,9 +24,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/encoding/protojson"
 
-	"github.com/antinvestor/service-commerce/pkg/workflows"
-	workflowdefs "github.com/antinvestor/service-commerce/workflows"
-	procurementdefs "github.com/antinvestor/service-commerce/workflows/procurement"
+	"github.com/stawi-org/service-commerce/pkg/workflows"
+	workflowdefs "github.com/stawi-org/service-commerce/workflows"
+	procurementdefs "github.com/stawi-org/service-commerce/workflows/procurement"
 )
 
 // fakeWorkflowClient stands in for the trustage orchestrator. CreateWorkflow

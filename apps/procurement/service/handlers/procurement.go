@@ -23,14 +23,14 @@ import (
 	"github.com/pitabwire/frame/v3/security"
 	"github.com/pitabwire/frame/v3/security/authorizer"
 
-	procurementv1 "github.com/antinvestor/service-commerce/gen/go/procurement/v1"
-	"github.com/antinvestor/service-commerce/gen/go/procurement/v1/procurementv1connect"
+	procurementv1 "github.com/stawi-org/service-commerce/gen/go/procurement/v1"
+	"github.com/stawi-org/service-commerce/gen/go/procurement/v1/procurementv1connect"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/authz"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/business"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
-	"github.com/antinvestor/service-commerce/pkg/dbrole"
-	"github.com/antinvestor/service-commerce/pkg/errorutil"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/authz"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/business"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
+	"github.com/stawi-org/service-commerce/pkg/dbrole"
+	"github.com/stawi-org/service-commerce/pkg/errorutil"
 )
 
 type ProcurementServer struct {

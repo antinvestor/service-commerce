@@ -18,7 +18,7 @@ import (
 	commonv1 "buf.build/gen/go/antinvestor/common/protocolbuffers/go/common/v1"
 	"connectrpc.com/connect/v2"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
 )
 
 // pageFromSearch translates the common SearchRequest cursor into a repository

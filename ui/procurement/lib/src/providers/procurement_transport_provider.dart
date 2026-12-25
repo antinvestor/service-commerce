@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const _procurementUrl = String.fromEnvironment(
   'PROCUREMENT_URL',
-  defaultValue: 'https://api.antinvestor.com/procurement',
+  defaultValue: 'https://api.stawi.org/procurement',
 );
 
 final procurementTransportProvider = Provider<Transport>((ref) {

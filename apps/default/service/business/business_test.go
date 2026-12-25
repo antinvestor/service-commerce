@@ -29,12 +29,12 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/business"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
-	"github.com/antinvestor/service-commerce/apps/default/tests"
-	"github.com/antinvestor/service-commerce/pkg/dbrole"
+	"github.com/stawi-org/service-commerce/apps/default/service/business"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
+	"github.com/stawi-org/service-commerce/apps/default/tests"
+	"github.com/stawi-org/service-commerce/pkg/dbrole"
 )
 
 type BusinessTestSuite struct {

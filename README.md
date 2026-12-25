@@ -1,6 +1,6 @@
 # service-commerce
 
-Multi-shop commerce for the Ant Investor platform: every seller runs inside its
+Multi-shop commerce for the Stawi platform: every seller runs inside its
 own tenant partition, staff are managed through the identity service, buyers
 join the partition as members, and payment, notifications, and bookkeeping
 come from the platform services rather than being re-implemented here.

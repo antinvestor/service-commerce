@@ -1,6 +1,6 @@
 # antinvestor_api_commerce
 
-Dart client library for the Ant Investor Commerce API.
+Dart client library for the Stawi Commerce API.
 
 ## Installation
 

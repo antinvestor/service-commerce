@@ -25,7 +25,7 @@ import (
 	"github.com/pitabwire/frame/v3/workerpool"
 	"gorm.io/gorm"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
 )
 
 // ErrPurchaseOrderStateChanged is returned when a compare-and-set status

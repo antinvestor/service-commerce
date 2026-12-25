@@ -21,7 +21,7 @@ import (
 	"github.com/pitabwire/frame/v3/data"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	procurementv1 "github.com/antinvestor/service-commerce/gen/go/procurement/v1"
+	procurementv1 "github.com/stawi-org/service-commerce/gen/go/procurement/v1"
 )
 
 // Supplier represents a vendor or supplier entity.

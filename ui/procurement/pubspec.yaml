@@ -1,6 +1,6 @@
 name: antinvestor_ui_procurement
 description: >
-  Procurement UI library for Antinvestor. Embeddable screens and widgets
+  Procurement UI library for Stawi. Embeddable screens and widgets
   for suppliers, purchase orders, and goods receipts.
 version: 0.3.0
 publish_to: none

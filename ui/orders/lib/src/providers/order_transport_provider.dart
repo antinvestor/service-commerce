@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const _commerceUrl = String.fromEnvironment(
   'COMMERCE_URL',
-  defaultValue: 'https://api.antinvestor.com/commerce',
+  defaultValue: 'https://api.stawi.org/commerce',
 );
 
 final orderTransportProvider = Provider<Transport>((ref) {

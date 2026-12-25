@@ -1,5 +1,5 @@
 name: antinvestor_api_procurement
-description: Dart client library for Ant Investor Procurement Service
+description: Dart client library for the Stawi Procurement Service
 version: 0.2.0
 repository: https://github.com/stawi-org/service-commerce
 homepage: https://github.com/stawi-org/service-commerce

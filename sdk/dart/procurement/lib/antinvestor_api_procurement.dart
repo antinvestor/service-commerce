@@ -1,4 +1,4 @@
-/// Dart client library for Ant Investor Procurement Service.
+/// Dart client library for the Stawi Procurement Service.
 ///
 /// Provides Procurement service functionality using Connect RPC protocol.
 library;

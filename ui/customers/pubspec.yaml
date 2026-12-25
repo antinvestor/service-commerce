@@ -1,6 +1,6 @@
 name: antinvestor_ui_customers
 description: >
-  Customer management UI library for Antinvestor. Embeddable screens and widgets
+  Customer management UI library for Stawi. Embeddable screens and widgets
   for browsing customers, viewing balances, and receiving payments.
 version: 0.3.0
 publish_to: none

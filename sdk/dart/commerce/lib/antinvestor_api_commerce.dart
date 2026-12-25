@@ -1,4 +1,4 @@
-/// Dart client library for Ant Investor Commerce Service.
+/// Dart client library for the Stawi Commerce Service.
 ///
 /// Provides Commerce service functionality using Connect RPC protocol.
 library;

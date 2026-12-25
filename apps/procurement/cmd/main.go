@@ -19,8 +19,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"buf.build/gen/go/antinvestor/manufacturing/connectrpc/go/v2/v1/manufacturingv1connect"
 	"buf.build/gen/go/antinvestor/workflow/connectrpc/go/v2/v1/workflowv1connect"
+	"buf.build/gen/go/stawi-org/manufacturing/connectrpc/go/v2/v1/manufacturingv1connect"
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/antinvestor/common/v3"

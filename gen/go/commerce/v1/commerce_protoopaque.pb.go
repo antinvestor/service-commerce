@@ -1575,8 +1575,9 @@ type Shop_builder struct {
 	Slug        string
 	Description string
 	Status      ShopStatus
-	// Media assets associated with the shop (logo, banner, etc.).
-	// References files in the Files Service.
+	//
+	//Media assets associated with the shop (logo, banner, etc.).
+	//References files in the Files Service.
 	MediaIds []string
 	// ISO 4217 currency every product in the shop is priced in.
 	Currency string
@@ -4103,8 +4104,9 @@ type Product_builder struct {
 	Attributes     map[string]string
 	FulfilmentType FulfilmentType
 	Status         ProductStatus
-	// Media assets (images, videos) for the product.
-	// References files in the Files Service.
+	//
+	//Media assets (images, videos) for the product.
+	//References files in the Files Service.
 	MediaIds  []string
 	CreatedAt *timestamppb.Timestamp
 	// Overrides the shop's payment policy for orders containing this product.
@@ -4309,7 +4311,8 @@ type ProductVariant_builder struct {
 	ProductId string
 	Sku       string
 	Name      string
-	// Price in minor units (for example cents).
+	//
+	//Price in minor units (for example cents).
 	Price         *v1.Money
 	StockQuantity int64
 	Attributes    map[string]string
@@ -16457,10 +16460,10 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"order_view\x12\forder_manage\x12\x0fprice_list_view\x12\n" +
 	"shops_list\x1a\x94\x02\b\x06\x12\tshop_view\x12\vshop_create\x12\vshop_update\x12\fproduct_view\x12\x0eproduct_manage\x12\tcart_view\x12\vcart_manage\x12\n" +
 	"order_view\x12\forder_manage\x12\x0ffulfilment_view\x12\x11fulfilment_manage\x12\x0fprice_list_view\x12\x11price_list_manage\x12\x17customer_price_override\x12\x0fdiscount_manage\x12\x10discount_approve\x12\n" +
-	"shops_list\x12\vledger_postB\xf0\x03\xbaG\xba\x02\x12\x8e\x02\n" +
-	"\fCommerce API\x12RThe Commerce API provides comprehensive management capabilities to enable trading.\"W\n" +
-	"\x10Ant Investor Ltd\x12-https://github.com/stawi-org/service-commerce\x1a\x14info@antinvestor.com*I\n" +
-	"\x0eApache License\x127https://github.com/antinvestor/apis/blob/master/LICENSE2\x06v1.0.0*':%\n" +
+	"shops_list\x12\vledger_postB\xe0\x03\xbaG\xaa\x02\x12\xfe\x01\n" +
+	"\fCommerce API\x12RThe Commerce API provides comprehensive management capabilities to enable trading.\"S\n" +
+	"\x12Stawi Labs Limited\x12-https://github.com/stawi-org/service-commerce\x1a\x0einfo@stawi.org*=\n" +
+	"\x0eApache License\x12+https://www.apache.org/licenses/LICENSE-2.02\x06v1.0.0*':%\n" +
 	"#\n" +
 	"\n" +
 	"BearerAuth\x12\x15\n" +

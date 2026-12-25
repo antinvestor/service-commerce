@@ -21,7 +21,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	manufacturingv1 "buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go/v1"
+	manufacturingv1 "buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go/v1"
 	"connectrpc.com/connect/v2"
 	"github.com/pitabwire/frame/v3/data"
 	"github.com/pitabwire/frame/v3/security"

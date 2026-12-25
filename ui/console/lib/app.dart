@@ -14,7 +14,7 @@ class ConsoleApp extends ConsumerWidget {
     final themeModeAsync = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
-      title: 'Antinvestor Console',
+      title: 'Stawi Console',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

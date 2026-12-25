@@ -18,7 +18,7 @@ import (
 	"context"
 	"fmt"
 
-	manufacturingv1 "buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go/v1"
+	manufacturingv1 "buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go/v1"
 )
 
 // ManufacturingClient is the slice of the manufacturing API suggestions use.

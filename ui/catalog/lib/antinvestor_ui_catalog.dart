@@ -1,4 +1,4 @@
-/// Product catalog UI library for Antinvestor.
+/// Product catalog UI library for Stawi.
 ///
 /// Provides embeddable screens and widgets for browsing products,
 /// selecting variants, and managing catalog entries.

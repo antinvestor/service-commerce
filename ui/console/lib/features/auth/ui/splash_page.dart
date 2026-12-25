@@ -41,7 +41,7 @@ class SplashPage extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Text(
-                'Antinvestor Console',
+                'Stawi Console',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: Colors.white,

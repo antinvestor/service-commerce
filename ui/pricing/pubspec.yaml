@@ -1,6 +1,6 @@
 name: antinvestor_ui_pricing
 description: >
-  Pricing UI library for Antinvestor. Embeddable screens and widgets
+  Pricing UI library for Stawi. Embeddable screens and widgets
   for price lists, discounts, customer overrides, and price resolution.
 version: 0.3.0
 publish_to: none

@@ -1,4 +1,4 @@
-/// Procurement UI library for Antinvestor.
+/// Procurement UI library for Stawi.
 ///
 /// Embeddable screens and widgets for managing suppliers, purchase orders,
 /// and goods receipts.

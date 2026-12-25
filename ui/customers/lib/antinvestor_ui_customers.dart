@@ -1,4 +1,4 @@
-/// Customer management UI library for Antinvestor.
+/// Customer management UI library for Stawi.
 ///
 /// Provides embeddable screens and widgets for browsing customers and their
 /// order history; payments are recorded on the order itself. Wraps profile

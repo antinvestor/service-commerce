@@ -1,6 +1,6 @@
 name: antinvestor_ui_catalog
 description: >
-  Product catalog UI library for Antinvestor. Embeddable screens and widgets
+  Product catalog UI library for Stawi. Embeddable screens and widgets
   for browsing products, selecting variants, and managing catalog entries.
 version: 0.3.0
 publish_to: none

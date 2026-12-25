@@ -1,5 +1,5 @@
 name: antinvestor_api_commerce
-description: Dart client library for Ant Investor Commerce Service
+description: Dart client library for the Stawi Commerce Service
 version: 2.0.0
 repository: https://github.com/stawi-org/service-commerce
 homepage: https://github.com/stawi-org/service-commerce

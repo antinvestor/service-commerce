@@ -3,12 +3,12 @@ info:
   title: Property Service
   description: The Property Service manages real estate and asset properties with geospatial locality tracking, hierarchical structures, and subscription-based access control. It supports property type classification, state history tracking, and role-based subscriptions. Properties can be organized hierarchically and associated with geographic localities defined by points or boundaries.
   contact:
-    name: Ant Investor Ltd
-    url: https://github.com/antinvestor/service-property
-    email: info@antinvestor.com
+    name: Stawi Labs Limited
+    url: https://github.com/stawi-org/service-commerce
+    email: info@stawi.org
   license:
     name: Apache License
-    url: https://github.com/antinvestor/apis/blob/master/LICENSE
+    url: https://www.apache.org/licenses/LICENSE-2.0
   version: v1.0.0
 x-service-namespace: service_commerce
 x-service-permissions:

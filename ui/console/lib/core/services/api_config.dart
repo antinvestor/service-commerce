@@ -1,11 +1,11 @@
-/// API endpoint and OAuth2 configuration for the Antinvestor Console.
+/// API endpoint and OAuth2 configuration for the Stawi Console.
 ///
 /// ## Endpoint resolution
 ///
 /// Each service URL resolves in this priority order:
 ///   1. Explicit per-service env var (e.g. `COMMERCE_URL=https://commerce.custom.io`)
 ///   2. Shared base URL + service path  (e.g. `API_BASE_URL=https://api.example.com` → `.../commerce`)
-///   3. Built-in default               (`https://api.antinvestor.com/commerce`)
+///   3. Built-in default               (`https://api.stawi.org/commerce`)
 class ApiConfig {
   const ApiConfig._();
 
@@ -13,10 +13,10 @@ class ApiConfig {
 
   static const String _apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://api.antinvestor.com',
+    defaultValue: 'https://api.stawi.org',
   );
 
-  /// Shared base URL for all Antinvestor services. Equivalent to the
+  /// Shared base URL for all Stawi services. Equivalent to the
   /// `API_BASE_URL` dart-define.
   static const String apiBaseUrl = _apiBaseUrl;
 
@@ -107,7 +107,7 @@ class ApiConfig {
 
   static const String oauth2IssuerUrl = String.fromEnvironment(
     'OAUTH2_ISSUER_URL',
-    defaultValue: 'https://auth.antinvestor.com',
+    defaultValue: 'https://oauth2.stawi.org',
   );
   static const String oauth2ClientId = String.fromEnvironment(
     'OAUTH2_CLIENT_ID',

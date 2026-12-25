@@ -12,10 +12,6 @@ buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.2.0-20261218204837-081a7
 buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.2.0-20261218204837-081a7ead35ae.1/go.mod h1:5QycS1U+RmNRL96Ea/lpMTdmOLS7IR8QrlN+CucISe0=
 buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261218204837-081a7ead35ae.2 h1:d4ckrMBh/VvsdkAAAWT5138PJcIrO2Beb4v8Glb9+UQ=
 buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261218204837-081a7ead35ae.2/go.mod h1:AtDzQuuqH3pwkXTc35/bAZML2i0isVAxukE2k5N7gRI=
-buf.build/gen/go/antinvestor/manufacturing/connectrpc/go/v2 v2.2.0-20261219154803-0c1fe913e16c.1 h1:ancVNZKyGY/ywHi71BXssiu3w4Q0lc87zISqni4pWmo=
-buf.build/gen/go/antinvestor/manufacturing/connectrpc/go/v2 v2.2.0-20261219154803-0c1fe913e16c.1/go.mod h1:xpQhXjCbaQjdwI6oUyZq28CtgB7J3WzF37HVuWBW0UM=
-buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go v1.36.12-20261219154803-0c1fe913e16c.2 h1:OafKwMk5YnaNzzvTW6hLffrosiEbG07gwgrQO7q/krw=
-buf.build/gen/go/antinvestor/manufacturing/protocolbuffers/go v1.36.12-20261219154803-0c1fe913e16c.2/go.mod h1:W06946Ccln3mx9G+f33TRUSuRssubYikXiS0OYoU1EQ=
 buf.build/gen/go/antinvestor/notification/connectrpc/go/v2 v2.0.0-20260831182621-e7d71a2bcc5d.1 h1:FnilHyPeqxXNQleilGylxCEaJKzAxrRYaRWRtoK4TKE=
 buf.build/gen/go/antinvestor/notification/connectrpc/go/v2 v2.0.0-20260831182621-e7d71a2bcc5d.1/go.mod h1:DStc5T/Ov9qdQ51YkDcQR9nkGFiIFFXX42Tyr7xTRN4=
 buf.build/gen/go/antinvestor/notification/protocolbuffers/go v1.36.12-20261219001158-e027451ab335.2 h1:gOBySuBkO1mt21iQEvUS/pMdZRccoW52WByL8vRrtXo=
@@ -40,6 +36,10 @@ buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-202612042105
 buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2/go.mod h1:TCt1lluMFnctISJXvkIQ4x3ABrPuUKCWKyjKdkJNBpw=
 buf.build/gen/go/gnostic/gnostic/protocolbuffers/go v1.36.12-20230414000709-087bc8072ce4.2 h1:ZXEI+qE54FRhRcNAJOpvwU6CLLTgF4Etr87l3qECkcI=
 buf.build/gen/go/gnostic/gnostic/protocolbuffers/go v1.36.12-20230414000709-087bc8072ce4.2/go.mod h1:Y6uGzulgNTMSJafTYzhV2xKPPiUnSoE1AStyVM9mBbI=
+buf.build/gen/go/stawi-org/manufacturing/connectrpc/go/v2 v2.2.0-20261225085939-fd810c3bad73.1 h1:nMzeH20CoAEpNpfLso4hbVDJe0j1rdHL1odNRXm520A=
+buf.build/gen/go/stawi-org/manufacturing/connectrpc/go/v2 v2.2.0-20261225085939-fd810c3bad73.1/go.mod h1:WJT0R1JdAfYxChyjnivfA5z8/EAjT2StPBGmDBHtFm4=
+buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go v1.36.12-20261225085939-fd810c3bad73.2 h1:hKeVkxuYFKruWfdUidgRHxGq+YDXbqEpToJqEgEP//Y=
+buf.build/gen/go/stawi-org/manufacturing/protocolbuffers/go v1.36.12-20261225085939-fd810c3bad73.2/go.mod h1:iHshGlQugoEhzxwipY+cQxX+F9N7QbKYMubzYURPgxo=
 buf.build/go/protovalidate v1.4.1 h1:G/AHf1EKrY9E0gXXxkPavEppwZe/7oAVq4rBbSWu0hQ=
 buf.build/go/protovalidate v1.4.1/go.mod h1:rwfPjgeCqK+DsDsBtLUNT1l5uoXl/0KFA632z3wlyCQ=
 cel.dev/cel-go v0.33.4 h1:9hd5BRPQZwj81qOddEXh0WhE1N3shkG3ad89pSqk+iU=

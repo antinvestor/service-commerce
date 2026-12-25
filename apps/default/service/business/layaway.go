@@ -30,9 +30,9 @@ import (
 	"github.com/pitabwire/util"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 )
 
 // LayawayBilling is billing's layaway support as commerce uses it. A

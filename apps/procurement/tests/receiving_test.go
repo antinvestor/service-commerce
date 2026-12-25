@@ -27,10 +27,10 @@ import (
 	"github.com/pitabwire/util"
 	"github.com/stretchr/testify/require"
 
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
-	procurementv1 "github.com/antinvestor/service-commerce/gen/go/procurement/v1"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
+	procurementv1 "github.com/stawi-org/service-commerce/gen/go/procurement/v1"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/business"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/business"
 )
 
 // fakeStock stands in for commerce: it adds a reference's quantity once.

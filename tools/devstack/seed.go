@@ -26,8 +26,8 @@ import (
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
 
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
-	"github.com/antinvestor/service-commerce/gen/go/commerce/v1/commercev1connect"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
+	"github.com/stawi-org/service-commerce/gen/go/commerce/v1/commercev1connect"
 )
 
 const (

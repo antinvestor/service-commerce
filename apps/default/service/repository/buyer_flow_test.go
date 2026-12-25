@@ -27,8 +27,8 @@ import (
 	"github.com/pitabwire/util"
 	"gorm.io/gorm"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
 )
 
 // An order is read back, and an idempotency key replayed, from the primary:

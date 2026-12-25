@@ -22,7 +22,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
 )
 
 // A statement that fails inside a nested transaction (a savepoint) must leave

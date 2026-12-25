@@ -4,8 +4,8 @@ description: >
   for browsing products, selecting variants, and managing catalog entries.
 version: 0.3.0
 publish_to: none
-repository: https://github.com/antinvestor/service-commerce
-homepage: https://github.com/antinvestor/service-commerce/tree/main/ui/catalog
+repository: https://github.com/stawi-org/service-commerce
+homepage: https://github.com/stawi-org/service-commerce/tree/main/ui/catalog
 
 environment:
   sdk: ^3.13.0

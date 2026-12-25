@@ -24,10 +24,10 @@ import (
 	"github.com/pitabwire/frame/v3/data"
 	"golang.org/x/text/currency"
 
-	procurementv1 "github.com/antinvestor/service-commerce/gen/go/procurement/v1"
+	procurementv1 "github.com/stawi-org/service-commerce/gen/go/procurement/v1"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
 )
 
 type SupplierBusiness interface {

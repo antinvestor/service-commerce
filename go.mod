@@ -1,4 +1,4 @@
-module github.com/antinvestor/service-commerce
+module github.com/stawi-org/service-commerce
 
 go 1.27.5
 

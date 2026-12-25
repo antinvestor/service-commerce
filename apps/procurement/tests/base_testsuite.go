@@ -29,8 +29,8 @@ import (
 	"github.com/pitabwire/util"
 	"github.com/stretchr/testify/require"
 
-	aconfig "github.com/antinvestor/service-commerce/apps/procurement/config"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
+	aconfig "github.com/stawi-org/service-commerce/apps/procurement/config"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
 )
 
 const PostgresqlDBImage = "postgres:latest"

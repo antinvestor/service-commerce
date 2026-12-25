@@ -19,7 +19,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
 )
 
 func TestStorefrontPage_OnlyTheShopsOwnPage(t *testing.T) {

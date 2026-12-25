@@ -26,7 +26,7 @@ import (
 	"golang.org/x/text/currency"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
 )
 
 const nanosPerUnit = 1_000_000_000

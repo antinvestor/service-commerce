@@ -80,7 +80,7 @@ jobs:
       id-token: write
     uses: antinvestor/common/.github/workflows/cloudrun-ship.yml@main
     with:
-      image: ghcr.io/antinvestor/service-commerce:${{ inputs.tag != '' && inputs.tag || github.ref_name }}
+      image: ghcr.io/stawi-org/service-commerce:${{ inputs.tag != '' && inputs.tag || github.ref_name }}
       service: platform-commerce
       migrate_job: platform-commerce-migrate
       project_id: stawi-platform
@@ -97,7 +97,7 @@ jobs:
       id-token: write
     uses: antinvestor/common/.github/workflows/cloudrun-ship.yml@main
     with:
-      image: ghcr.io/antinvestor/service-commerce-procurement:${{ inputs.tag != '' && inputs.tag || github.ref_name }}
+      image: ghcr.io/stawi-org/service-commerce-procurement:${{ inputs.tag != '' && inputs.tag || github.ref_name }}
       service: platform-procurement
       migrate_job: platform-procurement-migrate
       project_id: stawi-platform

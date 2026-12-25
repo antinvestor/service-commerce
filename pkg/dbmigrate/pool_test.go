@@ -21,7 +21,7 @@ import (
 	"github.com/pitabwire/frame/v3/datastore/pool"
 	"github.com/stretchr/testify/require"
 
-	"github.com/antinvestor/service-commerce/pkg/dbmigrate"
+	"github.com/stawi-org/service-commerce/pkg/dbmigrate"
 )
 
 // A service whose database is unconfigured or unreachable is refused before

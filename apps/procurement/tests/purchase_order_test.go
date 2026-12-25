@@ -28,11 +28,11 @@ import (
 	"github.com/stretchr/testify/suite"
 	"google.golang.org/protobuf/proto"
 
-	procurementv1 "github.com/antinvestor/service-commerce/gen/go/procurement/v1"
+	procurementv1 "github.com/stawi-org/service-commerce/gen/go/procurement/v1"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/business"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
-	"github.com/antinvestor/service-commerce/apps/procurement/tests"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/business"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
+	"github.com/stawi-org/service-commerce/apps/procurement/tests"
 )
 
 type PurchaseOrderTestSuite struct {

@@ -34,19 +34,19 @@ import (
 	"github.com/pitabwire/frame/v3/setup"
 	"github.com/pitabwire/util"
 
-	"github.com/antinvestor/service-commerce/gen/go/commerce/v1/commercev1connect"
-	procurementpb "github.com/antinvestor/service-commerce/gen/go/procurement/v1"
-	"github.com/antinvestor/service-commerce/gen/go/procurement/v1/procurementv1connect"
+	"github.com/stawi-org/service-commerce/gen/go/commerce/v1/commercev1connect"
+	procurementpb "github.com/stawi-org/service-commerce/gen/go/procurement/v1"
+	"github.com/stawi-org/service-commerce/gen/go/procurement/v1/procurementv1connect"
 
-	aconfig "github.com/antinvestor/service-commerce/apps/procurement/config"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/authz"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/business"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/handlers"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/repository"
-	"github.com/antinvestor/service-commerce/pkg/dbmigrate"
-	"github.com/antinvestor/service-commerce/pkg/dbrole"
-	"github.com/antinvestor/service-commerce/pkg/workflows"
-	procurementworkflows "github.com/antinvestor/service-commerce/workflows/procurement"
+	aconfig "github.com/stawi-org/service-commerce/apps/procurement/config"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/authz"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/business"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/handlers"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/repository"
+	"github.com/stawi-org/service-commerce/pkg/dbmigrate"
+	"github.com/stawi-org/service-commerce/pkg/dbrole"
+	"github.com/stawi-org/service-commerce/pkg/workflows"
+	procurementworkflows "github.com/stawi-org/service-commerce/workflows/procurement"
 )
 
 func main() {

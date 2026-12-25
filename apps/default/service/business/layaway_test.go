@@ -35,11 +35,11 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/business"
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
-	"github.com/antinvestor/service-commerce/pkg/dbrole"
+	"github.com/stawi-org/service-commerce/apps/default/service/business"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
+	"github.com/stawi-org/service-commerce/pkg/dbrole"
 )
 
 // The worked plan: 4 x USD 10.50 = USD 42.00, weekly, 4 payments. With no

@@ -25,7 +25,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 )
 
 // asSubject acts as subject within the caller's tenancy; an empty subject

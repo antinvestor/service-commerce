@@ -28,8 +28,8 @@ import (
 	"github.com/pitabwire/util"
 	"google.golang.org/protobuf/types/known/structpb"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/pkg/messages"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/pkg/messages"
 )
 
 // Notifier is what the business layer talks to. The zero value is safe and

@@ -25,15 +25,15 @@ import (
 	"github.com/pitabwire/frame/v3/security"
 	"github.com/pitabwire/frame/v3/security/authorizer"
 
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
-	"github.com/antinvestor/service-commerce/gen/go/commerce/v1/commercev1connect"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
+	"github.com/stawi-org/service-commerce/gen/go/commerce/v1/commercev1connect"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/authz"
-	"github.com/antinvestor/service-commerce/apps/default/service/business"
-	"github.com/antinvestor/service-commerce/apps/default/service/notifications"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
-	"github.com/antinvestor/service-commerce/pkg/dbrole"
-	"github.com/antinvestor/service-commerce/pkg/errorutil"
+	"github.com/stawi-org/service-commerce/apps/default/service/authz"
+	"github.com/stawi-org/service-commerce/apps/default/service/business"
+	"github.com/stawi-org/service-commerce/apps/default/service/notifications"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
+	"github.com/stawi-org/service-commerce/pkg/dbrole"
+	"github.com/stawi-org/service-commerce/pkg/errorutil"
 )
 
 // CommerceServer implements the Connect handler. Authorization is layered:

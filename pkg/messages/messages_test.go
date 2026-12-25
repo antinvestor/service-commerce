@@ -20,7 +20,7 @@ import (
 	"github.com/antinvestor/common/notification"
 	"github.com/stretchr/testify/require"
 
-	"github.com/antinvestor/service-commerce/pkg/messages"
+	"github.com/stawi-org/service-commerce/pkg/messages"
 )
 
 // Every template must be well formed and render in every channel, and in its

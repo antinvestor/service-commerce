@@ -24,7 +24,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 )
 
 // These tests pin the hardening behaviour added for multi-seller readiness:

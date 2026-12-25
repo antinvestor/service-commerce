@@ -4,8 +4,8 @@ description: >
   for browsing customers, viewing balances, and receiving payments.
 version: 0.3.0
 publish_to: none
-repository: https://github.com/antinvestor/service-commerce
-homepage: https://github.com/antinvestor/service-commerce/tree/main/ui/customers
+repository: https://github.com/stawi-org/service-commerce
+homepage: https://github.com/stawi-org/service-commerce/tree/main/ui/customers
 
 environment:
   sdk: ^3.13.0

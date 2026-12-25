@@ -30,9 +30,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/business"
-	"github.com/antinvestor/service-commerce/apps/default/service/repository"
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
+	"github.com/stawi-org/service-commerce/apps/default/service/business"
+	"github.com/stawi-org/service-commerce/apps/default/service/repository"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
 )
 
 // fakeBuyers hands out one profile per contact, as the profile service does.

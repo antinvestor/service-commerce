@@ -36,7 +36,7 @@ import (
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 
-	"github.com/antinvestor/service-commerce/pkg/dbmigrate"
+	"github.com/stawi-org/service-commerce/pkg/dbmigrate"
 )
 
 // StepName is the setup step that maintains the runtime role.

@@ -16457,16 +16457,16 @@ const file_v1_commerce_proto_rawDesc = "" +
 	"order_view\x12\forder_manage\x12\x0fprice_list_view\x12\n" +
 	"shops_list\x1a\x94\x02\b\x06\x12\tshop_view\x12\vshop_create\x12\vshop_update\x12\fproduct_view\x12\x0eproduct_manage\x12\tcart_view\x12\vcart_manage\x12\n" +
 	"order_view\x12\forder_manage\x12\x0ffulfilment_view\x12\x11fulfilment_manage\x12\x0fprice_list_view\x12\x11price_list_manage\x12\x17customer_price_override\x12\x0fdiscount_manage\x12\x10discount_approve\x12\n" +
-	"shops_list\x12\vledger_postB\xf4\x03\xbaG\xbc\x02\x12\x90\x02\n" +
-	"\fCommerce API\x12RThe Commerce API provides comprehensive management capabilities to enable trading.\"Y\n" +
-	"\x10Ant Investor Ltd\x12/https://github.com/antinvestor/service-commerce\x1a\x14info@antinvestor.com*I\n" +
+	"shops_list\x12\vledger_postB\xf0\x03\xbaG\xba\x02\x12\x8e\x02\n" +
+	"\fCommerce API\x12RThe Commerce API provides comprehensive management capabilities to enable trading.\"W\n" +
+	"\x10Ant Investor Ltd\x12-https://github.com/stawi-org/service-commerce\x1a\x14info@antinvestor.com*I\n" +
 	"\x0eApache License\x127https://github.com/antinvestor/apis/blob/master/LICENSE2\x06v1.0.0*':%\n" +
 	"#\n" +
 	"\n" +
 	"BearerAuth\x12\x15\n" +
 	"\x13\n" +
 	"\x04http*\x06bearer2\x03JWT\n" +
-	"\x0fcom.commerce.v1B\rCommerceProtoP\x01ZEgithub.com/antinvestor/service-commerce/gen/go/commerce/v1;commercev1\xa2\x02\x03CXX\xaa\x02\vCommerce.V1\xca\x02\vCommerce\\V1\xe2\x02\x17Commerce\\V1\\GPBMetadata\xea\x02\fCommerce::V1b\x06proto3"
+	"\x0fcom.commerce.v1B\rCommerceProtoP\x01ZCgithub.com/stawi-org/service-commerce/gen/go/commerce/v1;commercev1\xa2\x02\x03CXX\xaa\x02\vCommerce.V1\xca\x02\vCommerce\\V1\xe2\x02\x17Commerce\\V1\\GPBMetadata\xea\x02\fCommerce::V1b\x06proto3"
 
 var file_v1_commerce_proto_enumTypes = make([]protoimpl.EnumInfo, 25)
 var file_v1_commerce_proto_msgTypes = make([]protoimpl.MessageInfo, 125)

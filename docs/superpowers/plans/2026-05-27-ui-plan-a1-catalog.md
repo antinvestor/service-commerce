@@ -124,9 +124,9 @@ description: >
   Product catalog UI library for Antinvestor. Embeddable screens and widgets
   for browsing products, selecting variants, and managing catalog entries.
 version: 0.1.0
-repository: https://github.com/antinvestor/service-commerce
-homepage: https://github.com/antinvestor/service-commerce/tree/main/ui/catalog
-issue_tracker: https://github.com/antinvestor/service-commerce/issues
+repository: https://github.com/stawi-org/service-commerce
+homepage: https://github.com/stawi-org/service-commerce/tree/main/ui/catalog
+issue_tracker: https://github.com/stawi-org/service-commerce/issues
 topics:
   - flutter
   - ui

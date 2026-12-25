@@ -32,7 +32,7 @@ option (gnostic.openapi.v3.document) = {
     description: "Procurement API for supplier management, purchase orders, and goods receiving."
     contact: {
       name: "Ant Investor Ltd"
-      url: "https://github.com/antinvestor/service-commerce"
+      url: "https://github.com/stawi-org/service-commerce"
       email: "info@antinvestor.com"
     }
     license: {

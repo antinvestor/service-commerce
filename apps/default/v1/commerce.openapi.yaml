@@ -4,7 +4,7 @@ info:
   description: The Commerce API provides comprehensive management capabilities to enable trading.
   contact:
     name: Ant Investor Ltd
-    url: https://github.com/antinvestor/service-commerce
+    url: https://github.com/stawi-org/service-commerce
     email: info@antinvestor.com
   license:
     name: Apache License

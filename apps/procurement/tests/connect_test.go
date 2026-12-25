@@ -30,12 +30,12 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 
-	procurementv1 "github.com/antinvestor/service-commerce/gen/go/procurement/v1"
-	"github.com/antinvestor/service-commerce/gen/go/procurement/v1/procurementv1connect"
+	procurementv1 "github.com/stawi-org/service-commerce/gen/go/procurement/v1"
+	"github.com/stawi-org/service-commerce/gen/go/procurement/v1/procurementv1connect"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/authz"
-	"github.com/antinvestor/service-commerce/apps/procurement/service/handlers"
-	"github.com/antinvestor/service-commerce/apps/procurement/tests"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/authz"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/handlers"
+	"github.com/stawi-org/service-commerce/apps/procurement/tests"
 )
 
 type ConnectTestSuite struct {

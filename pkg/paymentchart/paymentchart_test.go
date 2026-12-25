@@ -19,7 +19,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/antinvestor/service-commerce/pkg/paymentchart"
+	"github.com/stawi-org/service-commerce/pkg/paymentchart"
 )
 
 const partition = "d4ab7cs9kr4s73b0c1dg"

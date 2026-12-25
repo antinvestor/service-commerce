@@ -4,8 +4,8 @@ description: >
   for cart, checkout, orders, and fulfilment workflows.
 version: 0.3.0
 publish_to: none
-repository: https://github.com/antinvestor/service-commerce
-homepage: https://github.com/antinvestor/service-commerce/tree/main/ui/orders
+repository: https://github.com/stawi-org/service-commerce
+homepage: https://github.com/stawi-org/service-commerce/tree/main/ui/orders
 
 environment:
   sdk: ^3.13.0

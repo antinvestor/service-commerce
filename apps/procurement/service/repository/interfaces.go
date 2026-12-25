@@ -20,7 +20,7 @@ import (
 
 	"github.com/pitabwire/frame/v3/datastore"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
 )
 
 // SupplierFilter narrows a supplier search; zero fields do not filter.

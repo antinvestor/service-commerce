@@ -19,8 +19,8 @@ import (
 
 	"github.com/pitabwire/frame/v3/datastore"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
-	"github.com/antinvestor/service-commerce/pkg/dbmigrate"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/pkg/dbmigrate"
 )
 
 func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath string) error {

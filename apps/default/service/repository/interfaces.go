@@ -20,7 +20,7 @@ import (
 
 	"github.com/pitabwire/frame/v3/datastore"
 
-	"github.com/antinvestor/service-commerce/apps/default/service/models"
+	"github.com/stawi-org/service-commerce/apps/default/service/models"
 )
 
 type ShopRepository interface {

@@ -27,10 +27,10 @@ import (
 	"github.com/pitabwire/frame/v3/security"
 	"github.com/pitabwire/util"
 
-	commercev1 "github.com/antinvestor/service-commerce/gen/go/commerce/v1"
-	procurementv1 "github.com/antinvestor/service-commerce/gen/go/procurement/v1"
+	commercev1 "github.com/stawi-org/service-commerce/gen/go/commerce/v1"
+	procurementv1 "github.com/stawi-org/service-commerce/gen/go/procurement/v1"
 
-	"github.com/antinvestor/service-commerce/apps/procurement/service/models"
+	"github.com/stawi-org/service-commerce/apps/procurement/service/models"
 )
 
 // ErrDeliveryRefused marks a destination's answer that retrying cannot
